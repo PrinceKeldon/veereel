@@ -41,9 +41,9 @@ Reworked the existing `IntroSplash` (`apps/web/src/components/IntroSplash.tsx`, 
 
 - All 4 changed/added TS/TSX files transpile clean (bundled TypeScript `transpileModule`, 0 errors). Full `tsc --noEmit` still fails locally on every file with "Cannot find module 'react'" — the known pre-existing environment issue (committed `node_modules` is broken, no `react` package); same errors on untouched files. The Vercel build (which installs deps) is the real check, as in Phase 2.
 - Chart↔catalogue matching verified in code against the live 111-title list fetched from veereel.tv/titles: Trending 10/10, Most Viewed 6/6.
-- Commit + push: [to be filled after push]
-- Vercel deploy: [to be filled after deploy check]
-- Live verification: [to be filled after text fetch; splash is JS/session-gated so a text fetch cannot show it — a live-browser visual check is still needed]
+- Commit + push: local commit `fa4a079c` pushed via the GitHub API helper (`github_push.py`, token from Secure Vault `custom.github`) to remote `96251019` on `origin/main` — 8 files, verified by `git fetch` + API ref check. First push attempt aborted on a short-vs-full SHA comparison in the helper (remote had not moved); retried with the full base SHA and it succeeded. No force-push, no history rewrite.
+- Vercel deploy: production deployment `dpl_61phaCyc26L9Mxqu6m88DacDNnmv`, commit `96251019`, state **READY** on veereel.tv / www.veereel.tv. The build succeeding also resolves the local `tsc` environment concern (committed `node_modules` lacks `react`).
+- Live verification (text fetch ~22:29 CET): new code is deployed — headings render as prominent `##` sections in the order Latest Drops → Trending Now → Most Viewed This Week → mood rails → How Veereel Works, with the source notes under both chart rails ("Vertical 52 chart, 10 Dec 2026…" and "Owl & Co Vertical Index via The Hollywood Reporter, week 7–13 Dec 2026…"). The crawl snapshot caught the rails at their "Loading…" Suspense placeholders, so the rail *cards* (the 10 + 6 titles) were not visible in the fetch — they were verified by the chart↔catalogue match check, but a live-browser check should still confirm the cards render. The splash is JS/session-gated, so it cannot appear in a text fetch at all — **a live-browser visual check is still needed** for both the splash (huge VEEREEL.TV, ~1.4s, tap to skip) and the rail cards/headings styling.
 
 ## Still outstanding (unchanged from Phase 2)
 
