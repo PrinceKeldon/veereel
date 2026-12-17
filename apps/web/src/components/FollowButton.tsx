@@ -27,10 +27,15 @@ export function FollowButton({ curatorId, initialIsFollowing }: FollowButtonProp
         const result = await followCurator(curatorId);
         if (!result.ok && !result.alreadyFollowing) {
           setFollowing(false);
-          // A curator with no User yet (see requireReclaimedCurator's
-          // docstring in curator.ts) can't follow — send them to
-          // attach an email first, then back to where they were.
+          // Not allowed to follow yet: a curator with no User is sent
+          // to attach an email first (/reclaim), and a visitor with no
+          // claimed name at all is sent to claim one (/claim) — both
+          // round-trip back here via ?next= once they're done. Before
+          // Collections went public, anonymous visitors never reached
+          // this button (the page itself redirected to /claim), so the
+          // no-name case used to be unreachable; now it's the main one.
           if (result.needsReclaim) router.push(`/reclaim?next=${encodeURIComponent(pathname)}`);
+          else if (result.needsClaim) router.push(`/claim?next=${encodeURIComponent(pathname)}`);
         }
       } else {
         await unfollowCurator(curatorId);

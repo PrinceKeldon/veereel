@@ -1,0 +1,108 @@
+import type { MetadataRoute } from "next";
+import { prisma } from "@/lib/prisma";
+import { getSiteUrl } from "@/lib/site";
+
+/**
+ * Shared sitemap / robots builders, used by both the root
+ * (src/app/sitemap.ts, /sitemap.xml) and kilig
+ * (src/app/kilig/sitemap.ts, /kilig/sitemap.xml) metadata routes —
+ * the two files are thin wrappers so the URL list can't drift between
+ * them. Only publicly browsable URLs are listed: published,
+ * non-draft titles; curators in the /curators directory; curator-owned
+ * Collections with at least one published title (platform-owned
+ * Collections have no public page — see collection/[id]/page.tsx);
+ * platforms; active pitches. Draft titles, pending curator
+ * submissions, and admin/auth pages are never listed.
+ */
+export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
+  const siteUrl = getSiteUrl();
+
+  const [titles, curators, collections, platforms, pitches] = await Promise.all([
+    prisma.title.findMany({
+      where: { isPublished: true, curatorDraft: false },
+      select: { id: true, updatedAt: true },
+    }),
+    // Same directory rule as getCuratorDirectory(): at least one
+    // Collection with at least one item. lastModified is the
+    // curator's most recently updated Collection (Curator itself
+    // has no updatedAt).
+    prisma.curator.findMany({
+      where: { collections: { some: { items: { some: {} } } } },
+      select: {
+        displayName: true,
+        collections: { select: { updatedAt: true }, orderBy: { updatedAt: "desc" }, take: 1 },
+      },
+    }),
+    prisma.collection.findMany({
+      where: {
+        curatorId: { not: null },
+        items: { some: { title: { isPublished: true, curatorDraft: false } } },
+      },
+      select: { id: true, updatedAt: true },
+    }),
+    prisma.platform.findMany({
+      select: { slug: true, updatedAt: true },
+    }),
+    prisma.pitch.findMany({
+      where: { status: "active" },
+      select: { id: true, updatedAt: true },
+    }),
+  ]);
+
+  return [
+    { url: siteUrl, changeFrequency: "daily", priority: 1 },
+    { url: `${siteUrl}/kilig`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${siteUrl}/titles`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${siteUrl}/search`, changeFrequency: "weekly", priority: 0.5 },
+    { url: `${siteUrl}/buzz`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${siteUrl}/curators`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${siteUrl}/pitches`, changeFrequency: "weekly", priority: 0.7 },
+    ...titles.map((title) => ({
+      url: `${siteUrl}/title/${title.id}`,
+      lastModified: title.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+    ...curators.map((curator) => ({
+      url: `${siteUrl}/curator/${encodeURIComponent(curator.displayName)}`,
+      lastModified: curator.collections[0]?.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+    ...collections.map((collection) => ({
+      url: `${siteUrl}/collection/${collection.id}`,
+      lastModified: collection.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+    ...platforms.map((platform) => ({
+      url: `${siteUrl}/platform/${platform.slug}`,
+      lastModified: platform.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+    ...pitches.map((pitch) => ({
+      url: `${siteUrl}/pitch/${pitch.id}`,
+      lastModified: pitch.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+  ];
+}
+
+/**
+ * Crawlers may index everything except the admin surface, which
+ * lives at both /admin/* (the pretty URL, rewritten to /kilig/admin/*)
+ * and /kilig/admin/* (the real route). Both prefixes are disallowed
+ * so the block holds whichever URL a crawler reaches.
+ */
+export function buildRobots(): MetadataRoute.Robots {
+  return {
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/admin", "/admin/", "/kilig/admin", "/kilig/admin/"],
+    },
+    sitemap: `${getSiteUrl()}/sitemap.xml`,
+  };
+}

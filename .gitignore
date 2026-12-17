@@ -1,7 +1,10 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+# Unanchored: matches node_modules at EVERY level of the monorepo
+# (previously "/node_modules" only ignored the repo-root folder, so
+# apps/web/node_modules/ got committed — see REPO_CLEANUP.md).
+node_modules
 /.pnp
 .pnp.*
 .yarn/*
@@ -32,6 +35,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# ...except the example template, which SHOULD be committed.
+!.env.example
 
 # vercel
 .vercel

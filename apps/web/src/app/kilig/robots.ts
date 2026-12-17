@@ -1,17 +1,7 @@
 import type { MetadataRoute } from "next";
+import { buildRobots } from "@/lib/seo";
 
-// NEXT_PUBLIC_SITE_URL isn't set yet because the domain isn't
-// registered — set this once it is (see .env.example). Until then,
-// this omits the sitemap reference rather than guessing a domain.
+// Same robots rules as the root /robots.txt; see lib/seo.ts.
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-
-  return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: ["/admin", "/admin/"],
-    },
-    ...(siteUrl ? { sitemap: `${siteUrl}/sitemap.xml` } : {}),
-  };
+  return buildRobots();
 }

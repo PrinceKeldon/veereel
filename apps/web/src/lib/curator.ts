@@ -102,11 +102,12 @@ export async function peekCuratorAuthStatus(): Promise<
  * curator-actions.ts) so the visitor lands back where they were
  * headed once they're done.
  *
- * Deliberately NOT called from page-load gates like
- * /collection/[id]'s or /curator/[displayName]'s existing
- * `if (!peekCuratorId()) redirect('/claim...')` — those are about
- * whether a page is *viewable*, unrelated to whether the viewer's own
- * curator has a User yet. This only guards actions: adding to a
+ * Deliberately NOT called from page-load gates — there used to be
+ * ones on /collection/[id] and /curator/[displayName]
+ * (`if (!peekCuratorId()) redirect('/claim...')`), but those pages
+ * went publicly browsable in Dec 2026 and the gates were removed;
+ * what remains gated is the *actions* on those pages, which is what
+ * this guards. This only guards actions: adding to a
  * Collection, following, liking, submitting a title, editing a
  * Collection name.
  */

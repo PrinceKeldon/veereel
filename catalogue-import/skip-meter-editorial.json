@@ -1,0 +1,849 @@
+{
+  "meta": {
+    "phase": "Phase 1 — Skip Meter editorial data (Stage 1, schema Title.editorialHookPoint)",
+    "prepared": "2026-12-17",
+    "editorialWarning": "EDITORIAL ONLY. These are one curator's honest reads from public synopses / chart descriptions / the title's own premise. They are NOT viewer votes and must never be presented as votes. Stage 2 community votes (median at >=5 votes) are a separate mechanism.",
+    "displayMappingAssumption": "The live /kilig/titles page shows 'fast' / 'medium' / '—'. 'fast' is mapped to hooks_fast. 'medium' is mapped to slow_burn — the schema has no 'medium' value, so this mapping is an assumption; confirm against the title-page rendering before import. No live title showed a filler_heavy marker.",
+    "confidenceKey": {
+      "high": "Already displayed live on veereel.tv/kilig/titles (6 titles).",
+      "low": "Premise-only judgement from the §8 chart description or the title/tags; verify by watching episodes 1-2 before treating as final.",
+      "n/a": "hookPoint null — could not be honestly judged; leave blank in the admin, do not guess."
+    },
+    "fillerHeavyNote": "No title was assigned filler_heavy: that judgement requires actually watching several episodes and finding padding, which premise alone cannot establish. Any filler_heavy value must come from a real watch-through.",
+    "counts": {
+      "liveTitlesTotal": 73,
+      "liveAssigned": 41,
+      "liveUnknown": 32,
+      "candidatesTotal": 44,
+      "candidatesAssigned": 43,
+      "candidatesUnknown": 1,
+      "totalEntries": 117,
+      "totalAssigned": 84,
+      "totalUnknown": 33,
+      "alreadyLiveHighConfidence": 6
+    }
+  },
+  "liveTitles": [
+    {
+      "name": "A Blind Date with my Mr. Meant-to-Be",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Blind-date meet-cute premise; no explosive inciting incident in the title/tags, romance builds from the setup.",
+      "confidence": "low"
+    },
+    {
+      "name": "A Deal With The Hockey Captain",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Fake-deal / sports-romance setup; the deal premise is a slow-burn device by genre convention.",
+      "confidence": "low"
+    },
+    {
+      "name": "A Mistaken Surrogate for the Ruthless Billionaire",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Mistaken-surrogate premise lands in episode 1 — the identity mix-up is the opening event.",
+      "confidence": "low"
+    },
+    {
+      "name": "Beach Volleyball Virgin",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Already shown live as 'fast' on /kilig/titles.",
+      "confidence": "high"
+    },
+    {
+      "name": "Becoming My Ex's Mother in Law",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Revenge premise is the twist itself (marrying into the ex's family); the hook is the premise.",
+      "confidence": "low"
+    },
+    {
+      "name": "Billionaire Brothers and Their Country Brides",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic romance title/tags; no discernible inciting incident from the title alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Blood and Bones of the Disowned Daughter",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Disowned-daughter revenge comeback opens on the disowning — the humiliation is the hook.",
+      "confidence": "low"
+    },
+    {
+      "name": "BOUND BY DUTY",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Bound by Honor",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Bound to the Bastard Billionaire",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic romance title/tags; no discernible inciting incident from the title alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Breaking the Ice",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Only 2 eps listed and no premise beyond the title; cannot judge.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Cheer Up Baby!",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic sweet-love title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Crowned in Love: The Mother of Three Big Shots (DUBBED)",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Family-bonds premise; no clear inciting incident from the title alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Daddy Dominant's Good Girl",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic romance title/tags; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Dear Husband, Do you Remember me?",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Amnesia / forgotten-husband premise unfolds gradually as memory returns.",
+      "confidence": "low"
+    },
+    {
+      "name": "Divorce Me? Bow to My Billionaire Daughter!",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Divorce plus hidden-billionaire-daughter reveal is the opening reversal.",
+      "confidence": "low"
+    },
+    {
+      "name": "Divorced at the Wedding Day",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Already shown live as 'medium' on /kilig/titles (mapped to slow_burn; see meta note).",
+      "confidence": "high"
+    },
+    {
+      "name": "Don't Challenge the Lady Billionaire",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Hidden-identity challenge premise: the underestimated heroine proves herself up front.",
+      "confidence": "low"
+    },
+    {
+      "name": "Escape With Boss's Baby",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Escape with the boss's secret baby is the episode-1 event.",
+      "confidence": "low"
+    },
+    {
+      "name": "Fake Dating My Rich Nemesis",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Fake-dating / enemies setup is a slow-burn device by genre convention.",
+      "confidence": "low"
+    },
+    {
+      "name": "Fated Deal with the Mafia King",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Mafia deal premise puts the heroine in the king's world immediately.",
+      "confidence": "low"
+    },
+    {
+      "name": "Fated to Find You",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic sweet-love title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Fated to My Forbidden Alpha",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Forbidden Alpha romance; the forbidden tension builds rather than exploding in ep 1.",
+      "confidence": "low"
+    },
+    {
+      "name": "Flash Marriage CEO Spoils Me a Lot (DUBBED)",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Flash-marriage premise lands immediately — the marriage is the opening event.",
+      "confidence": "low"
+    },
+    {
+      "name": "Forever After, Never Again (DUBBED)",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic modern-romance title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Found A Homeless Billionaire Husband for Christmas",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Holiday romance premise; the secret-billionaire reveal unfolds over the Christmas setup.",
+      "confidence": "low"
+    },
+    {
+      "name": "Found My Daddy at the Construction Site",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic sweet-love title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "GOD OF PAIN",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Title alone gives no premise; cannot judge.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Help Mommy, Daddy's Killing Me in Surgery!",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Already shown live as 'fast' on /kilig/titles.",
+      "confidence": "high"
+    },
+    {
+      "name": "Hidden Ace Makes Cocky Captain Beg for Mercy",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Hidden-ace reveal premise: the underestimated lead proves herself up front.",
+      "confidence": "low"
+    },
+    {
+      "name": "His Love Arrived On Time",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic romance title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "His Love Was A Lie",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Betrayal-reveal premise, but the timing of the reveal cannot be judged from the title alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "House Husband? Try Supreme Immortal (DUBBED)",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Already shown live as 'medium' on /kilig/titles (mapped to slow_burn; see meta note).",
+      "confidence": "high"
+    },
+    {
+      "name": "How to Tame a Silver Fox Movie Watch Online",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic romance title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "I Kissed A CEO And He Liked It",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic romance title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Keeping the Cowboy's Baby",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic romance title/tags; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Kidnapped by the Mafia",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Kidnapping is the episode-1 event by definition of the premise.",
+      "confidence": "low"
+    },
+    {
+      "name": "Love by Contract",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic contract-romance title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Mistaken for a Gold Digger",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic sweet-love title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "My Ex-Husband Can't Stop Spoiling Me",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic romance title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "My Homeless Bride Is a Culinary Legend",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Hidden-talent reveal premise: the homeless bride's skill is the early twist.",
+      "confidence": "low"
+    },
+    {
+      "name": "My Husband Lost Me to His Uncle-His Affair Made My Marriage",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Affair / betrayal is the inciting event stated in the title itself.",
+      "confidence": "low"
+    },
+    {
+      "name": "My Stolen Billionaire Life",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Stolen-life / hidden-identity swap unfolds as the secret is kept and unravels.",
+      "confidence": "low"
+    },
+    {
+      "name": "No Escape From The Mafia King's Embrace",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Already shown live as 'fast' on /kilig/titles.",
+      "confidence": "high"
+    },
+    {
+      "name": "Perfect Love",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic romance title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Pucked by My Brother's Rival",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic sports-romance title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Raising His Mistress's Child",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Melodrama premise unfolds over time; the situation is the setup, not a single explosive event.",
+      "confidence": "low"
+    },
+    {
+      "name": "Reveal, Rise and Reign",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Hidden-identity reveal plus rise/reign premise puts the reversal up front.",
+      "confidence": "low"
+    },
+    {
+      "name": "Run into the CEO's Secret Playroom",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Discovery of the CEO's secret room is the early hook event.",
+      "confidence": "low"
+    },
+    {
+      "name": "Runaway Single Mom, Safe in His Arms",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic domestic-life romance title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Sold to the Warlord, Born for the Sky",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Being sold to the warlord is the episode-1 event.",
+      "confidence": "low"
+    },
+    {
+      "name": "Take Me Back to the Night We Met",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Second-chance premise; the reunion and rebuild play out gradually.",
+      "confidence": "low"
+    },
+    {
+      "name": "The 100th Divorce Was Final",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Final-divorce premise plus comeback: the break is the opening event.",
+      "confidence": "low"
+    },
+    {
+      "name": "The Cheater Suddenly Can't Live Without Me",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Cheating plus reversal premise: the betrayal and the grovel are the hook.",
+      "confidence": "low"
+    },
+    {
+      "name": "The Comeback Play",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Hidden-identity comeback premise puts the return/reveal up front.",
+      "confidence": "low"
+    },
+    {
+      "name": "The Double Life of My Billionaire Husband",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Double-life secret unfolds as the two lives collide gradually.",
+      "confidence": "low"
+    },
+    {
+      "name": "The Education of The Lost Luna",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Werewolf title with no premise beyond the title; cannot judge.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "The Limping Janitor Is the True World Football King",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Hidden-identity reveal premise: the janitor's true skill is the early twist.",
+      "confidence": "low"
+    },
+    {
+      "name": "The Longlost Heiress's Return",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Heiress-return plus revenge premise: the return is the opening event.",
+      "confidence": "low"
+    },
+    {
+      "name": "The Princess of His Heart (DUBBED)",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic sweet-love title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "The Rejected Ex-mate's Secret Identity",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Rejection plus secret-identity premise: the rejection is the inciting event.",
+      "confidence": "low"
+    },
+    {
+      "name": "The Ring That Bought a Billionaire",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic romance title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "The Veteran's Promise",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "The Virgin and The Billionaire",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Already shown live as 'medium' on /kilig/titles (mapped to slow_burn; see meta note).",
+      "confidence": "high"
+    },
+    {
+      "name": "Their Brother Lost in Space",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Title alone gives no premise; cannot judge.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "This Time I Choose Mr. Mafia",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic sweet-love/mafia title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Too Late to Beg: The Fat Heiress's Revenge",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Revenge premise is stated in the title; the humiliation-to-payback arc opens on the slight.",
+      "confidence": "low"
+    },
+    {
+      "name": "Trapped and Redeemed By His Love",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Generic romance title; no premise discernible from title/tags alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Uncle Richard is My Baby Daddy",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Forbidden secret-baby premise, but timing of the reveal cannot be judged from the title alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Unwanted True Mate",
+      "section": "live",
+      "editorialHookPoint": null,
+      "basis": "Rejected-mate premise, but no clear inciting-event timing from the title alone.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "Watch Out, I'm The Lady Boss",
+      "section": "live",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Revenge premise is stated in the title; the underestimated boss's payback opens the story.",
+      "confidence": "low"
+    },
+    {
+      "name": "Will You Be My Love Again?",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Second-chance premise; the reconciliation builds gradually.",
+      "confidence": "low"
+    },
+    {
+      "name": "You've Been Replaced, First Love",
+      "section": "live",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Replacement / love-triangle premise unfolds as the new relationship forms.",
+      "confidence": "low"
+    }
+  ],
+  "candidates": [
+    {
+      "name": "Love Is A Dangerous Game",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Romance thriller built on a couples-retreat / partner-swap mystery; the mystery hook is the ep-1 draw (DramaScout #1, ShortDramaUSA #1).",
+      "confidence": "low"
+    },
+    {
+      "name": "Five Years of Hate, a Lifetime of Regret",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Groveling / regret romance; the payoff is the slow grovel after five years of hate, not an ep-1 twist.",
+      "confidence": "low"
+    },
+    {
+      "name": "Falling for the Prince at Dark Arts Academy",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Dark-academia fantasy romance with enemies-to-lovers; the academy setting and rivalry build before the romance lands.",
+      "confidence": "low"
+    },
+    {
+      "name": "Deny Me, Dragon King",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Dragon-king fantasy with a secret half-dragon baby and a false prophecy — the prophecy/premise is the opening hook.",
+      "confidence": "low"
+    },
+    {
+      "name": "Think Again! I'm the Hidden Boss Mom",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Hidden-billionaire mom revenge with a PTA comeback; the humiliation-then-comeback structure opens on the slight.",
+      "confidence": "low"
+    },
+    {
+      "name": "My Secret Lover Is His Brother",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Forbidden love-triangle with billionaire brothers; the secret affair tension builds rather than resolving in ep 1.",
+      "confidence": "low"
+    },
+    {
+      "name": "Fiancée's Betrayal, Dante's Inferno",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Betrayal/revenge with a returning soldier; the fiancée's betrayal is the inciting event.",
+      "confidence": "low"
+    },
+    {
+      "name": "Tempest: The Last Mecha",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Sci-fi mecha hidden-master comeback; the mecha reveal is the premise's early spectacle.",
+      "confidence": "low"
+    },
+    {
+      "name": "I Wish It Were You",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Hidden-husband office romance with arranged marriage; the secret marriage unfolds gradually.",
+      "confidence": "low"
+    },
+    {
+      "name": "The Mafia Boss's Unexpected Bride",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Mafia forced/unexpected marriage; the marriage is the opening event (Owl & Co #3, GASP DramaBox #1 new release).",
+      "confidence": "low"
+    },
+    {
+      "name": "Rogue Hero: Drunk by Day, Savior by Night",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Action hidden-hero premise; the day/night double life delivers the hook in the first episodes (Owl & Co #1, 26.0M/week).",
+      "confidence": "low"
+    },
+    {
+      "name": "The Dragon King's Secret Mute Twins",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Dragon-king fantasy with secret twins; the secret-children premise is the opening hook (Owl & Co #2).",
+      "confidence": "low"
+    },
+    {
+      "name": "The Mermaid's Tear",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Fantasy mermaid romance; the premise is a slow, longing romance rather than an explosive event.",
+      "confidence": "low"
+    },
+    {
+      "name": "Mommy, Wolfless Daddy Is Really the King",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Werewolf secret-king-dad plus single mom; the dad's true identity is the early reveal (Owl & Co #6, GASP ReelShort #1 new release).",
+      "confidence": "low"
+    },
+    {
+      "name": "Defying the Heavens: The Slum Kid's Apotheosis",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Cultivation underdog comeback; the slum kid's ascension begins with the opening slight and first breakthrough.",
+      "confidence": "low"
+    },
+    {
+      "name": "Apex Academy: Trapping Three Predators",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Dark-academia revenge/trap premise; the trap is set from the start (Owl & Co #8).",
+      "confidence": "low"
+    },
+    {
+      "name": "The Double Life of My Billionaire Husband",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Double-life secret unfolds as the two lives collide gradually. DUPLICATE of a live title — enrich the live row instead.",
+      "confidence": "low"
+    },
+    {
+      "name": "Found A Homeless Billionaire Husband for Christmas",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Holiday romance; the secret-billionaire reveal unfolds over the Christmas setup. DUPLICATE of a live title.",
+      "confidence": "low"
+    },
+    {
+      "name": "True Heiress vs. Fake Queen Bee",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Heiress vs impostor rivalry; the identity clash is the opening conflict.",
+      "confidence": "low"
+    },
+    {
+      "name": "No Escape From The Mafia King's Embrace",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Already shown live as 'fast' on /kilig/titles. DUPLICATE of a live title.",
+      "confidence": "high"
+    },
+    {
+      "name": "Submitting to My Bestie's Dad",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Forbidden age-gap / bestie's-dad premise; the taboo setup is the immediate hook.",
+      "confidence": "low"
+    },
+    {
+      "name": "Step Back! I'm the Hidden King",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Hidden-king comeback; the reveal of the hidden king is the early payoff.",
+      "confidence": "low"
+    },
+    {
+      "name": "Sweet Baby, Sweeter Love",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Baby/family romance; a gentle family premise that builds rather than exploding in ep 1.",
+      "confidence": "low"
+    },
+    {
+      "name": "Blood and Bones of the Disowned Daughter",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Disowned-daughter revenge comeback opens on the disowning. DUPLICATE of a live title (64 eps).",
+      "confidence": "low"
+    },
+    {
+      "name": "A Mistaken Surrogate for the Ruthless Billionaire",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Mistaken-surrogate premise lands in episode 1. DUPLICATE of a live title (75 eps).",
+      "confidence": "low"
+    },
+    {
+      "name": "600-Lb Loser to Boxing Champ",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Underdog sports transformation; the transformation premise and first fight are the early hook (DramaScout #4).",
+      "confidence": "low"
+    },
+    {
+      "name": "The Divorced Billionaire Heiress",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Divorce-revenge heiress comeback; the divorce is the opening event.",
+      "confidence": "low"
+    },
+    {
+      "name": "Medical Genius Is Not Someone to Mess with",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Hidden-skill medical genius; the first demonstration of the hidden skill is the early payoff.",
+      "confidence": "low"
+    },
+    {
+      "name": "Chasing My Rejected Wife",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Regret/groveling premise; the chase and grovel play out over time.",
+      "confidence": "low"
+    },
+    {
+      "name": "Reborn to Escape My Mafia Stepbrother",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Rebirth/time-reset plus mafia revenge; the rebirth itself is the ep-1 event (Dramadex 9.3/10).",
+      "confidence": "low"
+    },
+    {
+      "name": "The Raven's Bride",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Revenge with Russian nobility and amnesia; the amnesia mystery unfolds gradually (Dramadex 9.0/10).",
+      "confidence": "low"
+    },
+    {
+      "name": "Nights With My CEO",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Contract / no-feelings CEO arrangement; the arrangement is a slow-burn device (Dramadex 9.1/10).",
+      "confidence": "low"
+    },
+    {
+      "name": "He Broke the Heart That Saved Him",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Time-travel regret/heartbreak; the time-travel redo and emotional payoff build over the run.",
+      "confidence": "low"
+    },
+    {
+      "name": "From Best Friend To Fiancé",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Friends-to-lovers premise; the shift from friendship to romance is gradual by definition.",
+      "confidence": "low"
+    },
+    {
+      "name": "American Sniper: The Last Round",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Action thriller built on a sniper premise; the action hook is immediate.",
+      "confidence": "low"
+    },
+    {
+      "name": "Only Love Can Hurt Like This",
+      "section": "candidate",
+      "editorialHookPoint": null,
+      "basis": "Source gives no premise beyond 'romance drama — Cody Christian, Dec breakout debut'; cannot judge a hook from that.",
+      "confidence": "n/a"
+    },
+    {
+      "name": "7 True Loves for Christmas",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Festive rom-com; the Christmas setup is a gentle, episodic build rather than one explosive hook.",
+      "confidence": "low"
+    },
+    {
+      "name": "God of Wrath",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Dark college romance with a mafia-heir love triangle; the mafia-heir conflict is the early hook. Live-action per §8.",
+      "confidence": "low"
+    },
+    {
+      "name": "Married My Sister's Comatose Fiancé, Claimed by His Spirit",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Supernatural spirit/coma premise; the spirit claim is the opening supernatural event (GASP Nov 21.4M views).",
+      "confidence": "low"
+    },
+    {
+      "name": "After Giving Birth to Six Dragonborns, I Became the Dragon Queen",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Dragonborn-babies plus queen comeback; the birth/comeback premise is the opening spectacle (GASP Nov 32.1M views).",
+      "confidence": "low"
+    },
+    {
+      "name": "The Alpha King's Human Nanny",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Werewolf Alpha plus human nanny; the Alpha/nanny collision is the early hook (GASP Nov 36.9M views).",
+      "confidence": "low"
+    },
+    {
+      "name": "The Supreme Billionaire Ex-Wife's Regret",
+      "section": "candidate",
+      "editorialHookPoint": "slow_burn",
+      "basis": "Billionaire ex-wife regret/divorce; the regret and grovel play out gradually.",
+      "confidence": "low"
+    },
+    {
+      "name": "My fiancée secretly married another man behind my back",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Betrayal/cheating premise stated in the title; the betrayal is the inciting event.",
+      "confidence": "low"
+    },
+    {
+      "name": "The Don's Secret",
+      "section": "candidate",
+      "editorialHookPoint": "hooks_fast",
+      "basis": "Mafia don with a secret identity; the secret is the early reveal.",
+      "confidence": "low"
+    }
+  ]
+}

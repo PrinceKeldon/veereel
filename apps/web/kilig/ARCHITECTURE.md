@@ -333,11 +333,15 @@ rather than calling it inline during a page's render.
   every shared link had zero preview image — every seed title lacks
   `coverImageUrl`, so this was silently broken for 100% of current
   content, not an edge case.
-- **`robots.ts`** disallows `/admin` from being indexed. **`sitemap.ts`**
-  lists every published title. Both read `NEXT_PUBLIC_SITE_URL`, which
-  isn't set yet since the domain isn't registered — they degrade
-  gracefully (empty sitemap, no sitemap line in robots.txt) rather
-  than guessing a domain. Set it once you've registered one.
+- **`robots.ts`** disallows `/admin` (and `/kilig/admin`) from being indexed. **`sitemap.ts`**
+  lists every published title, plus the static Kilig pages, curator
+  and Collection pages, platform pages and active pitches — see
+  `lib/seo.ts`, which both the root and `/kilig/` metadata routes
+  share. Both read `NEXT_PUBLIC_SITE_URL` with a fallback to
+  https://www.veereel.tv (see `lib/site.ts`) — the domain is
+  registered and live, but the env var was never set in Vercel, which
+  is how production SEO broke; set it in Vercel anyway, the fallback
+  is only a safety net.
 - **`not-found.tsx`** — branded 404 instead of Next's default, for the
   (now fairly common) case of an unpublished title or a bad link.
 - **`icon.tsx`** replaces the default Next.js favicon with a generated
@@ -992,6 +996,22 @@ the same discovery problem — but it trades away frictionless browsing
 for a stronger identity funnel, and that tradeoff should get revisited
 if it turns out to suppress curiosity clicks more than it converts
 them.
+
+**Revisited, Dec 2026 — the gate was removed.** Collection and
+curator pages are now publicly browsable: `/collection/[id]` and
+`/curator/[displayName]` no longer redirect anonymous visitors to
+`/claim`, and both are listed in the sitemap. What changed the
+calculus: (1) a Collection nobody can open isn't testing the
+follow-driven-by-taste hypothesis, it's just a private list; (2) the
+gate made the whole feature invisible to search engines, which is the
+opposite of what a discovery product needs. Claiming a name is still
+required for the *actions* — follow, like (Collection or item),
+saving a title to a Collection, submitting a title — and the
+FollowButton / LikeButton now route an anonymous tap to
+`/claim?next=<page>` (or `/reclaim` for a claimed curator with no
+User yet) instead of silently doing nothing, which is what the
+un-gated button used to do. Draft/unpublished titles in a Collection
+are still hidden from everyone but the owner, same as before.
 
 **Likes are a second, lighter engagement surface**, added alongside
 follow: `CollectionLike` (liking a whole Collection) and

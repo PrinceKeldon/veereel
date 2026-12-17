@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Oswald, Inter, JetBrains_Mono } from "next/font/google";
 import { IntroSplash } from "@/components/IntroSplash";
+import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
 // Display: condensed bold sans, film-poster register — reserved for
@@ -27,6 +28,10 @@ const SITE_NAME = "Kilig";
 const SITE_DESCRIPTION = "Vertical micro-drama, curated for the in-between moments — the commute, the queue, the five minutes you've got.";
 
 export const metadata: Metadata = {
+  // Same metadataBase as the root layout (see its comment) — this
+  // layout is a second, duplicate root for the /kilig subtree, so it
+  // needs its own copy rather than inheriting the root's.
+  metadataBase: getSiteUrl(),
   title: {
     default: "Kilig — find your next obsession",
     // Child routes (e.g. title/[id]'s generateMetadata) set title to

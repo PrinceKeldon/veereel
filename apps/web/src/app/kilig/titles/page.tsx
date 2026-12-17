@@ -1,12 +1,19 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import type { Metadata } from "next";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getSiteUrl } from "@/lib/site";
 import { findChip } from "@/lib/moodChips";
 import { MoodChipBar } from "@/components/MoodChipBar";
 import { TitleCard } from "@/components/TitleCard";
 
 export const dynamic = "force-dynamic"; // new titles should appear without a rebuild
+
+export const metadata: Metadata = {
+  title: "Browse all titles",
+  alternates: { canonical: "/titles" },
+};
 
 interface BrowseAllPageProps {
   searchParams: Promise<{ mood?: string }>;
@@ -36,8 +43,29 @@ export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps
     orderBy: { name: "asc" },
   });
 
+  // Structured data for the list itself — the same titles rendered
+  // below (including any mood filter in effect), as an ItemList of
+  // links to the title pages. Same `</script>` escaping as the
+  // TVSeries block on title/[id].
+  const siteUrl = getSiteUrl();
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Browse all titles on Kilig",
+    itemListElement: titles.map((title, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: `${siteUrl}/title/${title.id}`,
+      name: title.name,
+    })),
+  };
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <Link
         href="/"
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--accent-marigold)]"

@@ -47,13 +47,17 @@ export function LikeButton({ kind, id, collectionId, initialLiked, initialCount,
         ? likeCollection(id)
         : likeCollectionItem(id, collectionId ?? ""));
 
-      if (result.needsReclaim) {
-        // Revert the optimistic tap — a curator with no User yet
-        // can't like (see requireReclaimedCurator's docstring in
-        // curator.ts) — then send them to attach an email first.
+      if (result.needsClaim || result.needsReclaim) {
+        // Revert the optimistic tap — a visitor with no claimed name
+        // can't like (they go to /claim first), and a curator with no
+        // User yet can't either (see requireReclaimedCurator's
+        // docstring in curator.ts — they go to /reclaim). Both
+        // round-trip back here via ?next=.
         setLiked(false);
         setCount((c) => c - 1);
-        router.push(`/reclaim?next=${encodeURIComponent(pathname)}`);
+        router.push(
+          `${result.needsReclaim ? "/reclaim" : "/claim"}?next=${encodeURIComponent(pathname)}`
+        );
       }
     });
   }

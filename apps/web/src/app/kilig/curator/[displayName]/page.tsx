@@ -1,4 +1,4 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { peekCuratorId } from "@/lib/curator";
@@ -50,19 +50,24 @@ export async function generateMetadata({ params }: CuratorPageProps): Promise<Me
   const { displayName } = await params;
   const curator = await getCuratorByName(displayName);
   if (!curator) return {};
-  return { title: curator.displayName, description: `Collections curated by ${curator.displayName} on Kilig.` };
+  return {
+    title: curator.displayName,
+    description: `Collections curated by ${curator.displayName} on Kilig.`,
+    alternates: { canonical: `/curator/${encodeURIComponent(curator.displayName)}` },
+  };
 }
 
 export default async function CuratorPage({ params }: CuratorPageProps) {
   const { displayName } = await params;
 
-  // Same gate as /collection/[id] — a curator's name and Collection
-  // titles are visible on the homepage rail and title pages without
-  // claiming anything, but opening their profile (where follow lives)
-  // is the moment that asks for a name. See ARCHITECTURE.md's
-  // Collections section.
+  // Publicly browsable, same change as /collection/[id]: the claim
+  // gate that used to redirect anonymous visitors to /claim was
+  // removed in Dec 2026 — a curator profile nobody can open doesn't
+  // test the follow-driven-by-taste hypothesis. Claiming a name is
+  // still required to follow this curator (see FollowButton's claim
+  // redirect) or to like anything. See ARCHITECTURE.md's Collections
+  // section.
   const viewerCuratorId = await peekCuratorId();
-  if (!viewerCuratorId) redirect(`/claim?next=${encodeURIComponent(`/curator/${displayName}`)}`);
 
   const curator = await getCuratorByName(displayName);
   if (!curator) notFound();

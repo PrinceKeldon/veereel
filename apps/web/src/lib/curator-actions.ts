@@ -58,12 +58,20 @@ function safeNextPath(next: string | null, fallback: string): string {
  * data instead and let the client component decide how to surface it
  * (currently: revert the optimistic state and navigate to /reclaim).
  */
-type ReclaimGuardResult = { curatorId: string } | { curatorId: null; needsReclaim: boolean };
+type ReclaimGuardResult =
+  | { curatorId: string }
+  | { curatorId: null; needsClaim: boolean; needsReclaim: boolean };
 
 async function softRequireReclaimedCurator(): Promise<ReclaimGuardResult> {
   const status = await peekCuratorAuthStatus();
-  if (!status) return { curatorId: null, needsReclaim: false };
-  if (!status.hasUser) return { curatorId: null, needsReclaim: true };
+  // No curator claimed at all: the visitor needs to claim a name
+  // first (/claim). A claimed curator with no User yet needs the
+  // email step instead (/reclaim). The two destinations are different
+  // pages, so the distinction has to survive into the return value —
+  // collapsing them into one flag would send a brand-new visitor to
+  // /reclaim, where there's nothing to reclaim yet.
+  if (!status) return { curatorId: null, needsClaim: true, needsReclaim: false };
+  if (!status.hasUser) return { curatorId: null, needsClaim: false, needsReclaim: true };
   return { curatorId: status.curatorId };
 }
 
@@ -695,10 +703,18 @@ export async function removeCuratorAvatar(): Promise<void> {
  */
 export async function followCurator(
   targetCuratorId: string
-): Promise<{ ok: true } | { ok: false; alreadyFollowing: boolean; needsReclaim?: boolean }> {
+): Promise<
+  | { ok: true }
+  | { ok: false; alreadyFollowing: boolean; needsClaim?: boolean; needsReclaim?: boolean }
+> {
   const guard = await softRequireReclaimedCurator();
   if (guard.curatorId === null) {
-    return { ok: false, alreadyFollowing: false, needsReclaim: guard.needsReclaim };
+    return {
+      ok: false,
+      alreadyFollowing: false,
+      needsClaim: guard.needsClaim,
+      needsReclaim: guard.needsReclaim,
+    };
   }
   const curatorId = guard.curatorId;
   if (curatorId === targetCuratorId) {
@@ -780,9 +796,13 @@ export async function getFollowerDisplay(
 // play count or a post's like count on any other platform), not an
 // identity signal, so it doesn't have the same cost at zero.
 
-export async function likeCollection(collectionId: string): Promise<{ needsReclaim: boolean }> {
+export async function likeCollection(
+  collectionId: string
+): Promise<{ needsClaim: boolean; needsReclaim: boolean }> {
   const guard = await softRequireReclaimedCurator();
-  if (guard.curatorId === null) return { needsReclaim: guard.needsReclaim };
+  if (guard.curatorId === null) {
+    return { needsClaim: guard.needsClaim, needsReclaim: guard.needsReclaim };
+  }
   const curatorId = guard.curatorId;
 
   try {
@@ -795,7 +815,7 @@ export async function likeCollection(collectionId: string): Promise<{ needsRecla
     }
   }
   revalidatePath(`/collection/${collectionId}`);
-  return { needsReclaim: false };
+  return { needsClaim: false, needsReclaim: false };
 }
 
 export async function unlikeCollection(collectionId: string): Promise<void> {
@@ -809,9 +829,11 @@ export async function unlikeCollection(collectionId: string): Promise<void> {
 export async function likeCollectionItem(
   collectionItemId: string,
   collectionId: string
-): Promise<{ needsReclaim: boolean }> {
+): Promise<{ needsClaim: boolean; needsReclaim: boolean }> {
   const guard = await softRequireReclaimedCurator();
-  if (guard.curatorId === null) return { needsReclaim: guard.needsReclaim };
+  if (guard.curatorId === null) {
+    return { needsClaim: guard.needsClaim, needsReclaim: guard.needsReclaim };
+  }
   const curatorId = guard.curatorId;
 
   try {
@@ -822,7 +844,7 @@ export async function likeCollectionItem(
     }
   }
   revalidatePath(`/collection/${collectionId}`);
-  return { needsReclaim: false };
+  return { needsClaim: false, needsReclaim: false };
 }
 
 export async function unlikeCollectionItem(collectionItemId: string, collectionId: string): Promise<void> {

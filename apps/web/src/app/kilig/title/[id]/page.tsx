@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { ArrowLeft, Play } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { getSiteUrl } from "@/lib/site";
 import { peekSessionId } from "@/lib/session";
 import { getSimilarTitles, computeTagAlignment } from "@/lib/matching";
 import { isAdminSession } from "@/lib/admin";
@@ -61,6 +62,10 @@ export async function generateMetadata({ params }: TitleDetailPageProps): Promis
   return {
     title: title.name,
     description,
+    // Canonical is the pretty URL (/title/<id>), not the real route
+    // (/kilig/title/<id>) — metadataBase in the layout resolves it
+    // against the production origin.
+    alternates: { canonical: `/title/${title.id}` },
     openGraph: { title: title.name, description, type: "website" },
     twitter: { card: "summary_large_image", title: title.name, description },
   };
@@ -132,8 +137,34 @@ export default async function TitleDetailPage({ params }: TitleDetailPageProps) 
   });
   const otherSeasons = seasons.filter((s: { id: string }) => s.id !== title.id);
 
+  // Structured data for search engines — TVSeries, with only the
+  // fields this title actually has (no invented episode counts, cast,
+  // or dates). The `<` escaping keeps a stray "</script>" in a title
+  // or synopsis from breaking out of the script tag. Rendered only
+  // for published titles: drafts 404 above, so this never describes
+  // one.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TVSeries",
+    name: title.name,
+    ...(title.synopsis ? { description: title.synopsis } : {}),
+    url: `${getSiteUrl()}/title/${title.id}`,
+    ...(title.coverImageUrl ? { image: title.coverImageUrl } : {}),
+    inLanguage: title.language,
+    ...(title.episodeCount ? { numberOfEpisodes: title.episodeCount } : {}),
+    ...(title.releaseDate ? { datePublished: title.releaseDate.toISOString().slice(0, 10) } : {}),
+    genre: [...title.tropeTags, ...title.moodTags],
+    ...(title.castNames.length > 0
+      ? { actor: title.castNames.map((name) => ({ "@type": "Person", name })) }
+      : {}),
+  };
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <ViewLogger titleId={title.id} />
       <Link href="/" className="mb-6 inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--accent-marigold)]">
         <ArrowLeft size={14} aria-hidden="true" />

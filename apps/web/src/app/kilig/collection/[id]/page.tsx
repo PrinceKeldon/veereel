@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { peekCuratorId } from "@/lib/curator";
@@ -48,19 +48,26 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
     description: collection.curator
       ? (collection.description ?? `A Collection curated by ${collection.curator.displayName} on Kilig.`)
       : "A Collection on Kilig.",
+    alternates: { canonical: `/collection/${collection.id}` },
   };
 }
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
   const { id } = await params;
 
-  // Gated behind a claimed identity — a visitor can see this
-  // Collection exists and who curated it (the homepage rail and title
-  // pages show that much without claiming anything), but opening it
-  // is the moment that asks for a name. See ARCHITECTURE.md's
+  // Publicly browsable — an anonymous visitor can read a Collection's
+  // full contents without claiming a name. The claim gate used to sit
+  // here (redirect to /claim when no curator cookie existed); it was
+  // removed in Dec 2026 because a Collection nobody can open isn't
+  // testing the curation hypothesis, it's just a private list — and
+  // it's invisible to search engines besides. Claiming a name is
+  // still required for the *actions* on this page: following the
+  // curator, liking the Collection or an item, saving a title, and
+  // submitting a title (see curator-actions.ts's
+  // requireReclaimedCurator / softRequireReclaimedCurator and the
+  // FollowButton / LikeButton claim redirects). See ARCHITECTURE.md's
   // Collections section for the reasoning.
   const viewerCuratorId = await peekCuratorId();
-  if (!viewerCuratorId) redirect(`/claim?next=${encodeURIComponent(`/collection/${id}`)}`);
 
   const collection = await getCollection(id);
   if (!collection) notFound();

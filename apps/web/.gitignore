@@ -1,4 +1,8 @@
 .vercel
 .env*
+!.env.example
 .next
+# Was missing: apps/web/node_modules/ was committed (23,530 tracked files).
+# See REPO_CLEANUP.md for the untracking steps.
+node_modules
 /src/generated/prisma/*
