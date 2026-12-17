@@ -3,9 +3,10 @@
 import { useLayoutEffect, useState } from "react";
 
 const SESSION_KEY = "veereel-intro-shown";
-// Short by design (~1.4s): a flash of the old huge VEEREEL.TV title on
-// first open, then out of the way. Click/tap dismisses immediately.
-const TOTAL_DURATION_MS = 1400;
+// 3s by design: a flash of the old huge VEEREEL.TV title on first
+// open, long enough to breathe, then out of the way. Click/tap
+// dismisses immediately.
+const TOTAL_DURATION_MS = 3000;
 const OVERLAY_FADE_OUT_MS = 500;
 
 /**
@@ -24,7 +25,11 @@ const OVERLAY_FADE_OUT_MS = 500;
  * full "VEEREEL.TV" fits — the old title was the shorter "VEEREEL"
  * with "VEEREEL.TV" as the eyebrow above it; here the huge line reads
  * VEEREEL.TV itself, as Frank asked). Default body font, as before —
- * the old title did not use the Oswald display font.
+ * the old title did not use the Oswald display font. One deliberate
+ * change from the old style: the title is gold
+ * (var(--accent-marigold), #E8A33D — the same gold as the "Open Kilig"
+ * CTA and the rail heading bars), per Frank's request; the tagline
+ * stays muted (#8B8D98) as before.
  */
 export function IntroSplash() {
   const [visible, setVisible] = useState(true);
@@ -72,7 +77,7 @@ export function IntroSplash() {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-[var(--bg)] transition-opacity duration-500 ease-out [animation:veereel-intro-dismiss_1400ms_ease-out_forwards] ${
+      className={`fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-[var(--bg)] transition-opacity duration-500 ease-out [animation:veereel-intro-dismiss_3000ms_ease-out_forwards] ${
         fadingOut ? "opacity-0" : "opacity-100"
       }`}
       aria-hidden="true"
@@ -80,7 +85,7 @@ export function IntroSplash() {
     >
       <div className="px-6 text-center">
         <h1
-          className={`text-5xl font-black tracking-tight text-[var(--text)] transition-opacity duration-300 sm:text-7xl lg:text-8xl ${
+          className={`text-5xl font-black tracking-tight text-[var(--accent-marigold)] transition-opacity duration-300 sm:text-7xl lg:text-8xl ${
             textVisible ? "opacity-100" : "opacity-0"
           }`}
         >
