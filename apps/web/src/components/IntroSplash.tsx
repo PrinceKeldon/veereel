@@ -2,9 +2,11 @@
 
 import { useLayoutEffect, useState } from "react";
 
-const SESSION_KEY = "kilig-intro-shown";
-const TOTAL_DURATION_MS = 2500;
-const OVERLAY_FADE_OUT_MS = 600;
+const SESSION_KEY = "veereel-intro-shown";
+// Short by design (~1.4s): a flash of the old huge VEEREEL.TV title on
+// first open, then out of the way. Click/tap dismisses immediately.
+const TOTAL_DURATION_MS = 1400;
+const OVERLAY_FADE_OUT_MS = 500;
 
 /**
  * Starts visible on both the server-rendered HTML and the first
@@ -14,6 +16,15 @@ const OVERLAY_FADE_OUT_MS = 600;
  * the browser paints, so a repeat view within the same session gets
  * suppressed with zero visible flash, rather than showing then
  * immediately hiding.
+ *
+ * The content recreates the pre-redesign landing (git bc0bf36e,
+ * apps/web/src/app/page.tsx) in its exact style: bg #12131A,
+ * text #F1EEE6, tagline #8B8D98, title font-black tracking-tight,
+ * text-6xl md:text-8xl (scaled one step down on small screens so the
+ * full "VEEREEL.TV" fits — the old title was the shorter "VEEREEL"
+ * with "VEEREEL.TV" as the eyebrow above it; here the huge line reads
+ * VEEREEL.TV itself, as Frank asked). Default body font, as before —
+ * the old title did not use the Oswald display font.
  */
 export function IntroSplash() {
   const [visible, setVisible] = useState(true);
@@ -61,21 +72,28 @@ export function IntroSplash() {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg)] transition-opacity duration-[600ms] ease-out [animation:kilig-intro-dismiss_2500ms_ease-out_forwards] ${
+      className={`fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-[var(--bg)] transition-opacity duration-500 ease-out [animation:veereel-intro-dismiss_1400ms_ease-out_forwards] ${
         fadingOut ? "opacity-0" : "opacity-100"
       }`}
       aria-hidden="true"
+      onClick={() => setVisible(false)}
     >
-      {/* Exact same classes as the "Kilig" eyebrow label on the
-          homepage (src/app/page.tsx) — no design changes, just this
-          one element on a full black screen. */}
-      <p
-        className={`font-mono text-xs uppercase tracking-wide text-[var(--text-muted)] transition-opacity duration-[800ms] ${
-          textVisible ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        Kilig
-      </p>
+      <div className="px-6 text-center">
+        <h1
+          className={`text-5xl font-black tracking-tight text-[var(--text)] transition-opacity duration-300 sm:text-7xl lg:text-8xl ${
+            textVisible ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          VEEREEL.TV
+        </h1>
+        <p
+          className={`mt-6 text-lg text-[var(--text-muted)] transition-opacity delay-150 duration-300 md:text-xl ${
+            textVisible ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          Vertical stories. Made for the way we watch now.
+        </p>
+      </div>
     </div>
   );
 }

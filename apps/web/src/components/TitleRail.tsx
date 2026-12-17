@@ -21,20 +21,29 @@ interface TitleRailProps {
   // everything in it, same honesty-gating contract as TitleCard's own
   // badge prop.
   badge?: string;
+  // Honest sub-line under the heading, used when a rail is filled from
+  // a stand-in list rather than its real signal (e.g. Trending Now
+  // before any clicks clear the floor). Never a number — no view or
+  // click counts are shown anywhere on the landing.
+  note?: string;
 }
 
-export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge }: TitleRailProps) {
+export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note }: TitleRailProps) {
   if (titles.length === 0) return null;
 
   return (
-    <section className="mb-9">
-      <p className="mb-3 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
+    <section className="mb-10">
+      <div className="mb-1 flex items-center gap-3">
+        <span aria-hidden="true" className="h-7 w-1.5 shrink-0 rounded-full bg-[var(--accent-marigold)]" />
         {eyebrowLogoUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- platform-provided logo (data URI or URL)
-          <img src={eyebrowLogoUrl} alt="" className="h-4 w-auto max-w-[5rem] object-contain" />
+          <img src={eyebrowLogoUrl} alt="" className="h-6 w-auto max-w-[5rem] object-contain" />
         )}
-        <span>{eyebrow}</span>
-      </p>
+        <h2 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none tracking-wide text-[var(--text)] sm:text-3xl">
+          {eyebrow}
+        </h2>
+      </div>
+      {note && <p className="mb-3 pl-[18px] text-sm leading-relaxed text-[var(--text-muted)]">{note}</p>}
       <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:thin]">
         {titles.map((title) => (
           <TitleCard key={title.id} title={title} matchScore={title.matchScore} badge={badge} />

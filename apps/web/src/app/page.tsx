@@ -2,6 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
+import {
+  TRENDING_NOW,
+  TRENDING_NOW_SOURCE,
+  MOST_VIEWED_THIS_WEEK,
+  MOST_VIEWED_SOURCE,
+  normalizeTitleName,
+  type ExternalTrendEntry,
+} from "@/lib/externalTrends";
 import { MOOD_CHIPS, DEFAULT_MOODS, findChip } from "@/lib/moodChips";
 import { MoodChipBar } from "@/components/MoodChipBar";
 import { TitleRail } from "@/components/TitleRail";
@@ -75,7 +83,11 @@ export default async function Home({ searchParams }: LandingPageProps) {
 
       <MoodChipBar />
 
-      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading trending...</p>}>
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
+        <NewestRail />
+      </Suspense>
+
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
         <TrendingRail />
       </Suspense>
 
@@ -85,10 +97,6 @@ export default async function Home({ searchParams }: LandingPageProps) {
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
         <FandomTrendingRail />
-      </Suspense>
-
-      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
-        <NewestRail />
       </Suspense>
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
@@ -130,71 +138,56 @@ export default async function Home({ searchParams }: LandingPageProps) {
   );
 }
 
+async function newestPublished(take = 10) {
+  return prisma.title.findMany({
+    where: { isPublished: true, curatorDraft: false },
+    orderBy: { createdAt: "desc" },
+    take,
+  });
+}
+
 async function TrendingRail() {
-  // Same query as Kilig's TrendingRail (kilig/page.tsx): real
-  // click-throughs to watch (clicked_out), last 7 days, 5-click floor
-  // — see ARCHITECTURE.md, "Trending must be real or absent". Empty
-  // pre-launch renders nothing; TitleRail also hides on empty lists.
-  const MIN_CLICKS_FOR_TRENDING = 5;
+  // Public external chart, NOT Veereel's own clicks (there is no
+  // traffic yet to measure): the Vertical 52 top 10, 10 Dec 2026
+  // (verticalcharts.com) — see lib/externalTrends.ts. Only titles
+  // that actually appeared on that chart are listed, in chart rank
+  // order, matched to the live catalogue by normalised name. No
+  // rank, view count or chart presence is invented, and the rail is
+  // never padded with newest titles to fill it.
+  const titles = await titlesInChartOrder(TRENDING_NOW);
+  if (titles.length === 0) return null;
 
-  const since = new Date();
-  since.setDate(since.getDate() - 7);
+  return <TitleRail eyebrow="Trending now" titles={titles} badge="Trending" note={TRENDING_NOW_SOURCE} />;
+}
 
-  const grouped = await prisma.userInteraction.groupBy({
-    by: ["titleId"],
-    where: { action: "clicked_out", createdAt: { gte: since } },
-    _count: { id: true },
-    orderBy: { _count: { id: "desc" } },
-    having: { id: { _count: { gte: MIN_CLICKS_FOR_TRENDING } } },
-    take: 10,
-  });
-
-  if (grouped.length === 0) return null;
-
+async function titlesInChartOrder(entries: ExternalTrendEntry[]) {
+  // Fetch the catalogue rows for the chart titles, then restore chart
+  // order (Prisma's `in` filter doesn't guarantee it). A chart title
+  // with no published catalogue row is dropped, never invented.
+  const wanted = new Map(entries.map((e) => [normalizeTitleName(e.name), e.rank]));
   const titles = await prisma.title.findMany({
-    where: { id: { in: grouped.map((g: { titleId: string }) => g.titleId) }, isPublished: true, curatorDraft: false },
+    where: { isPublished: true, curatorDraft: false },
   });
-  // Preserve trending order (Prisma's `in` filter doesn't guarantee it).
-  const ordered = grouped
-    .map((g: { titleId: string }) => titles.find((t: { id: string }) => t.id === g.titleId))
-    .filter((t): t is (typeof titles)[number] => t != null);
-
-  return <TitleRail eyebrow="Trending now" titles={ordered} badge="Trending" />;
+  const matched = titles.filter((t) => wanted.has(normalizeTitleName(t.name)));
+  matched.sort(
+    (a, b) =>
+      (wanted.get(normalizeTitleName(a.name)) ?? 999) - (wanted.get(normalizeTitleName(b.name)) ?? 999),
+  );
+  return matched;
 }
 
 async function MostViewedRail() {
-  // A genuinely different signal from TrendingRail above, not a
-  // relabel of it: this counts title-detail views (viewed_detail,
-  // logged by ViewLogger on every title page), while TrendingRail
-  // counts click-throughs out to watch. Different questions — "what
-  // are people opening and reading about" vs. "what are people
-  // clicking out to watch" — so they get different rails with the
-  // same 7-day window and the same 5-sample honesty floor. Empty
-  // pre-launch renders nothing.
-  const MIN_VIEWS_FOR_MOST_VIEWED = 5;
+  // Public external chart, NOT Veereel's own views: Owl & Co Vertical
+  // Index via The Hollywood Reporter, week 7–13 Dec 2026 (weekly
+  // views across all paid platforms) — see lib/externalTrends.ts.
+  // Only the 6 chart titles that are actually in the live catalogue
+  // are listed, in chart rank order. Chart #6 is a Veereel DRAFT
+  // only and #7/#9/#10 are not in the catalogue, so they are
+  // excluded — the rail shows 6 real matches, never padded.
+  const titles = await titlesInChartOrder(MOST_VIEWED_THIS_WEEK);
+  if (titles.length === 0) return null;
 
-  const since = new Date();
-  since.setDate(since.getDate() - 7);
-
-  const grouped = await prisma.userInteraction.groupBy({
-    by: ["titleId"],
-    where: { action: "viewed_detail", createdAt: { gte: since } },
-    _count: { id: true },
-    orderBy: { _count: { id: "desc" } },
-    having: { id: { _count: { gte: MIN_VIEWS_FOR_MOST_VIEWED } } },
-    take: 10,
-  });
-
-  if (grouped.length === 0) return null;
-
-  const titles = await prisma.title.findMany({
-    where: { id: { in: grouped.map((g: { titleId: string }) => g.titleId) }, isPublished: true, curatorDraft: false },
-  });
-  const ordered = grouped
-    .map((g: { titleId: string }) => titles.find((t: { id: string }) => t.id === g.titleId))
-    .filter((t): t is (typeof titles)[number] => t != null);
-
-  return <TitleRail eyebrow="Most viewed this week" titles={ordered} />;
+  return <TitleRail eyebrow="Most viewed this week" titles={titles} note={MOST_VIEWED_SOURCE} />;
 }
 
 async function FandomTrendingRail() {
@@ -232,11 +225,7 @@ async function NewestRail() {
   // Same query as Kilig's NewestRail: latest published titles. This
   // is the rail that guarantees first-open never renders a blank page
   // below the header — it needs no interaction volume at all.
-  const titles = await prisma.title.findMany({
-    where: { isPublished: true, curatorDraft: false },
-    orderBy: { createdAt: "desc" },
-    take: 10,
-  });
+  const titles = await newestPublished();
 
   return <TitleRail eyebrow="Latest drops" titles={titles} />;
 }
@@ -274,9 +263,12 @@ async function HowItWorks() {
 
   return (
     <section className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-8 sm:px-8">
-      <h2 className="mb-6 font-[var(--font-display)] text-2xl font-semibold uppercase leading-none text-[var(--text)]">
-        How Veereel works
-      </h2>
+      <div className="mb-6 flex items-center gap-3">
+        <span aria-hidden="true" className="h-7 w-1.5 shrink-0 rounded-full bg-[var(--accent-marigold)]" />
+        <h2 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none tracking-wide text-[var(--text)] sm:text-3xl">
+          How Veereel works
+        </h2>
+      </div>
       <ol className="grid gap-6 sm:grid-cols-3">
         <li>
           <p className="mb-2 font-mono text-[11px] uppercase tracking-wide text-[var(--accent-marigold)]">1 · Describe it</p>
@@ -302,9 +294,9 @@ async function HowItWorks() {
       </ol>
       {platforms.length > 0 && (
         <div className="mt-8 border-t border-[var(--border)] pt-6">
-          <p className="mb-3 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
+          <h3 className="mb-3 font-[var(--font-display)] text-xl font-semibold uppercase leading-none tracking-wide text-[var(--text)]">
             In the guide — where to watch
-          </p>
+          </h3>
           <ul className="flex flex-wrap gap-2">
             {platforms.map((p: { platform: string; _count: { id: number } }) => (
               <li
