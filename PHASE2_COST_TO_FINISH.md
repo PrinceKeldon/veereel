@@ -90,7 +90,7 @@ Note on episode counts: Veereel lists these titles at 56 / 73 / 82 / 63 episodes
 | Local | Remote | Content |
 |---|---|---|
 | `51d44174` | `1c06d282ae9942cb84738704e2b5ee1ff23a64d1` | Cost to finish: schema, migration, `lib/costToFinish.ts`, `CostToFinishSection`, title-page + metadata wiring, admin create/edit/detail forms (12 files, +599/−3) |
-| `TBD` | `TBD` | Add report: Phase 2 cost to finish (this file) |
+| `88457cdb` | `cce8086ab1a6a2a0bc0bacdf43a119501c8a763e` | Add report: Phase 2 cost to finish (this file) |
 
 Pushes via the GitHub API helper (`workspace/custom-connectors/custom.github/bin/github_push.py`, token in Secure Vault as `custom.github`), same as the actor-model work. The untracked `catalogue-import/discovery-2026-12-18.json` (another job's file) was left untracked and out of the commit.
 
