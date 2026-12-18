@@ -58,6 +58,7 @@ There is no account, no login, and no new storage: the site already gave every v
 | Local | Remote | Content |
 |---|---|---|
 | `2aa98514` | `4264c8691f5d3b19bb761303ce1e9d73966531be` | Light personalisation: Picked for you rail, privacy page, clear history (7 files, +496/−3) |
+| `7432f471` | `f5a8be3ca66b9fb2f62bb3efc503b1bb69580852` | Add report: Phase 2 light personalisation (this file) |
 
 Push via the GitHub API helper (`workspace/custom-connectors/custom.github/bin/github_push.py`, token in Secure Vault as `custom.github`), same as the actor/cost/language work. Local main had diverged from remote by recreated identical report commits — verified, rebased cleanly onto origin/main `4c61802d` first (two language-browse report commits skipped as already applied).
 
