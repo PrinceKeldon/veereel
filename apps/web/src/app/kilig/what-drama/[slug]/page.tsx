@@ -6,7 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSiteUrl } from "@/lib/site";
 import { getWhatDramaPage } from "@/lib/whatDrama";
-import { scorePlotQuery } from "@/lib/plotSearch";
+import { scorePlotQuery, tokenizePlotQuery } from "@/lib/plotSearch";
 import { canonicalPlatformName } from "@/lib/platforms";
 import { languageLabel } from "@/lib/languages";
 import { costSummaryForMetadata, formatVerifiedDate } from "@/lib/costToFinish";
@@ -30,7 +30,41 @@ const getPageData = cache(async (slug: string) => {
   const published = await prisma.title.findMany({
     where: { isPublished: true, curatorDraft: false },
   });
-  const results = scorePlotQuery(page.query, published).slice(0, 6);
+  const scored = scorePlotQuery(page.query, published);
+  // Re-rank for an answer page. scorePlotQuery's raw score treats
+  // every token alike, so a title sharing only generic tropes
+  // ("billionaire", "CEO") can outrank the title that actually
+  // contains the query's distinctive words. That is fine for a
+  // search-results list, but an answer page crowns one title as the
+  // most likely match — so here a title whose synopsis literally
+  // contains the query's rare words outranks one that merely shares
+  // common tropes. Rarity is measured across the catalogue's own
+  // synopses (inverse document frequency): "divorces" and "twins"
+  // appear in a handful of synopses, "ceo" and "wife" in dozens.
+  // This re-rank is page-local — /search keeps its existing order.
+  // Verified on page 1's query: without it, "Nights With My CEO"
+  // (CEO only) outranked "Christmas Miracle" (divorce + twins +
+  // secret pregnancy); with it, the plot-true match comes first.
+  const tokens = tokenizePlotQuery(page.query);
+  const wordSet = (text: string) =>
+    new Set(text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
+  const synopsisWords = published.map((t) => wordSet(t.synopsis ?? ""));
+  const idf = new Map<string, number>();
+  for (const token of tokens) {
+    const df = synopsisWords.filter((w) => w.has(token)).length;
+    idf.set(token, Math.log(published.length / Math.max(df, 1)));
+  }
+  const byId = new Map(published.map((t) => [t.id, t]));
+  const results = scored
+    .map((r) => {
+      const words = wordSet(byId.get(r.title.id)?.synopsis ?? "");
+      const distinctive = tokens
+        .filter((t) => words.has(t))
+        .reduce((sum, t) => sum + (idf.get(t) ?? 0), 0);
+      return { ...r, distinctive };
+    })
+    .sort((a, b) => b.distinctive - a.distinctive || b.score - a.score)
+    .slice(0, 6);
   const ids = results.map((r) => r.title.id);
   const availability =
     ids.length > 0
