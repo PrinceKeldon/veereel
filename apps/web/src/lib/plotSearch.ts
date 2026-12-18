@@ -193,14 +193,25 @@ export function scorePlotQuery(query: string, titles: PlotSearchTitle[]): PlotSe
   }
 
   const scored: PlotSearchResult[] = [];
+  // A query that IS a title name should find that title first: an
+  // exact/near-exact name match gets a large bonus, so searching for
+  // "Only Love Can Hurt Like This" returns that title at the top
+  // instead of a plot-similar title outranking it on tags alone.
+  const queryPhrase = tokens.join(" ");
 
   for (const title of titles) {
     const synopsisWords = wordSet(title.synopsis ?? "");
     const nameWords = wordSet(title.name);
+    const namePhrase = [...nameWords].join(" ");
     const castWords = new Set(title.castNames.flatMap((c) => [...wordSet(c)]));
     const titleTags = [...title.tropeTags, ...title.moodTags];
 
     let score = 0;
+    let exactNameMatch = false;
+    if (queryPhrase.length > 0 && (namePhrase.includes(queryPhrase) || queryPhrase.includes(namePhrase))) {
+      score += 25;
+      exactNameMatch = true;
+    }
     const matchedTags: string[] = [];
     const matchedKeywords: string[] = [];
 
@@ -228,6 +239,7 @@ export function scorePlotQuery(query: string, titles: PlotSearchTitle[]): PlotSe
     if (score === 0) continue;
 
     const parts: string[] = [];
+    if (exactNameMatch) parts.push("exact title match");
     if (matchedTags.length > 0) parts.push(matchedTags.slice(0, 3).map(humanizeTag).join(", "));
     const synopsisKeywords = matchedKeywords.filter((k) => synopsisWords.has(k)).slice(0, 3);
     if (synopsisKeywords.length > 0) {
