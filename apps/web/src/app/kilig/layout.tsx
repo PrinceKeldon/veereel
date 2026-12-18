@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Oswald, Inter, JetBrains_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react";
 import { IntroSplash } from "@/components/IntroSplash";
 import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
@@ -64,6 +65,7 @@ export default function RootLayout({
       <body className="min-h-full overflow-x-hidden">
         <IntroSplash />
         {children}
+        <Analytics />
       </body>
     </html>
   );

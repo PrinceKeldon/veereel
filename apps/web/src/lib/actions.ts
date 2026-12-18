@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionId } from "@/lib/session";
 import { requireAdmin } from "@/lib/admin";
 import { Prisma, type InteractionAction, type TagCategory } from "@/generated/prisma/client";
+import { canonicalPlatformName } from "@/lib/platforms";
 import { revalidatePath } from "next/cache";
 
 /**
@@ -377,8 +378,11 @@ export async function addAvailability(
   }
   ) {
   await requireAdmin();
+  // Canonicalise the platform name at the write point so a new row
+  // can't recreate a casing split ("goodShort" vs "GoodShort") —
+  // see lib/platforms.ts. Unknown names are kept as entered.
   const availability = await prisma.availability.create({
-    data: { titleId, ...data },
+    data: { titleId, ...data, platform: canonicalPlatformName(data.platform) },
   });
   revalidatePath(`/title/${titleId}`);
   return availability;
@@ -396,9 +400,11 @@ export async function updateAvailability(
   }
 ) {
   await requireAdmin();
+  // Canonicalise the platform name at the write point — see
+  // addAvailability above.
   const availability = await prisma.availability.update({
     where: { id },
-    data,
+    data: { ...data, platform: canonicalPlatformName(data.platform) },
   });
   revalidatePath(`/title/${titleId}`);
   return availability;

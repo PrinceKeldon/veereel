@@ -8,6 +8,10 @@ interface TitleCardProps {
   // unexplained percentage, since that would imply personalization the
   // product doesn't have data for yet. See lib/matching.ts.
   matchScore?: number;
+  // Plot-search explanation ("Matched on: billionaire, secret baby") —
+  // the honest reason this title surfaced for a plot query. See
+  // lib/plotSearch.ts. Rendered under the title name, never as a score.
+  matchedOn?: string;
   // Caller-computed, honesty-gated label ("Trending", "In the Fandom") —
   // never invented inside this component, same contract as matchScore.
   // page.tsx only ever passes this for titles that actually cleared
@@ -34,7 +38,7 @@ interface TitleCardProps {
  * display:none) so it never shifts the card's layout and screen
  * readers/find-in-page still see the text.
  */
-export function TitleCard({ title, matchScore, badge }: TitleCardProps) {
+export function TitleCard({ title, matchScore, badge, matchedOn }: TitleCardProps) {
   return (
     <Link href={`/title/${title.id}`} className="group block w-[164px] shrink-0 snap-start sm:w-[180px] lg:w-[200px]">
       <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-black transition-transform duration-200 group-hover:-translate-y-1">
@@ -66,8 +70,16 @@ export function TitleCard({ title, matchScore, badge }: TitleCardProps) {
                 </span>
               ))}
             </div>
+            {/* Episode count is omitted entirely when unknown — never
+                a "?" placeholder and never a guessed count. */}
             <p className="font-mono text-[10px] text-white/70">
-              {title.language.toUpperCase()} · {title.episodeCount ?? "?"} eps · {title.pacing ?? "—"}
+              {[
+                title.language.toUpperCase(),
+                title.episodeCount != null ? `${title.episodeCount} eps` : null,
+                title.pacing ?? "—",
+              ]
+                .filter((s): s is string => s != null)
+                .join(" · ")}
             </p>
           </div>
         </div>
@@ -76,6 +88,9 @@ export function TitleCard({ title, matchScore, badge }: TitleCardProps) {
       <p className="mt-2 line-clamp-2 font-[var(--font-display)] text-xs leading-tight text-[var(--text)]">
         {title.name}
       </p>
+      {matchedOn && (
+        <p className="mt-1 font-mono text-[10px] leading-snug text-[var(--text-muted)]">{matchedOn}</p>
+      )}
     </Link>
   );
 }

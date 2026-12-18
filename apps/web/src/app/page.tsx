@@ -11,6 +11,7 @@ import {
   type ExternalTrendEntry,
 } from "@/lib/externalTrends";
 import { MOOD_CHIPS, DEFAULT_MOODS, findChip } from "@/lib/moodChips";
+import { mergePlatformCounts } from "@/lib/platforms";
 import { MoodChipBar } from "@/components/MoodChipBar";
 import { TitleRail } from "@/components/TitleRail";
 import { SiteNav } from "@/components/SiteNav";
@@ -254,12 +255,15 @@ async function HowItWorks() {
   // so the names render as plain text, never linked to
   // /platform/[slug], which would 404 for a name with no Platform row.
   // Empty catalogue renders no platform line at all.
-  const platforms = await prisma.availability.groupBy({
+  // Rows are merged case-insensitively (lib/platforms.ts): "goodShort"
+  // and "GoodShort" are one platform, GoodShort, with summed counts.
+  const platformRows = await prisma.availability.groupBy({
     by: ["platform"],
     where: { isActive: true, title: { isPublished: true, curatorDraft: false } },
     _count: { id: true },
     orderBy: { _count: { id: "desc" } },
   });
+  const platforms = mergePlatformCounts(platformRows);
 
   return (
     <section className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-8 sm:px-8">
@@ -298,14 +302,14 @@ async function HowItWorks() {
             In the guide — where to watch
           </h3>
           <ul className="flex flex-wrap gap-2">
-            {platforms.map((p: { platform: string; _count: { id: number } }) => (
+            {platforms.map((p: { platform: string; count: number }) => (
               <li
                 key={p.platform}
                 className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-sm text-[var(--text)]"
               >
                 {p.platform}
                 <span className="ml-2 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
-                  {p._count.id} title{p._count.id === 1 ? "" : "s"}
+                  {p.count} title{p.count === 1 ? "" : "s"}
                 </span>
               </li>
             ))}

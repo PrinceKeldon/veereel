@@ -45,6 +45,17 @@ Reworked the existing `IntroSplash` (`apps/web/src/components/IntroSplash.tsx`, 
 - Vercel deploy: production deployment `dpl_61phaCyc26L9Mxqu6m88DacDNnmv`, commit `96251019`, state **READY** on veereel.tv / www.veereel.tv. The build succeeding also resolves the local `tsc` environment concern (committed `node_modules` lacks `react`).
 - Live verification (text fetch ~22:29 CET): new code is deployed — headings render as prominent `##` sections in the order Latest Drops → Trending Now → Most Viewed This Week → mood rails → How Veereel Works, with the source notes under both chart rails ("Vertical 52 chart, 10 Dec 2026…" and "Owl & Co Vertical Index via The Hollywood Reporter, week 7–13 Dec 2026…"). The crawl snapshot caught the rails at their "Loading…" Suspense placeholders, so the rail *cards* (the 10 + 6 titles) were not visible in the fetch — they were verified by the chart↔catalogue match check, but a live-browser check should still confirm the cards render. The splash is JS/session-gated, so it cannot appear in a text fetch at all — **a live-browser visual check is still needed** for both the splash (huge VEEREEL.TV, ~1.4s, tap to skip) and the rail cards/headings styling.
 
+## 5. Splash tweak — gold title, 3 seconds (17 Dec 2026, ~22:35 CET)
+
+Frank asked for two changes to the splash, both done in `IntroSplash.tsx` and both `globals.css` files:
+
+- **Gold title:** the huge `VEEREEL.TV` now uses `var(--accent-marigold)` (`#E8A33D`) — the same gold as the "Open Kilig" CTA and the rail heading bars — on the dark `#12131A` background. The tagline stays muted `#8B8D98`, unchanged. Font, weight, size and layout are otherwise exactly as before.
+- **3 seconds:** `TOTAL_DURATION_MS` 1400 → 3000, fade in the last 500ms (overlay fades from 2.5s). Click/tap still dismisses immediately, still once per session via `sessionStorage` (`veereel-intro-shown`). The CSS safety-net keyframes in both `globals.css` files were retimed to match: full opacity until 83% (2.5s/3s), then fade to hidden — a no-JS load still dismisses instead of trapping the page.
+- Checks: `IntroSplash.tsx` transpiles clean (0 diagnostics; the `Cannot find module 'react'` from a bare `tsc --noEmit` is the known pre-existing broken committed `node_modules`, same on untouched files).
+- Commit + push: local commit `667c7556` pushed via `github_push.py` to remote `6c368893` on `origin/main` (3 files), verified by `git fetch`. No force-push.
+- Vercel deploy: production deployment `dpl_AJqBtWcxa3EC8e8GrFttQG1WQvZU`, commit `6c368893`, state **READY** on veereel.tv / www.veereel.tv.
+- Live verification: a text fetch after the deploy returned a cached crawl from 21:29 UTC (before this deploy finished), showing the landing structure but not the splash — the splash is JS/session-gated and cannot appear in a text fetch at all, and a fetch cannot show colour or timing. **A live-browser visual check is still needed** to confirm the gold title and the 3s duration. No titles, data or other pages touched.
+
 ## Still outstanding (unchanged from Phase 2)
 
 - Search Console verification + sitemap submission; analytics (Ryze AI connect or Vercel Web Analytics toggle).
