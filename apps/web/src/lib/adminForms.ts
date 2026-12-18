@@ -13,6 +13,7 @@ import {
 } from "@/lib/actions";
 import type { Pacing, PriceModel } from "@/generated/prisma/client";
 import { checkDuplicate } from "@/lib/discovery/duplicate";
+import { splitLanguageCodes } from "@/lib/languages";
 
 function str(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -57,6 +58,18 @@ function parseTitleFields(formData: FormData) {
   // stale figure). costLastVerifiedAt defaults to now when cost data
   // is entered without a date, and clears with the rest when every
   // cost field is blank.
+  //
+  // Language & audio (Phase 2, Dec 2026) — same blank-means-unknown
+  // rule. The lists parse to [] when blank (Prisma clears a list on
+  // update when given [], unlike undefined), and audioType to null.
+  // Codes are normalised (lowercase, "cn" -> "zh", non-codes dropped)
+  // so the admin can type "EN, HI" or "en,hi" and get the same
+  // stored value. createTitle() fills an empty audioLanguages from
+  // the viewing language on create; updateTitle() does not, so an
+  // edit that empties the field really clears it.
+  const audioLanguages = splitLanguageCodes(str(formData, "audioLanguages"));
+  const subtitleLanguages = splitLanguageCodes(str(formData, "subtitleLanguages"));
+  const audioType = optionalStr(formData, "audioType") as "original" | "dubbed" | undefined;
   const optionalInt = (raw: string | undefined): number | null => {
     if (!raw) return null;
     const n = Number(raw);
@@ -92,6 +105,9 @@ function parseTitleFields(formData: FormData) {
     castNames: splitTags(str(formData, "castNames")),
     releaseDate: releaseDateRaw ? new Date(releaseDateRaw) : undefined,
     trailerUrl: optionalStr(formData, "trailerUrl"),
+    audioLanguages,
+    subtitleLanguages,
+    audioType: audioType ?? null,
     freeEpisodeCount: optionalInt(freeEpisodeCountRaw),
     firstLockedEpisode: optionalInt(firstLockedEpisodeRaw),
     costToFinishCents: optionalInt(costToFinishCentsRaw),

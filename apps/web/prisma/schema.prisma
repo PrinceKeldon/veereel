@@ -37,6 +37,16 @@ enum PriceModel {
   ad_supported
 }
 
+// Audio type for a title (Phase 2, Dec 2026) — nullable, null means
+// unknown, never guessed. "dubbed" only when a platform lists the
+// title as dubbed (e.g. the name carries "(Dubbed)"); "original"
+// only when verified as the original-language audio. See
+// audioLanguages / subtitleLanguages below.
+enum AudioType {
+  original
+  dubbed
+}
+
 // Skip Meter Stage 1 — the curator's own honest read, not a fake
 // aggregate. hooks_fast/slow_burn/filler_heavy is deliberately
 // judgeable from watching just the first episode or two, since that's
@@ -348,6 +358,24 @@ model Title {
   costCurrency       String?    @map("cost_currency")
   costNote           String?    @map("cost_note")
   costLastVerifiedAt DateTime?  @map("cost_last_verified_at")
+
+  // Language & audio (Phase 2, Dec 2026) — per-title, not
+  // per-Availability: dubbing does vary by platform, but no
+  // per-platform dub/sub data exists anywhere today, and a precise
+  // model with no data would be worse than an honest per-title one
+  // with an explicit unknown state. audioLanguages is the languages
+  // the title can be heard in; subtitleLanguages the languages with
+  // subtitles available. Both default to empty (unknown), never
+  // guessed — subtitleLanguages in particular is empty for every
+  // title until an admin verifies it on a platform page, because no
+  // subtitle evidence exists in the DB or the import JSONs.
+  // audioType is null when unknown (see the enum comment above).
+  // Title.language (the legacy "viewing language" string, e.g. "en",
+  // "hi", "CN, EN") is kept as the admin-entered value and the
+  // backfill source for audioLanguages — see the migration.
+  audioLanguages    String[]   @default([]) @map("audio_languages")
+  subtitleLanguages String[]   @default([]) @map("subtitle_languages")
+  audioType         AudioType? @map("audio_type")
 
   releaseDate       DateTime?   @map("release_date") @db.Date
   status            TitleStatus @default(ongoing)

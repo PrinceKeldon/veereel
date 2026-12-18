@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/admin";
 import { Prisma, type InteractionAction, type TagCategory } from "@/generated/prisma/client";
 import { canonicalPlatformName } from "@/lib/platforms";
 import { dedupeActorNames, syncTitleCast } from "@/lib/actors";
+import { splitLanguageCodes } from "@/lib/languages";
 import { revalidatePath } from "next/cache";
 
 /**
@@ -312,6 +313,18 @@ interface TitleFields {
   castNames?: string[];
   releaseDate?: Date;
   trailerUrl?: string;
+  // Language & audio (Phase 2, Dec 2026) — empty array / null =
+  // unknown, never guessed. parseTitleFields() in adminForms.ts
+  // sends [] for blank lists (Prisma clears a list on update when
+  // given [], unlike undefined which it ignores) and null for a
+  // blank audioType, so an edit that empties these actually clears
+  // them. Curator/platform submission paths never set these — they
+  // don't go through createTitle/updateTitle — so saving from those
+  // flows leaves audio data untouched (new titles there keep the
+  // empty/unknown defaults).
+  audioLanguages?: string[];
+  subtitleLanguages?: string[];
+  audioType?: "original" | "dubbed" | null;
   // Cost to finish (Phase 2, Dec 2026) — nullable so blank clears:
   // parseTitleFields() in adminForms.ts sends null (not undefined)
   // for these when the admin leaves them empty, so an edit that
@@ -352,13 +365,23 @@ export async function createTitle(data: TitleFields) {
   await requireAdmin();
   const { tropeTags, moodTags, castType } = await normalizeAndRegisterTags(data);
   const castNames = dedupeActorNames(data.castNames ?? []);
+  // A new title with no audio languages entered inherits the viewing
+  // language the admin just typed (or the import supplied) — that is
+  // the admin's own statement about what the title can be watched
+  // in, not a guess. updateTitle deliberately does NOT do this: an
+  // edit that empties audioLanguages means "unknown now", and
+  // re-deriving it would make clearing impossible.
+  const audioLanguages =
+    data.audioLanguages && data.audioLanguages.length > 0
+      ? data.audioLanguages
+      : splitLanguageCodes(data.language);
 
   // Cast sync runs inside the same transaction as the create, so a
   // title can never be saved with castNames but no Actor links (or
   // vice versa) — see lib/actors.ts.
   const title = await prisma.$transaction(async (tx) => {
     const created = await tx.title.create({
-      data: { ...data, tropeTags, moodTags, castType, castNames },
+      data: { ...data, tropeTags, moodTags, castType, castNames, audioLanguages },
     });
     await syncTitleCast(tx, created.id, castNames);
     return created;

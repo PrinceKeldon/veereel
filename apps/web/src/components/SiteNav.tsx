@@ -33,6 +33,7 @@ export function SiteNav() {
 
         <div className="hidden items-center gap-4 sm:flex">
           <NavLink href="/titles">Browse all</NavLink>
+          <NavLink href="/language">Languages</NavLink>
           <SearchBar compact className="w-36 lg:w-44" />
         </div>
 
@@ -50,6 +51,7 @@ export function SiteNav() {
             <NavLink href="/buzz">Buzz</NavLink>
             <NavLink href="/curators">Curators</NavLink>
             <NavLink href="/titles">Browse all</NavLink>
+            <NavLink href="/language">Languages</NavLink>
             <Suspense fallback={null}>
               <IdentityNavLink />
             </Suspense>

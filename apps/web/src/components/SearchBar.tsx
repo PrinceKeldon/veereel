@@ -11,6 +11,11 @@ export function SearchBar({
   defaultValue = "",
   className = "mb-7",
   compact = false,
+  // Current language/audio filters, when the bar sits on a page that
+  // has them (search) — rendered as hidden inputs so re-searching
+  // keeps the filters instead of silently dropping them.
+  lang,
+  audio,
 }: {
   defaultValue?: string;
   className?: string;
@@ -19,6 +24,8 @@ export function SearchBar({
   // underneath, just sized to sit next to the Kilig wordmark instead
   // of standing alone in a page header.
   compact?: boolean;
+  lang?: string | null;
+  audio?: string | null;
 }) {
   if (compact) {
     return (
@@ -45,6 +52,8 @@ export function SearchBar({
 
   return (
     <form action="/search" method="GET" className={`${className} flex max-w-md items-center gap-2`}>
+      {lang ? <input type="hidden" name="lang" value={lang} /> : null}
+      {audio && audio !== "all" ? <input type="hidden" name="audio" value={audio} /> : null}
       <div className="flex flex-1 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 focus-within:border-[var(--accent-marigold)]">
         <Search size={16} className="text-[var(--text-muted)]" aria-hidden="true" />
         <input

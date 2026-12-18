@@ -118,6 +118,41 @@ export function NewTitleForm({ titles, tropeTagOptions, moodTagOptions }: NewTit
       </div>
 
       <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+        <p className="font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">Language &amp; audio</p>
+        <p className="text-xs text-[var(--text-muted)]">
+          What the language browse and dubbed/subtitled filters use. Blank means unknown — never
+          guessed. Leaving audio languages blank fills them from the viewing language above.
+        </p>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className={labelClass} htmlFor="audioLanguages">Audio languages (ISO codes)</label>
+            <input id="audioLanguages" name="audioLanguages" placeholder="en" className={inputClass} />
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              Comma-separated — every language the title can be heard in.
+            </p>
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="subtitleLanguages">Subtitle languages (ISO codes)</label>
+            <input id="subtitleLanguages" name="subtitleLanguages" placeholder="en" className={inputClass} />
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              Only languages verified on the platform&apos;s own page.
+            </p>
+          </div>
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="audioType">Audio type</label>
+          <select id="audioType" name="audioType" defaultValue="" className={inputClass}>
+            <option value="">— unknown —</option>
+            <option value="original">Original audio</option>
+            <option value="dubbed">Dubbed</option>
+          </select>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            Dubbed only if the platform lists the title as dubbed. Unknown is the honest default.
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <p className="font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">Cost to finish</p>
         <p className="text-xs text-[var(--text-muted)]">
           Only fill in what you&apos;ve verified on the platform&apos;s own page — blank means unknown, never

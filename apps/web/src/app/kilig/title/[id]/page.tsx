@@ -5,6 +5,7 @@ import { cache } from "react";
 import { ArrowLeft, Play } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSiteUrl } from "@/lib/site";
+import { languageLabel } from "@/lib/languages";
 import { peekSessionId } from "@/lib/session";
 import { getSimilarTitles, computeTagAlignment } from "@/lib/matching";
 import { isAdminSession } from "@/lib/admin";
@@ -215,6 +216,35 @@ export default async function TitleDetailPage({ params }: TitleDetailPageProps) 
               .filter((s): s is string => s != null)
               .join(" · ")}
           </p>
+          {/* Audio info — only what is actually known. A title with
+              no dubbed/original info and no recorded subtitles shows
+              nothing here at all: unknown is blank, never labelled
+              as either. Audio languages come from the same line
+              above when they match the viewing language; the extra
+              languages only matter when a title is watchable in more
+              than one, so they are shown when they add something. */}
+          {(() => {
+            const extraAudio = title.audioLanguages
+              .map((c: string) => c.toUpperCase())
+              .filter((c: string) => c !== title.language.toUpperCase());
+            const parts = [
+              title.audioType === "dubbed"
+                ? "Dubbed"
+                : title.audioType === "original"
+                  ? "Original audio"
+                  : null,
+              extraAudio.length > 0 ? `Also in ${extraAudio.join(", ")}` : null,
+              title.subtitleLanguages.length > 0
+                ? `Subtitles: ${title.subtitleLanguages.map((c: string) => languageLabel(c)).join(", ")}`
+                : null,
+            ].filter((s): s is string => s != null);
+            if (parts.length === 0) return null;
+            return (
+              <p className="mb-1.5 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">
+                {parts.join(" · ")}
+              </p>
+            );
+          })()}
           <h1 className="mb-4 break-words font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)]">
             {title.name}
           </h1>

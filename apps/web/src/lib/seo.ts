@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { getSiteUrl } from "@/lib/site";
+import { getPublishedLanguageCounts } from "@/lib/languages";
 
 /**
  * Shared sitemap / robots builders, used by both the root
@@ -13,11 +14,16 @@ import { getSiteUrl } from "@/lib/site";
  * Collections have no public page — see collection/[id]/page.tsx);
  * platforms; active pitches; actors with at least one published title.
  * Draft titles, pending curator submissions, and admin/auth pages are never listed.
+ * Language browse pages are listed too — /language plus one entry per
+ * language with at least one published title (see lib/languages.ts
+ * getPublishedLanguageCounts, the same source the browse index uses,
+ * so the sitemap can't drift from what the page shows).
  */
 export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
 
-  const [titles, curators, collections, platforms, pitches, actors] = await Promise.all([
+  const [titles, curators, collections, platforms, pitches, actors, languageCounts] =
+    await Promise.all([
     prisma.title.findMany({
       where: { isPublished: true, curatorDraft: false },
       select: { id: true, updatedAt: true },
@@ -63,12 +69,20 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
         },
       },
     }),
+    getPublishedLanguageCounts(),
   ]);
 
   return [
     { url: siteUrl, changeFrequency: "daily", priority: 1 },
     { url: `${siteUrl}/kilig`, changeFrequency: "daily", priority: 0.9 },
     { url: `${siteUrl}/titles`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${siteUrl}/language`, changeFrequency: "weekly", priority: 0.7 },
+    ...languageCounts.languages.map((lang) => ({
+      url: `${siteUrl}/language/${lang.code}`,
+      lastModified: lang.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
     { url: `${siteUrl}/search`, changeFrequency: "weekly", priority: 0.5 },
     { url: `${siteUrl}/buzz`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${siteUrl}/curators`, changeFrequency: "weekly", priority: 0.7 },
