@@ -16,16 +16,28 @@ const nextConfig: NextConfig = {
       "/reset-password",
       "/search",
       "/settings",
-      "/what-drama-is-this/:path*",
       "/signin",
       "/title/:path*",
       "/titles",
     ];
 
-    return routes.map((source) => ({
-      source,
-      destination: `/kilig${source}`,
-    }));
+    // Every route above keeps its name under /kilig, so the map just
+    // prefixes it. /what-drama-is-this is the exception: the pretty
+    // URL differs from the route (/kilig/what-drama/:slug), so it
+    // needs its own rewrite — putting it in the array above would
+    // map it to /kilig/what-drama-is-this/:path*, which does not
+    // exist (that exact mistake shipped in the first SEO-page deploy
+    // and 404d until this fix).
+    return [
+      ...routes.map((source) => ({
+        source,
+        destination: `/kilig${source}`,
+      })),
+      {
+        source: "/what-drama-is-this/:path*",
+        destination: "/kilig/what-drama/:path*",
+      },
+    ];
   },
 };
 
