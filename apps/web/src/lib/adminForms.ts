@@ -51,6 +51,24 @@ function parseTitleFields(formData: FormData) {
     | "unresolved"
     | undefined;
 
+  // Cost to finish (Phase 2, Dec 2026) — blank means "unknown", and
+  // it must CLEAR on update, so these parse to null (not undefined:
+  // Prisma ignores undefined on update, which would silently keep a
+  // stale figure). costLastVerifiedAt defaults to now when cost data
+  // is entered without a date, and clears with the rest when every
+  // cost field is blank.
+  const optionalInt = (raw: string | undefined): number | null => {
+    if (!raw) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  };
+  const freeEpisodeCountRaw = optionalStr(formData, "freeEpisodeCount");
+  const firstLockedEpisodeRaw = optionalStr(formData, "firstLockedEpisode");
+  const costToFinishCentsRaw = optionalStr(formData, "costToFinishCents");
+  const costLastVerifiedAtRaw = optionalStr(formData, "costLastVerifiedAt");
+  const anyCostField =
+    freeEpisodeCountRaw != null || firstLockedEpisodeRaw != null || costToFinishCentsRaw != null;
+
   return {
     name: str(formData, "name"),
     synopsis: optionalStr(formData, "synopsis"),
@@ -74,6 +92,16 @@ function parseTitleFields(formData: FormData) {
     castNames: splitTags(str(formData, "castNames")),
     releaseDate: releaseDateRaw ? new Date(releaseDateRaw) : undefined,
     trailerUrl: optionalStr(formData, "trailerUrl"),
+    freeEpisodeCount: optionalInt(freeEpisodeCountRaw),
+    firstLockedEpisode: optionalInt(firstLockedEpisodeRaw),
+    costToFinishCents: optionalInt(costToFinishCentsRaw),
+    costCurrency: optionalStr(formData, "costCurrency") ?? null,
+    costNote: optionalStr(formData, "costNote") ?? null,
+    costLastVerifiedAt: costLastVerifiedAtRaw
+      ? new Date(costLastVerifiedAtRaw)
+      : anyCostField
+        ? new Date()
+        : null,
   };
 }
 

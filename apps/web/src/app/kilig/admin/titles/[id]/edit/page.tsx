@@ -208,6 +208,88 @@ export default async function EditTitlePage({ params }: EditTitlePageProps) {
           )}
         </div>
 
+        <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">Cost to finish</p>
+          <p className="text-xs text-[var(--text-muted)]">
+            Only fill in what you&apos;ve verified on the platform&apos;s own page — blank means unknown, never
+            guessed. Clearing every field removes the cost section from the title page.
+          </p>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className={labelClass} htmlFor="freeEpisodeCount">Free episodes</label>
+              <input
+                id="freeEpisodeCount"
+                name="freeEpisodeCount"
+                type="number"
+                min={0}
+                defaultValue={title.freeEpisodeCount ?? undefined}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="firstLockedEpisode">First locked episode</label>
+              <input
+                id="firstLockedEpisode"
+                name="firstLockedEpisode"
+                type="number"
+                min={1}
+                defaultValue={title.firstLockedEpisode ?? undefined}
+                className={inputClass}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className={labelClass} htmlFor="costToFinishCents">Cost to finish (cents)</label>
+              <input
+                id="costToFinishCents"
+                name="costToFinishCents"
+                type="number"
+                min={0}
+                defaultValue={title.costToFinishCents ?? undefined}
+                className={inputClass}
+              />
+              <p className="mt-1 text-xs text-[var(--text-muted)]">Cheapest verified per-title route (coins or a pass).</p>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="costCurrency">Currency</label>
+              <input
+                id="costCurrency"
+                name="costCurrency"
+                defaultValue={title.costCurrency ?? "USD"}
+                placeholder="USD"
+                className={inputClass}
+              />
+            </div>
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="costNote">Cost note</label>
+            <input
+              id="costNote"
+              name="costNote"
+              defaultValue={title.costNote ?? ""}
+              placeholder="ReelShort: 44 locked eps × 60 coins at $4.99/500; weekly pass $14.99 is cheaper"
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              Which platform and pack/price the figure is based on — shown on the title page next to the number.
+            </p>
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="costLastVerifiedAt">Last checked</label>
+            <input
+              id="costLastVerifiedAt"
+              name="costLastVerifiedAt"
+              type="date"
+              defaultValue={title.costLastVerifiedAt ? title.costLastVerifiedAt.toISOString().slice(0, 10) : ""}
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              Leave blank to stamp today when cost data is entered; clearing all cost fields clears this too.
+            </p>
+          </div>
+        </div>
+
         <button
           type="submit"
           className="mt-2 rounded-xl bg-[var(--accent-marigold)] px-4 py-2.5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"

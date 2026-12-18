@@ -96,6 +96,26 @@ export default async function AdminTitleDetailPage({ params }: AdminTitleDetailP
         </details>
       </div>
 
+      {/* Cost to finish (Phase 2) — read-only summary; edit it from the Edit title form. */}
+      {(title.freeEpisodeCount != null || title.firstLockedEpisode != null || title.costToFinishCents != null) && (
+        <section className="mb-8 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--text)]">
+          <p className="mb-2 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">Cost to finish</p>
+          {title.freeEpisodeCount != null && <p>Free episodes: {title.freeEpisodeCount}</p>}
+          {title.firstLockedEpisode != null && <p>First locked episode: {title.firstLockedEpisode}</p>}
+          {title.costToFinishCents != null && (
+            <p>
+              Cost to finish: {(title.costToFinishCents / 100).toFixed(2)} {title.costCurrency ?? "USD"}
+            </p>
+          )}
+          {title.costNote && <p className="text-[var(--text-muted)]">{title.costNote}</p>}
+          {title.costLastVerifiedAt && (
+            <p className="mt-1 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
+              Last checked {title.costLastVerifiedAt.toISOString().slice(0, 10)}
+            </p>
+          )}
+        </section>
+      )}
+
       {/* Existing availability */}
       <section className="mb-8">
         <p className="mb-3 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">

@@ -117,6 +117,52 @@ export function NewTitleForm({ titles, tropeTagOptions, moodTagOptions }: NewTit
         </p>
       </div>
 
+      <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+        <p className="font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">Cost to finish</p>
+        <p className="text-xs text-[var(--text-muted)]">
+          Only fill in what you&apos;ve verified on the platform&apos;s own page — blank means unknown, never
+          guessed. Clearing every field removes the cost section from the title page.
+        </p>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className={labelClass} htmlFor="freeEpisodeCount">Free episodes</label>
+            <input id="freeEpisodeCount" name="freeEpisodeCount" type="number" min={0} placeholder="11" className={inputClass} />
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="firstLockedEpisode">First locked episode</label>
+            <input id="firstLockedEpisode" name="firstLockedEpisode" type="number" min={1} placeholder="12" className={inputClass} />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className={labelClass} htmlFor="costToFinishCents">Cost to finish (cents)</label>
+            <input id="costToFinishCents" name="costToFinishCents" type="number" min={0} placeholder="2635" className={inputClass} />
+            <p className="mt-1 text-xs text-[var(--text-muted)]">Cheapest verified per-title route (coins or a pass).</p>
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="costCurrency">Currency</label>
+            <input id="costCurrency" name="costCurrency" defaultValue="USD" placeholder="USD" className={inputClass} />
+          </div>
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="costNote">Cost note</label>
+          <input
+            id="costNote"
+            name="costNote"
+            placeholder="ReelShort: 44 locked eps × 60 coins at $4.99/500; weekly pass $14.99 is cheaper"
+            className={inputClass}
+          />
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            Which platform and pack/price the figure is based on — shown on the title page next to the number.
+          </p>
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="costLastVerifiedAt">Last checked</label>
+          <input id="costLastVerifiedAt" name="costLastVerifiedAt" type="date" className={inputClass} />
+          <p className="mt-1 text-xs text-[var(--text-muted)]">Leave blank to stamp today when cost data is entered.</p>
+        </div>
+      </div>
+
       <label className="flex items-center gap-2 text-sm text-[var(--text)]">
         <input type="checkbox" name="isPublished" className="accent-[var(--accent-marigold)]" />
         Publish immediately

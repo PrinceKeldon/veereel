@@ -331,6 +331,24 @@ model Title {
   episodeCount        Int?       @map("episode_count")
   avgEpisodeSeconds   Int?       @map("avg_episode_seconds")
 
+  // Cost to finish (Phase 2, Dec 2026) — manually tracked per title,
+  // because it changes: free-episode counts move with promotions and
+  // coin/pack prices change. Every field is nullable and unknown stays
+  // blank — never guessed, never derived silently. costToFinishCents
+  // is only ever the cheapest *per-title* route the admin verified
+  // (coins or a pass); costNote must say which platform and which
+  // pack/price the figure is based on, and costLastVerifiedAt is when
+  // it was checked. The cheapest route among the title's Availability
+  // rows is derived at render time instead (see lib/costToFinish.ts),
+  // never stored — it follows whatever priceModel/priceAmountCents
+  // the DB actually has. See PHASE2_COST_TO_FINISH.md.
+  freeEpisodeCount   Int?       @map("free_episode_count")
+  firstLockedEpisode Int?       @map("first_locked_episode")
+  costToFinishCents  Int?       @map("cost_to_finish_cents")
+  costCurrency       String?    @map("cost_currency")
+  costNote           String?    @map("cost_note")
+  costLastVerifiedAt DateTime?  @map("cost_last_verified_at")
+
   releaseDate       DateTime?   @map("release_date") @db.Date
   status            TitleStatus @default(ongoing)
 

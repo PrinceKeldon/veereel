@@ -9,6 +9,8 @@ import { peekSessionId } from "@/lib/session";
 import { getSimilarTitles, computeTagAlignment } from "@/lib/matching";
 import { isAdminSession } from "@/lib/admin";
 import { WatchButton } from "@/components/WatchButton";
+import { CostToFinishSection } from "@/components/CostToFinish";
+import { costSummaryForMetadata } from "@/lib/costToFinish";
 import { ReactionsList } from "@/components/ReactionsList";
 import { ReactionTap } from "@/components/ReactionTap";
 import { SkipMeter } from "@/components/SkipMeter";
@@ -58,6 +60,18 @@ export async function generateMetadata({ params }: TitleDetailPageProps): Promis
   if (!title || (!title.isPublished && !(await isAdminSession()))) return {};
 
   const description = title.synopsis ?? "Emotion-first discovery for vertical drama.";
+  // Cost summary in the description only when the title actually has
+  // verified cost data — never a guessed figure (see lib/costToFinish.ts).
+  const costSummary = costSummaryForMetadata({
+    freeEpisodeCount: title.freeEpisodeCount,
+    firstLockedEpisode: title.firstLockedEpisode,
+    costToFinishCents: title.costToFinishCents,
+    costCurrency: title.costCurrency,
+    costNote: title.costNote,
+    costLastVerifiedAt: title.costLastVerifiedAt,
+    episodeCount: title.episodeCount,
+  });
+  const metaDescription = costSummary ? `${description} ${costSummary}.` : description;
 
   // Image is intentionally NOT set here — opengraph-image.tsx in this
   // same route segment is the single source of truth for og:image /
@@ -66,13 +80,13 @@ export async function generateMetadata({ params }: TitleDetailPageProps): Promis
   // avoids two mechanisms disagreeing about what to show.
   return {
     title: title.name,
-    description,
+    description: metaDescription,
     // Canonical is the pretty URL (/title/<id>), not the real route
     // (/kilig/title/<id>) — metadataBase in the layout resolves it
     // against the production origin.
     alternates: { canonical: `/title/${title.id}` },
-    openGraph: { title: title.name, description, type: "website" },
-    twitter: { card: "summary_large_image", title: title.name, description },
+    openGraph: { title: title.name, description: metaDescription, type: "website" },
+    twitter: { card: "summary_large_image", title: title.name, description: metaDescription },
   };
 }
 
@@ -272,6 +286,29 @@ export default async function TitleDetailPage({ params }: TitleDetailPageProps) 
               </a>
             </div>
           )}
+
+          {/* Cost to finish — renders nothing when the title has no
+              verified cost data and no priced Availability rows, so a
+              title with unknown costs shows no section at all. Placed
+              right after Watch on: after identification, "what does it
+              cost to finish" is the highest-intent question. */}
+          <CostToFinishSection
+            cost={{
+              freeEpisodeCount: title.freeEpisodeCount,
+              firstLockedEpisode: title.firstLockedEpisode,
+              costToFinishCents: title.costToFinishCents,
+              costCurrency: title.costCurrency,
+              costNote: title.costNote,
+              costLastVerifiedAt: title.costLastVerifiedAt,
+              episodeCount: title.episodeCount,
+            }}
+            availability={title.availability.map((a) => ({
+              platform: a.platform,
+              priceModel: a.priceModel,
+              priceAmountCents: a.priceAmountCents,
+              currency: a.currency,
+            }))}
+          />
 
           <SkipMeter
             titleId={title.id}

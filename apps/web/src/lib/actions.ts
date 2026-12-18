@@ -312,6 +312,20 @@ interface TitleFields {
   castNames?: string[];
   releaseDate?: Date;
   trailerUrl?: string;
+  // Cost to finish (Phase 2, Dec 2026) — nullable so blank clears:
+  // parseTitleFields() in adminForms.ts sends null (not undefined)
+  // for these when the admin leaves them empty, so an edit that
+  // empties a cost field actually clears it in the DB instead of
+  // silently keeping the old value (Prisma ignores undefined on
+  // update). Curator/platform submission paths never set these —
+  // they don't go through createTitle/updateTitle — so saving from
+  // those flows leaves cost data untouched.
+  freeEpisodeCount?: number | null;
+  firstLockedEpisode?: number | null;
+  costToFinishCents?: number | null;
+  costCurrency?: string | null;
+  costNote?: string | null;
+  costLastVerifiedAt?: Date | null;
 }
 
 /**
