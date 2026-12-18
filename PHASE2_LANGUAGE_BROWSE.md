@@ -90,7 +90,7 @@ Frank sent the Google Search Console verification file; it was placed at `apps/w
 ## 8. Commits pushed
 
 - Local `719df243` → remote `df248b1490b2c4761d70288c43450c0dec44fe86` — "Language-first browse + dubbed/subtitled filter (Phase 2)", 18 files, +1091/−8. Base was remote `647a6fcc` (the cost-to-finish report commits, re-created via the API helper with new SHAs); the local commit was rebased onto it cleanly before pushing. Method: GitHub REST API Git Data endpoints via `~/workspace/custom-connectors/custom.github/bin/github_push.py`, token from Secure Vault connection `custom.github`. No `git push`, no token in any URL, no force-push, no history rewrite. Verified: API GET ref/heads/main = `df248b1490b2c4761d70288c43450c0dec44fe86`.
-- Second commit (this report update) — local SHA and remote SHA to be filled here after pushing it: "Fill in report: deploy + live verification (Phase 2 language browse)".
+- Local `8d597276` → remote `c1df934291ef12b33fdee8ea5e7fdac4b5ed393f` — "Fill in report: deploy + live verification (Phase 2 language browse)", 1 file.
 
 ## 9. Deploy + live verification
 
