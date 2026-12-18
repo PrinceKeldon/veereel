@@ -107,7 +107,10 @@ async function keywordSearch(query: string) {
         { language: { equals: query, mode: "insensitive" } },
         // Exact cast-member name, for queries the plot scorer found
         // nothing for (e.g. a name with no other plot evidence).
-        { castNames: { has: query, mode: "insensitive" } },
+        // `has` takes no `mode` on a String list filter — the match
+        // is case-sensitive here; plot search above already handles
+        // actor names case-insensitively.
+        { castNames: { has: query } },
       ],
     },
     orderBy: { createdAt: "desc" },
