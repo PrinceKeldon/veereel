@@ -12,6 +12,10 @@ interface TitleRailProps {
   titles: Array<
     Pick<Title, "id" | "name" | "language" | "moodTags" | "coverImageUrl" | "episodeCount" | "pacing"> & {
       matchScore?: number;
+      // Per-card reason, e.g. the personalisation rail's
+      // `Like "Agent of Shadows": revenge, secret identity` — same
+      // honest-explanation contract as TitleCard's plot-search line.
+      matchedOn?: string;
     }
   >;
   // Applies to every card in this rail — for a rail whose whole premise
@@ -46,7 +50,13 @@ export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note }: Titl
       {note && <p className="mb-3 pl-[18px] text-sm leading-relaxed text-[var(--text-muted)]">{note}</p>}
       <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:thin]">
         {titles.map((title) => (
-          <TitleCard key={title.id} title={title} matchScore={title.matchScore} badge={badge} />
+          <TitleCard
+            key={title.id}
+            title={title}
+            matchScore={title.matchScore}
+            badge={badge}
+            matchedOn={title.matchedOn}
+          />
         ))}
       </div>
     </section>

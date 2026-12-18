@@ -1,7 +1,9 @@
 "use server";
 
+import { cookies } from "next/headers";
+import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
-import { getSessionId } from "@/lib/session";
+import { getSessionId, SESSION_COOKIE } from "@/lib/session";
 import { requireAdmin } from "@/lib/admin";
 import { Prisma, type InteractionAction, type TagCategory } from "@/generated/prisma/client";
 import { canonicalPlatformName } from "@/lib/platforms";
@@ -246,6 +248,30 @@ export async function logSearch(query: string, filters: Prisma.InputJsonValue = 
     console.error("Failed to log search", err);
     // Intentionally swallowed — see docstring.
   }
+}
+
+export async function clearMyHistory(): Promise<void> {
+  // Deletes everything this anonymous session has ever logged —
+  // views, reactions, watch-out clicks, searches — then rotates the
+  // session cookie so the cleared history can't be re-linked to this
+  // browser. One honest side effect, stated on /privacy: a cleared
+  // Skip Meter hook vote disappears from that title's community tally
+  // too (it was this session's vote), and a cleared reaction can be
+  // tapped again. Nothing else is touched — no other session's rows,
+  // no titles, no collections.
+  const cookieStore = await cookies();
+  const sessionId = cookieStore.get(SESSION_COOKIE)?.value;
+  if (sessionId) {
+    await prisma.userInteraction.deleteMany({ where: { sessionId } });
+    await prisma.searchLog.deleteMany({ where: { sessionId } });
+  }
+  cookieStore.set(SESSION_COOKIE, randomUUID(), {
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: 60 * 60 * 24 * 365, // 1 year, same as getSessionId()
+  });
+  revalidatePath("/");
+  revalidatePath("/privacy");
 }
 
 // ------------------------------------------------------------

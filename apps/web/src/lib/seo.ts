@@ -84,6 +84,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     { url: `${siteUrl}/search`, changeFrequency: "weekly", priority: 0.5 },
+    { url: `${siteUrl}/privacy`, changeFrequency: "monthly", priority: 0.3 },
     { url: `${siteUrl}/buzz`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${siteUrl}/curators`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${siteUrl}/pitches`, changeFrequency: "weekly", priority: 0.7 },

@@ -12,6 +12,12 @@ import {
 } from "@/lib/externalTrends";
 import { MOOD_CHIPS, DEFAULT_MOODS, findChip } from "@/lib/moodChips";
 import { mergePlatformCounts } from "@/lib/platforms";
+import { peekSessionId } from "@/lib/session";
+import {
+  getPersonalisedRecommendations,
+  getSessionActivitySummary,
+} from "@/lib/personalisation";
+import { clearMyHistory } from "@/lib/actions";
 import { MoodChipBar } from "@/components/MoodChipBar";
 import { TitleRail } from "@/components/TitleRail";
 import { SiteNav } from "@/components/SiteNav";
@@ -85,6 +91,10 @@ export default async function Home({ searchParams }: LandingPageProps) {
       <MoodChipBar />
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
+        <PersonalisedRail />
+      </Suspense>
+
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
         <NewestRail />
       </Suspense>
 
@@ -133,9 +143,71 @@ export default async function Home({ searchParams }: LandingPageProps) {
           <Link href="/pitch/new" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
             Pitch your story
           </Link>
+          <Link href="/privacy" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
+            Privacy — what we remember
+          </Link>
         </nav>
+        <Suspense fallback={null}>
+          <HistoryFooterNote />
+        </Suspense>
       </footer>
     </main>
+  );
+}
+
+async function HistoryFooterNote() {
+  // Only renders for visitors who actually have history — a new
+  // visitor gets no "clear your history" prompt for history that
+  // doesn't exist. peekSessionId() never writes a cookie, so this is
+  // safe during render.
+  const sessionId = await peekSessionId();
+  if (!sessionId) return null;
+  const summary = await getSessionActivitySummary(sessionId);
+  if (!summary || (summary.likedTitles === 0 && summary.viewedTitles === 0)) return null;
+
+  const parts = [];
+  if (summary.likedTitles > 0)
+    parts.push(`you reacted to ${summary.likedTitles} ${summary.likedTitles === 1 ? "title" : "titles"}`);
+  if (summary.viewedTitles > 0)
+    parts.push(`viewed ${summary.viewedTitles}`);
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--text-muted)]">
+      <span>
+        Picked for you is shaped by your visits here — {parts.join(", ")} — and stays on this device.
+      </span>
+      <form action={clearMyHistory}>
+        <button
+          type="submit"
+          className="underline underline-offset-2 transition-colors hover:text-[var(--text)]"
+        >
+          Clear my history
+        </button>
+      </form>
+    </div>
+  );
+}
+
+async function PersonalisedRail() {
+  // Light personalisation (lib/personalisation.ts): recommendations
+  // from this anonymous session's own logged interactions only.
+  // peekSessionId() never creates a session — a visitor with no
+  // cookie yet gets no rail and no cookie set as a side effect of
+  // looking. No history, or too little to be honest about, returns
+  // [] and the rail renders nothing: a new visitor sees exactly the
+  // normal rails below.
+  const sessionId = await peekSessionId();
+  const recs = await getPersonalisedRecommendations(sessionId, 8);
+  if (recs.length === 0) return null;
+
+  const top = recs[0];
+  return (
+    <>
+      <TitleRail
+        eyebrow="Picked for you"
+        titles={recs.map((r) => ({ ...r.title, matchScore: r.matchScore, matchedOn: r.matchedOn }))}
+        note={`Because you ${top.seedVerb} “${top.seedTitle}” — more with the same tropes, cast and mood. Your activity stays on this device; see Privacy below to clear it.`}
+      />
+    </>
   );
 }
 

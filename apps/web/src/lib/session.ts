@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { randomUUID } from "crypto";
 
-const SESSION_COOKIE = "kilig_session_id";
+export const SESSION_COOKIE = "kilig_session_id";
 
 /**
  * Gets or creates an anonymous session id, persisted via cookie.
