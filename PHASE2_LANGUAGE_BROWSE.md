@@ -51,7 +51,7 @@ New shared helper: `apps/web/src/lib/languages.ts` — `LANGUAGE_NAMES` (28 code
 - A temporary tsx script exercised the real generated Prisma client + `lib/languages.ts` against that DB: counts `en 9 / hi 2 / zh 1 / unknown 14 / total 24` on the 24 test rows, and where-fragment results `en all 9, dubbed 6, original 0, unknown 3, subtitled 0, hi 2, zh 1` — all as expected. (Script deleted afterwards; it was never committed.)
 - `tsc --noEmit` locally: 3,813 errors, all the pre-existing missing-dependency class (no react types, no `@prisma/client` in the repo's partial `node_modules` — the same errors the untouched tree produces). The only non-JSX error in the new/changed files is the `key`-prop TS2322 that identically affects every pre-existing `TitleCard` usage (`titles/page.tsx`, platform page, …) — an artifact of the missing React types, not a real mismatch. `lib/languages.ts`, `lib/seo.ts`, `lib/actions.ts`, `lib/adminForms.ts` and the language index page have zero non-JSX errors. The Vercel `next build` is the real type gate, as in previous phases.
 
-**Deploy outcome:** _to be filled after push — see "Deploy + live verification" below._
+**Deploy outcome: applied.** Production deploy `dpl_4m8GcXCL92QYWAyV1RYoYztimfD4` (commit `df248b14`), state **READY**, aliases veereel.tv / www.veereel.tv. The build log shows it directly: prebuild ran `prisma migrate deploy`, "30 migrations found in prisma/migrations", "Applying migration `20261218180000_add_language_audio_fields`", then "The following migration(s) have been applied:" — and the build completed with the new routes `ƒ /kilig/language` and `ƒ /kilig/language/[code]` in the route list. No errors in the build log.
 
 ## 4. Backfill (honest only)
 
@@ -85,15 +85,24 @@ The three UPDATEs are idempotent (re-running recomputes the same values from the
 
 ## 7. Search Console verification file
 
-Frank sent the Google Search Console verification file; it was placed at `apps/web/public/google1250459503825311.html` (content: `google-site-verification: google1250459503825311.html`) and is included in this same push. It deploys with the change and is served at `https://www.veereel.tv/google1250459503825311.html`. **It must stay live — do not remove it**, or verification breaks. Live check: _see "Deploy + live verification" below._
+Frank sent the Google Search Console verification file; it was placed at `apps/web/public/google1250459503825311.html` (content: `google-site-verification: google1250459503825311.html`) and is included in this same push. It deploys with the change and is served at `https://www.veereel.tv/google1250459503825311.html`. **It must stay live — do not remove it**, or verification breaks. Live check (18 Dec 2026, fresh crawl 16:29 UTC): the URL returns exactly `google-site-verification: google1250459503825311.html`. Frank can now verify the property in Search Console and submit the sitemap.
 
 ## 8. Commits pushed
 
-- _to be filled after push._
+- Local `719df243` → remote `df248b1490b2c4761d70288c43450c0dec44fe86` — "Language-first browse + dubbed/subtitled filter (Phase 2)", 18 files, +1091/−8. Base was remote `647a6fcc` (the cost-to-finish report commits, re-created via the API helper with new SHAs); the local commit was rebased onto it cleanly before pushing. Method: GitHub REST API Git Data endpoints via `~/workspace/custom-connectors/custom.github/bin/github_push.py`, token from Secure Vault connection `custom.github`. No `git push`, no token in any URL, no force-push, no history rewrite. Verified: API GET ref/heads/main = `df248b1490b2c4761d70288c43450c0dec44fe86`.
+- Second commit (this report update) — local SHA and remote SHA to be filled here after pushing it: "Fill in report: deploy + live verification (Phase 2 language browse)".
 
 ## 9. Deploy + live verification
 
-- _to be filled after push: Vercel deployment id/state, migration confirmation from the build log, and live checks — `/language` loads with real counts, picking a language shows its titles, the dubbed/subtitled filter changes results correctly, a title page shows language/audio info where known (and nothing invented where unknown), and `https://www.veereel.tv/google1250459503825311.html` returns the verification line._
+- **Deploy READY:** `dpl_4m8GcXCL92QYWAyV1RYoYztimfD4`, commit `df248b14`, state READY, target production, aliases veereel.tv / www.veereel.tv. Build log: migration applied (see §3), `next build` passed with no errors, routes `/kilig/language` and `/kilig/language/[code]` built as dynamic.
+- **`/language` loads with real counts** (fresh crawl 16:29 UTC, 18 Dec 2026): "136 titles in total — every title has an audio language recorded." English EN · 135 titles, Hindi HI · 1 title, Chinese ZH · 1 title. No "Language unknown" card, because the backfill gave every published title an audio language.
+- **Picking a language shows its titles:** `/language/hi` shows Shadi By Chance ("1 title · A–Z · 1 with unknown audio info") with the honest-gap note and the five filter chips (All / Original audio / Dubbed / Subtitled in Hindi / Audio unknown) plus "Also: English (135), Chinese (1)".
+- **Dubbed filter changes results correctly:** `/language/en?audio=dubbed` shows "5 titles · dubbed" — exactly the 5 (DUBBED) titles (Crowned in Love, Flash Marriage CEO Spoils Me a Lot, Forever After, Never Again, House Husband? Try Supreme Immortal, The Princess of His Heart). `/language/en?audio=original` and `?audio=subtitled` return none (nothing verified as original or subtitled yet — correct, not a bug).
+- **Search filter changes results correctly:** `/search?q=shadi&lang=en` → "No titles found for 'shadi'"; `/search?q=shadi&lang=hi` → "1 result for 'shadi' — plot matches · in Hindi" (Shadi By Chance, "Matched on: exact title match"). The filter bar renders with real counts (English 135, Hindi 1, Chinese 1) and all five audio chips.
+- **Title page shows language/audio info where known:** Crowned in Love (`/title/325b7aa6-715f-4970-93e5-8c66c41ae450`) shows "EN · ongoing · 100 episodes" then a "Dubbed" line. Titles with no audio info show no extra line (nothing invented).
+- **Sitemap:** `https://www.veereel.tv/sitemap.xml` now lists `/language` (weekly, 0.7) and `/language/en`, `/language/hi`, `/language/zh` (weekly, 0.6) with lastModified timestamps.
+- **Search Console file:** `https://www.veereel.tv/google1250459503825311.html` returns exactly `google-site-verification: google1250459503825311.html` (fresh crawl 16:29 UTC, 18 Dec 2026).
+- The 6 drafts were not touched and nothing was published. Landing, plot search and actor pages unchanged apart from the "Languages" nav link.
 
 ## 10. What remains
 
