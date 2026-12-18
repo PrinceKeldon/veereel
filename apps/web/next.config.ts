@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async rewrites() {
     const routes = [
+      "/actor/:path*",
       "/admin/:path*",
       "/buzz",
       "/claim",

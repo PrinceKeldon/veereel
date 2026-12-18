@@ -35,6 +35,11 @@ const getTitle = cache((id: string) =>
     include: {
       availability: { where: { isActive: true } },
       reactions: { orderBy: { displayOrder: "asc" } },
+      // Relational cast, in billing order — the links rendered below.
+      // castNames is kept as the fallback: a title whose join is
+      // somehow empty (e.g. created before the actor backfill) still
+      // shows its cast as plain text rather than nothing.
+      actors: { include: { actor: true }, orderBy: { position: "asc" } },
     },
   })
 );
@@ -221,11 +226,28 @@ export default async function TitleDetailPage({ params }: TitleDetailPageProps) 
 
           {title.synopsis && <p className="mb-7 leading-relaxed text-[var(--text)]">{title.synopsis}</p>}
 
-          {title.castNames.length > 0 && (
+          {title.actors.length > 0 ? (
             <p className="mb-7 text-sm text-[var(--text-muted)]">
               <span className="font-mono text-[11px] uppercase tracking-wide">Cast: </span>
-              {title.castNames.join(", ")}
+              {title.actors.map((ta, i) => (
+                <span key={ta.actor.id}>
+                  {i > 0 && ", "}
+                  <Link
+                    href={`/actor/${ta.actor.slug}`}
+                    className="text-[var(--text)] underline decoration-[var(--border)] underline-offset-2 hover:text-[var(--accent-marigold)] hover:decoration-[var(--accent-marigold)]"
+                  >
+                    {ta.actor.name}
+                  </Link>
+                </span>
+              ))}
             </p>
+          ) : (
+            title.castNames.length > 0 && (
+              <p className="mb-7 text-sm text-[var(--text-muted)]">
+                <span className="font-mono text-[11px] uppercase tracking-wide">Cast: </span>
+                {title.castNames.join(", ")}
+              </p>
+            )
           )}
 
           <p className="mb-3 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">Watch on</p>

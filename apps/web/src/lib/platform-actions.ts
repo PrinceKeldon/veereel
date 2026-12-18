@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { requirePlatform } from "@/lib/platform";
 import { checkDuplicate } from "@/lib/discovery/duplicate";
+import { syncTitleCast } from "@/lib/actors";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
@@ -79,7 +80,7 @@ export async function submitTitleFromPlatform(
     return { error: "Paste the watch link (https://…) where viewers watch this title." };
   }
 
-  await prisma.title.create({
+  const title = await prisma.title.create({
     data: {
       name,
       synopsis: synopsis || undefined,
@@ -108,6 +109,12 @@ export async function submitTitleFromPlatform(
       },
     },
   });
+
+  // Keep the Actor join in sync with the cast just saved — same rule
+  // as the admin path (lib/actors.ts); see the note in
+  // curator-actions.ts submitTitleFromLink for why this runs after
+  // the create rather than inside it.
+  await syncTitleCast(prisma, title.id, title.castNames);
 
   revalidatePath(`/platform/${platform.slug}`);
   revalidatePath("/");

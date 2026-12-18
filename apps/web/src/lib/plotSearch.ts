@@ -16,7 +16,9 @@
 //      "billionaire" point at billionaire / hidden_billionaire).
 //   3. Score each published title: synopsis token matches weigh
 //      highest, then trope/mood concept matches, then name matches,
-//      then cast matches. A title scores only on evidence actually
+//      then cast matches. A query that IS an actor's name (full or
+//      first/last name) matches their titles directly and is labelled
+//      "Actor: <name>". A title scores only on evidence actually
 //      in its row — nothing is invented.
 //   4. Titles with no evidence score 0 and are never surfaced; the
 //      caller falls back to the existing keyword search instead.
@@ -162,6 +164,10 @@ const SYNOPSIS_WEIGHT = 3;
 const TAG_WEIGHT = 2;
 const NAME_WEIGHT = 2;
 const CAST_WEIGHT = 1;
+// A query that IS an actor's name (full, or first/last name) points
+// at their titles directly — a full-name hit is worth more than a
+// single cast-token hit, and the explanation names the actor.
+const ACTOR_NAME_WEIGHT = 15;
 
 export function tokenizePlotQuery(query: string): string[] {
   return query
@@ -212,6 +218,24 @@ export function scorePlotQuery(query: string, titles: PlotSearchTitle[]): PlotSe
       score += 25;
       exactNameMatch = true;
     }
+    // Actor-name match: the query is (or contains) one of this
+    // title's cast members' full name, or a first/last name of
+    // theirs. Labelled as such in "Matched on" — never silent.
+    let actorMatch: string | null = null;
+    for (const castName of title.castNames) {
+      const phrase = castName.toLowerCase();
+      if (
+        phrase &&
+        (queryPhrase.includes(phrase) ||
+          phrase === queryPhrase ||
+          (queryPhrase.length >= 3 &&
+            (phrase.startsWith(`${queryPhrase} `) || phrase.endsWith(` ${queryPhrase}`))))
+      ) {
+        actorMatch = castName;
+        break;
+      }
+    }
+    if (actorMatch) score += ACTOR_NAME_WEIGHT;
     const matchedTags: string[] = [];
     const matchedKeywords: string[] = [];
 
@@ -240,6 +264,7 @@ export function scorePlotQuery(query: string, titles: PlotSearchTitle[]): PlotSe
 
     const parts: string[] = [];
     if (exactNameMatch) parts.push("exact title match");
+    if (actorMatch) parts.push(`Actor: ${actorMatch}`);
     if (matchedTags.length > 0) parts.push(matchedTags.slice(0, 3).map(humanizeTag).join(", "));
     const synopsisKeywords = matchedKeywords.filter((k) => synopsisWords.has(k)).slice(0, 3);
     if (synopsisKeywords.length > 0) {

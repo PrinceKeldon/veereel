@@ -105,6 +105,9 @@ async function keywordSearch(query: string) {
         { name: { contains: query, mode: "insensitive" } },
         { synopsis: { contains: query, mode: "insensitive" } },
         { language: { equals: query, mode: "insensitive" } },
+        // Exact cast-member name, for queries the plot scorer found
+        // nothing for (e.g. a name with no other plot evidence).
+        { castNames: { has: query, mode: "insensitive" } },
       ],
     },
     orderBy: { createdAt: "desc" },

@@ -5,6 +5,7 @@ import { getSessionId } from "@/lib/session";
 import { requireAdmin } from "@/lib/admin";
 import { Prisma, type InteractionAction, type TagCategory } from "@/generated/prisma/client";
 import { canonicalPlatformName } from "@/lib/platforms";
+import { dedupeActorNames, syncTitleCast } from "@/lib/actors";
 import { revalidatePath } from "next/cache";
 
 /**
@@ -336,9 +337,17 @@ async function normalizeAndRegisterTags(data: TitleFields) {
 export async function createTitle(data: TitleFields) {
   await requireAdmin();
   const { tropeTags, moodTags, castType } = await normalizeAndRegisterTags(data);
+  const castNames = dedupeActorNames(data.castNames ?? []);
 
-  const title = await prisma.title.create({
-    data: { ...data, tropeTags, moodTags, castType },
+  // Cast sync runs inside the same transaction as the create, so a
+  // title can never be saved with castNames but no Actor links (or
+  // vice versa) — see lib/actors.ts.
+  const title = await prisma.$transaction(async (tx) => {
+    const created = await tx.title.create({
+      data: { ...data, tropeTags, moodTags, castType, castNames },
+    });
+    await syncTitleCast(tx, created.id, castNames);
+    return created;
   });
   revalidatePath("/");
   return title;
@@ -347,10 +356,15 @@ export async function createTitle(data: TitleFields) {
 export async function updateTitle(id: string, data: TitleFields) {
   await requireAdmin();
   const { tropeTags, moodTags, castType } = await normalizeAndRegisterTags(data);
+  const castNames = dedupeActorNames(data.castNames ?? []);
 
-  const title = await prisma.title.update({
-    where: { id },
-    data: { ...data, tropeTags, moodTags, castType },
+  const title = await prisma.$transaction(async (tx) => {
+    const updated = await tx.title.update({
+      where: { id },
+      data: { ...data, tropeTags, moodTags, castType, castNames },
+    });
+    await syncTitleCast(tx, id, castNames);
+    return updated;
   });
   revalidatePath("/");
   revalidatePath(`/title/${id}`);

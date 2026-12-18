@@ -307,6 +307,15 @@ model Title {
   // actor" becomes possible) is the natural next step if cast data
   // ends up mattering more than expected, not built speculatively now.
   castNames         String[]    @map("cast_names")
+  // Relational cast — the "natural next step" above, built in Phase 2
+  // (Dec 2026). Actor rows are the canonical identity for a person;
+  // TitleActor is the ordered join (castNames order). castNames is
+  // KEPT as the backfill source and safety net, and every write path
+  // (lib/actors.ts syncTitleCast, called from lib/actions.ts,
+  // lib/curator-actions.ts and lib/platform-actions.ts) keeps the
+  // two in sync — never edit one without the other. Do NOT drop
+  // castNames until the join has proven itself in production.
+  actors            TitleActor[]
 
   // Skip Meter Stage 1 (editorial) — the curator's own honest read,
   // realistically formed from watching 1-2 episodes, not a full
@@ -359,6 +368,50 @@ model Title {
   @@index([curatorDraft])
   @@index([heroRank])
   @@map("titles")
+}
+
+// An actor's canonical identity — one row per person, shared across
+// every title they appear in, so "more from this actor" and
+// /actor/[slug] filmographies are possible. Created from the names
+// already in Title.castNames (backfilled in migration
+// 20261218080000_add_actor_model) and from every later title save
+// via lib/actors.ts — never invented, never from a scrape. slug is
+// the public URL key; two different people whose names slug the same
+// way get "-2", "-3" suffixes (see findOrCreateActor). Aliases
+// ("same person, different spelling") are NOT merged automatically —
+// that needs a human decision; see PHASE2_ACTOR_MODEL.md.
+model Actor {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  titles TitleActor[]
+
+  @@map("actors")
+}
+
+// Ordered cast join: which actors are in a title, and in what order
+// (castNames order — the billing order as entered). characterName is
+// optional and only ever filled from a real source (official platform
+// page / credits); it is never guessed. Cascade both ways: deleting a
+// title or an actor removes only the link, never the other side's row
+// (an actor with no titles left simply has an empty filmography).
+model TitleActor {
+  id            String   @id @default(uuid())
+  titleId       String   @map("title_id")
+  title         Title    @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  actorId       String   @map("actor_id")
+  actor         Actor    @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  position      Int      @map("position")
+  characterName String?  @map("character_name")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@unique([titleId, actorId])
+  @@index([titleId])
+  @@index([actorId])
+  @@map("title_actors")
 }
 
 model Availability {

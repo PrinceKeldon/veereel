@@ -12,6 +12,7 @@ import {
 } from "@/lib/curator";
 import { hashPassword, verifyPassword } from "@/lib/auth";
 import { checkDuplicate } from "@/lib/discovery/duplicate";
+import { syncTitleCast } from "@/lib/actors";
 import { Prisma } from "@/generated/prisma/client";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -565,6 +566,13 @@ export async function submitTitleFromLink(
       submittedByCuratorId: curatorId,
     },
   });
+
+  // Keep the Actor join in sync with the cast just saved — same
+  // rule as the admin path (lib/actors.ts). A failure here must not
+  // lose the submission itself, so it runs after the create, not
+  // inside it; castNames on the row is still the source of truth
+  // the next admin save re-syncs from.
+  await syncTitleCast(prisma, title.id, title.castNames);
 
   await prisma.collectionItem.create({
     data: {

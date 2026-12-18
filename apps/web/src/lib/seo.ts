@@ -11,13 +11,13 @@ import { getSiteUrl } from "@/lib/site";
  * non-draft titles; curators in the /curators directory; curator-owned
  * Collections with at least one published title (platform-owned
  * Collections have no public page — see collection/[id]/page.tsx);
- * platforms; active pitches. Draft titles, pending curator
- * submissions, and admin/auth pages are never listed.
+ * platforms; active pitches; actors with at least one published title.
+ * Draft titles, pending curator submissions, and admin/auth pages are never listed.
  */
 export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
 
-  const [titles, curators, collections, platforms, pitches] = await Promise.all([
+  const [titles, curators, collections, platforms, pitches, actors] = await Promise.all([
     prisma.title.findMany({
       where: { isPublished: true, curatorDraft: false },
       select: { id: true, updatedAt: true },
@@ -46,6 +46,22 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     prisma.pitch.findMany({
       where: { status: "active" },
       select: { id: true, updatedAt: true },
+    }),
+    // Actors with at least one published title — draft-only actors
+    // get no public page (see /actor/[slug]), so they get no sitemap
+    // entry either. lastModified is the actor's most recently
+    // updated linked title.
+    prisma.actor.findMany({
+      where: { titles: { some: { title: { isPublished: true, curatorDraft: false } } } },
+      select: {
+        slug: true,
+        updatedAt: true,
+        titles: {
+          select: { title: { select: { updatedAt: true } } },
+          orderBy: { title: { updatedAt: "desc" } },
+          take: 1,
+        },
+      },
     }),
   ]);
 
@@ -84,6 +100,12 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     ...pitches.map((pitch) => ({
       url: `${siteUrl}/pitch/${pitch.id}`,
       lastModified: pitch.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+    ...actors.map((actor) => ({
+      url: `${siteUrl}/actor/${actor.slug}`,
+      lastModified: actor.titles[0]?.title.updatedAt ?? actor.updatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
