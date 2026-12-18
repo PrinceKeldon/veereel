@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { getSiteUrl } from "@/lib/site";
 import { getPublishedLanguageCounts } from "@/lib/languages";
+import { WHAT_DRAMA_PAGES } from "@/lib/whatDrama";
 
 /**
  * Shared sitemap / robots builders, used by both the root
@@ -17,7 +18,9 @@ import { getPublishedLanguageCounts } from "@/lib/languages";
  * Language browse pages are listed too — /language plus one entry per
  * language with at least one published title (see lib/languages.ts
  * getPublishedLanguageCounts, the same source the browse index uses,
- * so the sitemap can't drift from what the page shows).
+ * so the sitemap can't drift from what the page shows). The
+ * "What drama is this?" answer pages are listed the same way, from
+ * the registry in lib/whatDrama.ts.
  */
 export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
@@ -84,6 +87,14 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     { url: `${siteUrl}/search`, changeFrequency: "weekly", priority: 0.5 },
+    // "What drama is this?" answer pages — one entry per page in the
+    // registry (lib/whatDrama.ts), so the sitemap can't drift from
+    // the pages that actually exist.
+    ...WHAT_DRAMA_PAGES.map((p) => ({
+      url: `${siteUrl}/what-drama-is-this/${p.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
     { url: `${siteUrl}/privacy`, changeFrequency: "monthly", priority: 0.3 },
     { url: `${siteUrl}/buzz`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${siteUrl}/curators`, changeFrequency: "weekly", priority: 0.7 },

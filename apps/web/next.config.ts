@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
       "/reset-password",
       "/search",
       "/settings",
+      "/what-drama-is-this/:path*",
       "/signin",
       "/title/:path*",
       "/titles",
