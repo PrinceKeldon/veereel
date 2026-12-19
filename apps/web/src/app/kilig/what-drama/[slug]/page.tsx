@@ -9,7 +9,7 @@ import { getWhatDramaPage } from "@/lib/whatDrama";
 import { scorePlotQuery, tokenizePlotQuery } from "@/lib/plotSearch";
 import { canonicalPlatformName } from "@/lib/platforms";
 import { languageLabel } from "@/lib/languages";
-import { costSummaryForMetadata, formatVerifiedDate } from "@/lib/costToFinish";
+import { costSummaryForMetadata, formatVerifiedDate, cheapestAvailability, cheapestRouteLabel } from "@/lib/costToFinish";
 import { WatchButton } from "@/components/WatchButton";
 import type { Availability, Title } from "@/generated/prisma/client";
 
@@ -107,6 +107,21 @@ function factsFor(title: Title, availability: Availability[]): string[] {
   if (costSummary) {
     facts.push(costSummary);
     if (title.costLastVerifiedAt) facts.push(`cost last checked ${formatVerifiedDate(title.costLastVerifiedAt)}`);
+  } else {
+    // No verified cost-to-finish figure for this title — but the
+    // title page shows a "Cheapest way in" line derived from the
+    // title's own Availability rows, so show the same derived line
+    // here. It is a cheapest-route fact, never presented as a
+    // verified cost-to-finish figure.
+    const cheapest = cheapestAvailability(
+      availability.map((a) => ({
+        platform: a.platform,
+        priceModel: a.priceModel,
+        priceAmountCents: a.priceAmountCents,
+        currency: a.currency,
+      })),
+    );
+    if (cheapest) facts.push(`Cheapest way in: ${cheapestRouteLabel(cheapest)}`);
   }
   const lang = languageLabel(title.language);
   const audio =
@@ -267,6 +282,31 @@ export default async function WhatDramaPage({ params }: WhatDramaDetailPageProps
               );
             })()}
           </section>
+
+          {page.notTheOne &&
+            (() => {
+              const guessed = results.find((r) => fullById.get(r.title.id)?.name === page.notTheOne?.name);
+              return (
+                <section className="mb-10 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+                  <p className="mb-2 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">
+                    The title everyone guesses — and why it isn&apos;t the one
+                  </p>
+                  <h2 className="mb-2 text-xl font-bold">
+                    {guessed ? (
+                      <Link
+                        href={`/title/${guessed.title.id}`}
+                        className="hover:text-[var(--accent-marigold)]"
+                      >
+                        {page.notTheOne.name}
+                      </Link>
+                    ) : (
+                      page.notTheOne.name
+                    )}
+                  </h2>
+                  <p className="text-[var(--text-muted)]">{page.notTheOne.reason}</p>
+                </section>
+              );
+            })()}
 
           {rest.length > 0 && (
             <section className="mb-10">
