@@ -10,6 +10,8 @@ import {
   normalizeTitleName,
   type ExternalTrendEntry,
 } from "@/lib/externalTrends";
+import { HOT_RIGHT_NOW, HOT_RIGHT_NOW_SOURCE } from "@/lib/hotRightNow";
+import { MOST_PLAYED_ALL_TIME, MOST_PLAYED_SOURCE } from "@/lib/mostPlayed";
 import { MOOD_CHIPS, DEFAULT_MOODS, findChip } from "@/lib/moodChips";
 import { mergePlatformCounts } from "@/lib/platforms";
 import { peekSessionId } from "@/lib/session";
@@ -31,12 +33,12 @@ export const metadata: Metadata = {
   // guide, Kilig is the discovery engine one tap away.
   title: { absolute: "Veereel — the cable guide for vertical micro-drama" },
   description:
-    "What drama is this? Describe the plot you half-remember and find the vertical micro-drama — revenge arcs, secret billionaires, fake marriages — plus what's trending now, most viewed this week, and the latest drops.",
+    "What drama is this? Describe the plot you half-remember and find the vertical micro-drama — revenge arcs, secret billionaires, fake marriages — plus what's trending now, most viewed this week, what's hot right now, the most played of all time, and the latest drops.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Veereel — the cable guide for vertical micro-drama",
     description:
-      "What drama is this? Describe the plot and find the vertical micro-drama — plus what's trending now, most viewed this week, and the latest drops.",
+      "What drama is this? Describe the plot and find the vertical micro-drama — plus what's trending now, most viewed this week, what's hot right now, the most played of all time, and the latest drops.",
     url: "/",
     siteName: "Veereel",
     type: "website",
@@ -88,6 +90,10 @@ export default async function Home({ searchParams }: LandingPageProps) {
         </div>
       </header>
 
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
+        <MostPlayedRail />
+      </Suspense>
+
       <MoodChipBar />
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
@@ -104,6 +110,10 @@ export default async function Home({ searchParams }: LandingPageProps) {
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
         <MostViewedRail />
+      </Suspense>
+
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
+        <HotRightNowRail />
       </Suspense>
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
@@ -233,7 +243,16 @@ async function TrendingRail() {
   return <TitleRail eyebrow="Trending now" titles={titles} badge="Trending" note={TRENDING_NOW_SOURCE} />;
 }
 
-async function titlesInChartOrder(entries: ExternalTrendEntry[]) {
+async function titlesInChartOrder(
+  entries: Array<Pick<ExternalTrendEntry, "name" | "rank">>,
+  // Optional per-title tag, keyed by normalised name — the verified
+  // external figure for that card (e.g. "+3.9M views in 3 days",
+  // "789M plays"). Attached as TitleCard's matchedOn line, the same
+  // plumbing as the plot-search explanation. A title with no entry
+  // in the map gets no tag: no figure is ever invented, and a card
+  // with no verified number shows no tag.
+  tagByName?: Map<string, string>,
+) {
   // Fetch the catalogue rows for the chart titles, then restore chart
   // order (Prisma's `in` filter doesn't guarantee it). A chart title
   // with no published catalogue row is dropped, never invented.
@@ -246,7 +265,41 @@ async function titlesInChartOrder(entries: ExternalTrendEntry[]) {
     (a, b) =>
       (wanted.get(normalizeTitleName(a.name)) ?? 999) - (wanted.get(normalizeTitleName(b.name)) ?? 999),
   );
-  return matched;
+  return matched.map((t) => {
+    const tag = tagByName?.get(normalizeTitleName(t.name));
+    return tag ? { ...t, matchedOn: tag } : t;
+  });
+}
+
+/** Per-title tag map from a data file's entries: normalised name → exact card label. */
+function tagMap(entries: Array<{ name: string; tag?: string }>) {
+  return new Map(
+    entries.filter((e): e is { name: string; tag: string } => e.tag != null).map((e) => [normalizeTitleName(e.name), e.tag]),
+  );
+}
+
+async function MostPlayedRail() {
+  // The five highest total plays, all from ONE consistent as-of
+  // source (dramacatalog.com snapshot, 19 Dec 2026 — see
+  // lib/mostPlayed.ts). Only published catalogue titles are shown;
+  // the matcher drops anything that isn't, never padded.
+  const titles = await titlesInChartOrder(MOST_PLAYED_ALL_TIME, tagMap(MOST_PLAYED_ALL_TIME));
+  if (titles.length === 0) return null;
+
+  return <TitleRail eyebrow="Most played of all time" titles={titles} badge="Most played" note={MOST_PLAYED_SOURCE} />;
+}
+
+async function HotRightNowRail() {
+  // Views gained in the last 3 days, from Vertical Dramas Official's
+  // public live ranking (see lib/hotRightNow.ts) — external data
+  // only, never Veereel's own views. Only published catalogue titles
+  // are shown, in the source's own order, never padded. The #1
+  // title's figure was withheld as anomalous (see hotRightNow.ts),
+  // so it renders with no tag.
+  const titles = await titlesInChartOrder(HOT_RIGHT_NOW, tagMap(HOT_RIGHT_NOW));
+  if (titles.length === 0) return null;
+
+  return <TitleRail eyebrow="Hot right now" titles={titles} badge="Hot" note={HOT_RIGHT_NOW_SOURCE} />;
 }
 
 async function MostViewedRail() {
@@ -355,8 +408,9 @@ async function HowItWorks() {
         <li>
           <p className="mb-2 font-mono text-[11px] uppercase tracking-wide text-[var(--accent-marigold)]">2 · Follow the guide</p>
           <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-            Trending now, most viewed this week, the latest drops, and rails for whatever mood you&rsquo;re in —
-            or open Kilig to browse the full discovery engine.
+            Trending now, most viewed this week, what's hot right now, the most played of all time, the
+            latest drops, and rails for whatever mood you&rsquo;re in — or open Kilig to browse the full
+            discovery engine.
           </p>
         </li>
         <li>

@@ -27,8 +27,9 @@ interface TitleRailProps {
   badge?: string;
   // Honest sub-line under the heading, used when a rail is filled from
   // a stand-in list rather than its real signal (e.g. Trending Now
-  // before any clicks clear the floor). Never a number — no view or
-  // click counts are shown anywhere on the landing.
+  // before any clicks clear the floor). The note itself never carries
+  // a number; per-title verified external figures ride on the cards'
+  // matchedOn line instead (see HotRightNowRail / MostPlayedRail).
   note?: string;
 }
 
