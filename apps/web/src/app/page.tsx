@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import type { Title } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   TRENDING_NOW,
@@ -12,6 +13,9 @@ import {
 } from "@/lib/externalTrends";
 import { HOT_RIGHT_NOW, HOT_RIGHT_NOW_SOURCE } from "@/lib/hotRightNow";
 import { MOST_PLAYED_ALL_TIME, MOST_PLAYED_SOURCE } from "@/lib/mostPlayed";
+import { HOT_SLIDE_STAT, TRENDING_SLIDE_STAT, mostPlayedSlideStat } from "@/lib/heroSlides";
+import type { HeroTitle } from "@/lib/hero";
+import { HomeHero } from "@/components/HomeHero";
 import { MOOD_CHIPS, DEFAULT_MOODS, findChip } from "@/lib/moodChips";
 import { mergePlatformCounts } from "@/lib/platforms";
 import { peekSessionId } from "@/lib/session";
@@ -62,6 +66,14 @@ export default async function Home({ searchParams }: LandingPageProps) {
     <main className="mx-auto max-w-6xl px-4 py-10 pb-16">
       <SiteNav />
 
+      <Suspense fallback={null}>
+        <PublicHero />
+      </Suspense>
+
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
+        <MostPlayedRail />
+      </Suspense>
+
       <header className="mb-10">
         <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.35em] text-[var(--text-muted)]">
           Veereel.tv — the cable guide for micro-drama
@@ -89,10 +101,6 @@ export default async function Home({ searchParams }: LandingPageProps) {
           </Link>
         </div>
       </header>
-
-      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
-        <MostPlayedRail />
-      </Suspense>
 
       <MoodChipBar />
 
@@ -265,7 +273,7 @@ async function titlesInChartOrder(
     (a, b) =>
       (wanted.get(normalizeTitleName(a.name)) ?? 999) - (wanted.get(normalizeTitleName(b.name)) ?? 999),
   );
-  return matched.map((t) => {
+  return matched.map((t): Title & { matchedOn?: string } => {
     const tag = tagByName?.get(normalizeTitleName(t.name));
     return tag ? { ...t, matchedOn: tag } : t;
   });
@@ -287,6 +295,47 @@ async function MostPlayedRail() {
   if (titles.length === 0) return null;
 
   return <TitleRail eyebrow="Most played of all time" titles={titles} badge="Most played" note={MOST_PLAYED_SOURCE} />;
+}
+
+/** Narrow a full catalogue row to the fields the hero renders. */
+function toHeroTitle(t: Title, statLine: string): HeroTitle {
+  return {
+    id: t.id,
+    name: t.name,
+    synopsis: t.synopsis,
+    language: t.language,
+    moodTags: t.moodTags,
+    tropeTags: t.tropeTags,
+    coverImageUrl: t.coverImageUrl,
+    episodeCount: t.episodeCount,
+    pacing: t.pacing,
+    statLine,
+  };
+}
+
+async function PublicHero() {
+  // Chart-driven hero: the highest-ranked published title from each
+  // of the landing's three external charts — #1 Trending Now
+  // (Vertical 52), #1 Hot right now (3-day velocity), #1 Most played
+  // of all time. Never a static pick: the slides follow the chart
+  // data files, so they refresh whenever the daily discovery watch
+  // refreshes the charts. Taking [0] of the rank-ordered matches
+  // gives the next highest published title if a #1 is a draft or
+  // missing — nothing is ever added to the catalogue for this. A
+  // chart with no published title at all simply contributes no slide.
+  const [trending, hot, mostPlayed] = await Promise.all([
+    titlesInChartOrder(TRENDING_NOW),
+    titlesInChartOrder(HOT_RIGHT_NOW),
+    titlesInChartOrder(MOST_PLAYED_ALL_TIME, tagMap(MOST_PLAYED_ALL_TIME)),
+  ]);
+  const slides: HeroTitle[] = [];
+  if (trending[0]) slides.push(toHeroTitle(trending[0], TRENDING_SLIDE_STAT));
+  if (hot[0]) slides.push(toHeroTitle(hot[0], HOT_SLIDE_STAT));
+  const topPlayed = mostPlayed[0];
+  if (topPlayed?.matchedOn) slides.push(toHeroTitle(topPlayed, mostPlayedSlideStat(topPlayed.matchedOn)));
+  if (slides.length === 0) return null;
+
+  return <HomeHero titles={slides} ariaLabel="Featured on Veereel" />;
 }
 
 async function HotRightNowRail() {

@@ -8,6 +8,10 @@ import type { HeroTitle } from "@/lib/hero";
 
 interface HomeHeroProps {
   titles: HeroTitle[];
+  /** Screen-reader label for the carousel. Defaults to the Kilig
+      wording; the public landing passes its own ("Featured on
+      Veereel"). */
+  ariaLabel?: string;
 }
 
 const ROTATE_MS = 6000;
@@ -50,11 +54,14 @@ function HeroTags({ title }: { title: HeroTitle }) {
 /**
  * The homepage's banner-style spotlight — inspired by ReelShort's hero
  * strip (full-bleed art, huge scale, auto-rotating) but fed by
- * lib/hero.ts's honesty-gated source rather than an algorithmic/
- * editorial label: whatever's shown here is either the admin's own
- * pick or a title that real curators have actually collected, never
- * fabricated urgency. See lib/hero.ts's docstring for the data side
- * of that decision.
+ * honesty-gated sources rather than an algorithmic/ editorial label:
+ * on /kilig, lib/hero.ts's admin picks or most-collected titles; on
+ * the public landing, lib/heroSlides.ts's chart #1s (Trending Now,
+ * Hot right now, Most played of all time). Whatever's shown here is
+ * either the admin's own pick, a title real curators have actually
+ * collected, or a real chart #1 — never fabricated urgency. A slide's
+ * stat line, when present, is a figure checked live against the
+ * source it names (see HeroTitle.statLine in lib/hero.ts).
  *
  * The covers are vertical (9:16-style) by design, so the hero no
  * longer tries to letterbox them into a landscape banner and crop what
@@ -82,7 +89,7 @@ function HeroPoster({ title }: { title: HeroTitle }) {
   );
 }
 
-export function HomeHero({ titles }: HomeHeroProps) {
+export function HomeHero({ titles, ariaLabel = "Featured on Kilig" }: HomeHeroProps) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -119,7 +126,7 @@ export function HomeHero({ titles }: HomeHeroProps) {
         if (hasFineHoverPointer()) setPaused(false);
       }}
       aria-roledescription="carousel"
-      aria-label="Featured on Kilig"
+      aria-label={ariaLabel}
     >
       {/* Blurred copy of the same art, filling the whole banner so the
           wide strip never shows dead space around the upright poster. */}
@@ -154,6 +161,15 @@ export function HomeHero({ titles }: HomeHeroProps) {
           {typeof active.collectCount === "number" && (
             <p className="font-mono text-[11px] uppercase tracking-wide text-white/60">
               Collected by {active.collectCount} curator{active.collectCount === 1 ? "" : "s"}
+            </p>
+          )}
+          {/* A verified external figure with its source named in the
+              line — only ever set by callers that checked the figure
+              live (see lib/heroSlides.ts). A slide with no verified
+              number renders no stat line at all. */}
+          {active.statLine && (
+            <p className="font-mono text-[11px] uppercase tracking-wide text-[var(--accent-marigold)]">
+              {active.statLine}
             </p>
           )}
         </div>

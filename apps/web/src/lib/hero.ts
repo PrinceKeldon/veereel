@@ -24,6 +24,14 @@ export interface HeroTitle
   // curators" line would be exactly the kind of manufactured signal
   // this app's trending logic elsewhere goes out of its way to avoid.
   collectCount?: number;
+  // A verified external figure with its source named in the line
+  // itself, e.g. "637.8M plays — #1 on the Vertical 52, 17 Dec
+  // 2026". Only ever set by a caller that checked the figure live
+  // against the cited source (see lib/heroSlides.ts for the public
+  // landing's chart-driven slides). Never set for an unverified or
+  // anomalous figure — a slide with no verified number renders with
+  // no stat line at all, same rule as TitleCard's matchedOn tags.
+  statLine?: string;
 }
 
 const HERO_SELECT = {
