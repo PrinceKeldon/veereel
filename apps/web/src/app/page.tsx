@@ -221,7 +221,7 @@ async function newestPublished(take = 10) {
 
 async function TrendingRail() {
   // Public external chart, NOT Veereel's own clicks (there is no
-  // traffic yet to measure): the Vertical 52 top 10, 10 Dec 2026
+  // traffic yet to measure): the Vertical 52 top 10, 17 Dec 2026
   // (verticalcharts.com) — see lib/externalTrends.ts. Only titles
   // that actually appeared on that chart are listed, in chart rank
   // order, matched to the live catalogue by normalised name. No
@@ -253,10 +253,9 @@ async function MostViewedRail() {
   // Public external chart, NOT Veereel's own views: Owl & Co Vertical
   // Index via The Hollywood Reporter, week 7–13 Dec 2026 (weekly
   // views across all paid platforms) — see lib/externalTrends.ts.
-  // Only the 6 chart titles that are actually in the live catalogue
+  // Only the 9 chart titles that are actually in the live catalogue
   // are listed, in chart rank order. Chart #6 is a Veereel DRAFT
-  // only and #7/#9/#10 are not in the catalogue, so they are
-  // excluded — the rail shows 6 real matches, never padded.
+  // only and is excluded — the rail shows 9 real matches, never padded.
   const titles = await titlesInChartOrder(MOST_VIEWED_THIS_WEEK);
   if (titles.length === 0) return null;
 
