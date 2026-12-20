@@ -16,6 +16,11 @@ interface TitleRailProps {
       // `Like "Agent of Shadows": revenge, secret identity` — same
       // honest-explanation contract as TitleCard's plot-search line.
       matchedOn?: string;
+      // Per-card pill, e.g. a verified figure ("789M plays") —
+      // overrides the rail-wide badge when present. Only ever an
+      // exact quoted figure from the rail's data file, never
+      // invented; a card with no figure gets no pill.
+      badge?: string;
     }
   >;
   // Applies to every card in this rail — for a rail whose whole premise
@@ -55,7 +60,7 @@ export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note }: Titl
             key={title.id}
             title={title}
             matchScore={title.matchScore}
-            badge={badge}
+            badge={title.badge ?? badge}
             matchedOn={title.matchedOn}
           />
         ))}

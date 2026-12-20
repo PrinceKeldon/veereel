@@ -256,9 +256,11 @@ async function titlesInChartOrder(
   // Optional per-title tag, keyed by normalised name — the verified
   // external figure for that card (e.g. "+3.9M views in 3 days",
   // "789M plays"). Attached as TitleCard's matchedOn line, the same
-  // plumbing as the plot-search explanation. A title with no entry
-  // in the map gets no tag: no figure is ever invented, and a card
-  // with no verified number shows no tag.
+  // plumbing as the plot-search explanation; the Most Played and Hot
+  // Right Now rails move it into the card's pill instead (see
+  // figureAsBadge). A title with no entry in the map gets no tag: no
+  // figure is ever invented, and a card with no verified number
+  // shows no tag.
   tagByName?: Map<string, string>,
 ) {
   // Fetch the catalogue rows for the chart titles, then restore chart
@@ -286,15 +288,27 @@ function tagMap(entries: Array<{ name: string; tag?: string }>) {
   );
 }
 
+/** Move each title's verified figure from the small matchedOn line
+    into the card's pill, and drop the line: the Most Played and Hot
+    Right Now rails carry their number in the tag itself, same pill
+    styling, just the figure as the text. A title with no verified
+    figure (The Heiress Strikes Back, +124M withheld — see
+    hotRightNow.ts) gets no pill at all. */
+function figureAsBadge(titles: Array<Title & { matchedOn?: string }>) {
+  return titles.map((t) =>
+    t.matchedOn ? { ...t, badge: t.matchedOn, matchedOn: undefined } : t,
+  );
+}
+
 async function MostPlayedRail() {
   // The five highest total plays, all from ONE consistent as-of
   // source (dramacatalog.com snapshot, 19 Dec 2026 — see
   // lib/mostPlayed.ts). Only published catalogue titles are shown;
   // the matcher drops anything that isn't, never padded.
-  const titles = await titlesInChartOrder(MOST_PLAYED_ALL_TIME, tagMap(MOST_PLAYED_ALL_TIME));
+  const titles = figureAsBadge(await titlesInChartOrder(MOST_PLAYED_ALL_TIME, tagMap(MOST_PLAYED_ALL_TIME)));
   if (titles.length === 0) return null;
 
-  return <TitleRail eyebrow="Most played of all time" titles={titles} badge="Most played" note={MOST_PLAYED_SOURCE} />;
+  return <TitleRail eyebrow="Most played of all time" titles={titles} note={MOST_PLAYED_SOURCE} />;
 }
 
 /** Narrow a full catalogue row to the fields the hero renders. */
@@ -345,10 +359,10 @@ async function HotRightNowRail() {
   // are shown, in the source's own order, never padded. The #1
   // title's figure was withheld as anomalous (see hotRightNow.ts),
   // so it renders with no tag.
-  const titles = await titlesInChartOrder(HOT_RIGHT_NOW, tagMap(HOT_RIGHT_NOW));
+  const titles = figureAsBadge(await titlesInChartOrder(HOT_RIGHT_NOW, tagMap(HOT_RIGHT_NOW)));
   if (titles.length === 0) return null;
 
-  return <TitleRail eyebrow="Hot right now" titles={titles} badge="Hot" note={HOT_RIGHT_NOW_SOURCE} />;
+  return <TitleRail eyebrow="Hot right now" titles={titles} note={HOT_RIGHT_NOW_SOURCE} />;
 }
 
 async function MostViewedRail() {
