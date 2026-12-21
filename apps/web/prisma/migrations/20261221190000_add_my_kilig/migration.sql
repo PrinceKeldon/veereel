@@ -15,6 +15,18 @@
 -- database. It applies automatically on the next production deploy
 -- via the app's `prebuild` script (`prisma migrate deploy`).
 --
+-- HAND-FIX 21 Dec 2026: the diff generated `title_id TEXT`, but
+-- production `titles.id` is UUID (as are every existing title_id
+-- FK: availability, collection_items, title_actors, ...), so the
+-- first deploy failed on the watch_states_title_id FK (42804).
+-- The three title_id columns below are corrected to UUID. The
+-- schema still says plain String (no @db.Uuid anywhere in this
+-- repo — same as Availability.titleId, which is String in schema
+-- and UUID in production and works fine); only this SQL is fixed.
+-- The half-applied first attempt (tables + enum, no FKs, 0 rows)
+-- was dropped from production before this fix, so the corrected
+-- migration applies cleanly from scratch.
+--
 -- CreateEnum
 CREATE TYPE "WatchStatus" AS ENUM ('QUEUED', 'WATCHING', 'FINISHED', 'DROPPED');
 
@@ -57,7 +69,7 @@ CREATE TABLE "viewer_sessions" (
 CREATE TABLE "watch_states" (
     "id" TEXT NOT NULL,
     "viewer_id" TEXT NOT NULL,
-    "title_id" TEXT NOT NULL,
+    "title_id" UUID NOT NULL,
     "status" "WatchStatus" NOT NULL DEFAULT 'QUEUED',
     "current_episode" INTEGER NOT NULL DEFAULT 0,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -70,7 +82,7 @@ CREATE TABLE "watch_states" (
 CREATE TABLE "title_follows" (
     "id" TEXT NOT NULL,
     "viewer_id" TEXT NOT NULL,
-    "title_id" TEXT NOT NULL,
+    "title_id" UUID NOT NULL,
     "notify_email" BOOLEAN NOT NULL DEFAULT false,
     "episode_count_at_follow" INTEGER,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -94,7 +106,7 @@ CREATE TABLE "viewer_shelves" (
 CREATE TABLE "viewer_shelf_items" (
     "id" TEXT NOT NULL,
     "shelf_id" TEXT NOT NULL,
-    "title_id" TEXT NOT NULL,
+    "title_id" UUID NOT NULL,
     "note" TEXT NOT NULL DEFAULT '',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
