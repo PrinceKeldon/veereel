@@ -6,7 +6,7 @@ import { clearMyHistory } from "@/lib/actions";
 export const metadata: Metadata = {
   title: "Privacy — what we remember",
   description:
-    "Veereel remembers what you viewed and reacted to on this device, only to shape the Picked for you rail. No account, no name, no email, no third-party trackers.",
+    "Veereel remembers what you viewed and reacted to on this device, only to shape the Picked for you rail. My Kilig accounts hold only your email, an optional display name, and your diary, follows and shelves — private by default, exportable and deletable in one tap. No third-party trackers.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -25,7 +25,11 @@ export default function PrivacyPage() {
         <p className="text-base leading-relaxed text-[var(--text-muted)]">
           Short version: Veereel remembers what you watched and liked <em>on this device</em>, only so
           it can pick better dramas for you. There is no account, no name, no email — and nothing is
-          shared with anyone.
+          shared with anyone. That&apos;s still true if you never sign in. If you do sign in to{" "}
+          <Link href="/my-kilig" className="underline underline-offset-2">
+            My Kilig
+          </Link>
+          , the account section below is what changes.
         </p>
       </header>
 
@@ -60,6 +64,58 @@ export default function PrivacyPage() {
           says which title it is based on. If you have not reacted to or watched much yet, the rail
           simply does not appear and you see the same trending and latest rails as everyone else.
         </p>
+
+        <h2 className="pt-4 font-[var(--font-display)] text-xl font-semibold uppercase tracking-wide">
+          My Kilig accounts
+        </h2>
+        <p className="text-[var(--text-muted)]">
+          My Kilig is the personal half of Veereel: your diary (what you&apos;re watching, where you
+          left off), your shelves, and the titles you follow for new episodes. It needs an account
+          so your shelf follows you from phone to laptop — and an account means personal data, so
+          here it is plainly:
+        </p>
+        <ul className="list-disc space-y-2 pl-5 text-[var(--text-muted)]">
+          <li>
+            <strong className="text-[var(--text)]">What we hold:</strong> your email, an optional
+            display name, and your diary, follows and shelves. That&apos;s it — no date of birth,
+            no phone number, no location, no device fingerprint.
+          </li>
+          <li>
+            <strong className="text-[var(--text)]">How you sign in:</strong> a magic link sent to
+            your email. There is no password to leak or forget. The link works once and expires in
+            30 minutes.
+          </li>
+          <li>
+            <strong className="text-[var(--text)]">How long you stay signed in:</strong> until you
+            hit logout. No expiry timer, no surprise sign-out.
+          </li>
+          <li>
+            <strong className="text-[var(--text)]">Who sees it:</strong> nobody, by default. Your
+            diary and shelves are private. A shelf becomes visible to anyone else only if you
+            share its link — and the link never says who owns the shelf. There are no public
+            profiles and no feed.
+          </li>
+          <li>
+            <strong className="text-[var(--text)]">Email:</strong> only what you asked for — the
+            sign-in link, and new-episode alerts for titles you followed <em>if</em> you turned
+            email alerts on. No marketing email, ever, and no selling data, ever.
+          </li>
+          <li>
+            <strong className="text-[var(--text)]">Your call, self-serve:</strong> download
+            everything your account holds (JSON or CSV) and delete your account and all its
+            history in one tap, from My Kilig settings. Deleting the account deletes the history
+            with it.
+          </li>
+          <li>
+            <strong className="text-[var(--text)]">Where it lives:</strong> the database is hosted
+            in the EU (eu-central-1). Your viewing history is never shared with advertisers or
+            third parties, and there are no advertising SDKs or third-party trackers on the site.
+          </li>
+          <li>
+            <strong className="text-[var(--text)]">Age:</strong> My Kilig is for viewers aged 16
+            and over. We don&apos;t collect birth dates to enforce that.
+          </li>
+        </ul>
 
         <h2 className="pt-4 font-[var(--font-display)] text-xl font-semibold uppercase tracking-wide">
           Clearing it

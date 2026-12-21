@@ -188,6 +188,165 @@ model PasswordResetToken {
   @@map("password_reset_tokens")
 }
 
+// My Kilig (Dec 2026) — the viewer's personal space: diary +
+// shelves, accounts from day one. Viewer is deliberately a NEW model
+// separate from User (curators/platforms/writers): a viewer is
+// someone who watches and keeps a shelf, not someone who publishes
+// or pitches. Sign-in is magic link by email only — no password,
+// ever (see lib/my-kilig/magic-link.ts). Sessions are long-lived
+// until the viewer explicitly logs out (see ViewerSession).
+enum WatchStatus {
+  QUEUED
+  WATCHING
+  FINISHED
+  DROPPED
+}
+
+// A viewer account — email is the identity, verified by the magic
+// link itself (emailVerifiedAt is set when the first link is
+// consumed). displayName is optional, set later in settings; email
+// alone is enough to start. No date of birth, no phone number, no
+// third-party trackers — see the privacy page.
+model Viewer {
+  id              String    @id @default(uuid())
+  email           String    @unique
+  displayName     String?   @map("display_name")
+  emailVerifiedAt DateTime? @map("email_verified_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  magicLinkTokens MagicLinkToken[]
+  sessions        ViewerSession[]
+  watchStates     WatchState[]
+  follows         TitleFollow[]
+  shelves         ViewerShelf[]
+
+  @@map("viewers")
+}
+
+// A single-use, expiring magic-link grant for a Viewer. Mirrors
+// PasswordResetToken exactly (same single-use/expiring/sha256-stored
+// pattern — only the hash is ever persisted, so a DB leak can't be
+// turned into working sign-in links). One outstanding link per viewer
+// at a time; requesting a new one invalidates the old. 30-minute TTL:
+// long enough to find the email, short enough to limit exposure.
+model MagicLinkToken {
+  id        String    @id @default(uuid())
+  viewerId  String    @map("viewer_id")
+  viewer    Viewer    @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([viewerId])
+  @@map("magic_link_tokens")
+}
+
+// One row per logged-in device/browser. The cookie holds the raw
+// token; only its sha256 is stored here — same shape as Admin's
+// sessionToken, but one row per session (not one per viewer) so a
+// viewer stays signed in on phone AND laptop at once, and logging
+// out on one device doesn't kill the other. Persistent by design:
+// no expiry is enforced on the row — a session lives until the
+// viewer hits logout (which deletes this row) or deletes their
+// account (which cascades). lastUsedAt lets a future "your sessions"
+// list show which device is which; it is never used to expire one.
+model ViewerSession {
+  id         String   @id @default(uuid())
+  viewerId   String   @map("viewer_id")
+  viewer     Viewer   @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  tokenHash  String   @unique @map("token_hash")
+  createdAt  DateTime @default(now()) @map("created_at")
+  lastUsedAt DateTime @default(now()) @map("last_used_at")
+
+  @@index([viewerId])
+  @@map("viewer_sessions")
+}
+
+// The diary entry — one row per viewer per title. currentEpisode is
+// the viewer's own check-in ("I'm on ep 23"), 0 means queued without
+// a check-in yet. It is the viewer's word, never a platform sync —
+// no platform publishes an open watch-history API today, so the
+// honest "resume" is the viewer's check-in plus a deep link to the
+// platform's episode list (see the brainstorm doc, Phase 2).
+model WatchState {
+  id             String      @id @default(uuid())
+  viewerId       String      @map("viewer_id")
+  viewer         Viewer      @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  titleId        String      @map("title_id")
+  title          Title       @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  status         WatchStatus @default(QUEUED)
+  currentEpisode Int         @default(0) @map("current_episode")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  @@unique([viewerId, titleId])
+  @@index([viewerId])
+  @@map("watch_states")
+}
+
+// "Tell me when this one updates." notifyEmail is the viewer's
+// opt-in for an email digest when a followed title gains episodes —
+// off by default, in-app only until the digest exists (see the
+// brainstorm doc). episodeCountAtFollow is the honest baseline for
+// "3 new episodes since you followed": the title's episode count
+// when the follow was created, null when it was unknown then.
+model TitleFollow {
+  id                  String   @id @default(uuid())
+  viewerId            String   @map("viewer_id")
+  viewer              Viewer   @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  titleId             String   @map("title_id")
+  title               Title    @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  notifyEmail         Boolean  @default(false) @map("notify_email")
+  episodeCountAtFollow Int?    @map("episode_count_at_follow")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  @@unique([viewerId, titleId])
+  @@index([viewerId])
+  @@map("title_follows")
+}
+
+// A viewer's own shelf — Letterboxd-style personal collection,
+// private by default. It becomes visible to anyone else ONLY via
+// its unguessable share link: shareToken is the bearer secret (a
+// random token, never the shelf id), and the public page
+// /my-kilig/shelf/[token] shows the shelf read-only without ever
+// revealing who owns it. No public profiles, no feed — see the
+// brainstorm doc's privacy notes.
+model ViewerShelf {
+  id         String   @id @default(uuid())
+  viewerId   String   @map("viewer_id")
+  viewer     Viewer   @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  name       String
+  shareToken String?  @unique @map("share_token")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  items ViewerShelfItem[]
+
+  @@index([viewerId])
+  @@map("viewer_shelves")
+}
+
+// One saved title inside a ViewerShelf, with the viewer's one-line
+// note — same shape as CollectionItem (note max 140 chars, enforced
+// in the API route, not here), but viewer-owned and private. Re-adding
+// the same title just edits the note.
+model ViewerShelfItem {
+  id        String   @id @default(uuid())
+  shelfId   String   @map("shelf_id")
+  shelf     ViewerShelf @relation(fields: [shelfId], references: [id], onDelete: Cascade)
+  titleId   String   @map("title_id")
+  title     Title    @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  note      String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([shelfId, titleId])
+  @@index([titleId])
+  @@map("viewer_shelf_items")
+}
+
 // Verified org identity — ReelShort, DramaBox, etc. Deliberately a
 // separate model from Curator rather than a role flag on it: a
 // platform needs fields (verification, official links) a fan curator
@@ -407,6 +566,13 @@ model Title {
   interactions      UserInteraction[]
   collectionItems   CollectionItem[]
   announcements     PlatformAnnouncement[]
+
+  // My Kilig (Dec 2026) — a viewer's diary/follows/shelves for this
+  // title. Cascade: deleting a title removes only the link rows,
+  // never a viewer's account or shelves.
+  watchStates       WatchState[]
+  follows           TitleFollow[]
+  shelfItems        ViewerShelfItem[]
 
   @@index([language])
   @@index([pacing])

@@ -7,6 +7,8 @@ import { CollectionsRail } from "@/components/CollectionsRail";
 import { SiteNav } from "@/components/SiteNav";
 import { HomeHero } from "@/components/HomeHero";
 import { getHeroTitles } from "@/lib/hero";
+import { getViewerSession } from "@/lib/my-kilig/session";
+import { getViewerWatchStates } from "@/lib/my-kilig/viewer-data";
 
 export const dynamic = "force-dynamic"; // trending/rails depend on live interaction data
 
@@ -36,6 +38,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </header>
 
       <Suspense fallback={null}>
+        <ContinueWatchingRail />
+      </Suspense>
+
+      <Suspense fallback={null}>
         <CollectionsRail />
       </Suspense>
 
@@ -63,6 +69,40 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 async function HeroSection() {
   const titles = await getHeroTitles();
   return <HomeHero titles={titles} />;
+}
+
+async function ContinueWatchingRail() {
+  // My Kilig, on the discovery homepage: a signed-in viewer's
+  // Continue Watching shelf sits above the public rails, so the
+  // personal half is one glance away without changing what a
+  // signed-out visitor sees at all. Renders nothing for anyone
+  // without a live session, and nothing when the viewer isn't
+  // mid-series on anything — an empty rail is a gap, not a
+  // placeholder.
+  const viewer = await getViewerSession();
+  if (!viewer) return null;
+  const watching = (await getViewerWatchStates(viewer.id)).filter((w) => w.status === "WATCHING");
+  if (watching.length === 0) return null;
+
+  return (
+    <TitleRail
+      eyebrow="Continue watching"
+      titles={watching.map((entry) => ({
+        ...entry.title,
+        matchedOn: [
+          entry.title.episodeCount != null
+            ? `Ep ${entry.currentEpisode} of ${entry.title.episodeCount}`
+            : entry.currentEpisode > 0
+              ? `Ep ${entry.currentEpisode}`
+              : null,
+          entry.title.cost.costLine,
+          entry.title.cost.cheapestLine,
+        ]
+          .filter((s): s is string => s != null)
+          .join(" · "),
+      }))}
+    />
+  );
 }
 
 async function NewestRail() {
