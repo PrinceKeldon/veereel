@@ -29,6 +29,7 @@ export interface SavedTitle {
   name: string;
   language: string;
   moodTags: string[];
+  tropeTags: string[];
   pacing: "fast" | "medium" | "slow" | null;
   coverImageUrl: string | null;
   episodeCount: number | null;
@@ -64,6 +65,7 @@ const titleSelect = {
   name: true,
   language: true,
   moodTags: true,
+  tropeTags: true,
   pacing: true,
   coverImageUrl: true,
   episodeCount: true,
@@ -82,6 +84,7 @@ type TitleRow = {
   name: string;
   language: string;
   moodTags: string[];
+  tropeTags: string[];
   pacing: "fast" | "medium" | "slow" | null;
   coverImageUrl: string | null;
   episodeCount: number | null;
@@ -98,6 +101,7 @@ function toSavedTitle(row: TitleRow): SavedTitle {
     name: row.name,
     language: row.language,
     moodTags: row.moodTags,
+    tropeTags: row.tropeTags,
     pacing: row.pacing,
     coverImageUrl: row.coverImageUrl,
     episodeCount: row.episodeCount,
