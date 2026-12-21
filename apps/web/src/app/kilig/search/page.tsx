@@ -46,6 +46,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   if (query) {
     const published = await prisma.title.findMany({
+      include: { availability: { where: { isActive: true }, select: { platform: true } } },
       where: { isPublished: true, curatorDraft: false },
     });
     const candidates = hasAudioFilter
@@ -182,6 +183,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
 async function keywordSearch(query: string, lang: string | null, audio: string) {
   return prisma.title.findMany({
+    include: { availability: { where: { isActive: true }, select: { platform: true } } },
     where: {
       isPublished: true,
       curatorDraft: false,

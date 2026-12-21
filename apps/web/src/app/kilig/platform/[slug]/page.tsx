@@ -42,9 +42,11 @@ async function getPlatformTitles(platformId: string) {
       name: true,
       language: true,
       moodTags: true,
+      tropeTags: true,
       coverImageUrl: true,
       episodeCount: true,
       pacing: true,
+      availability: { where: { isActive: true }, select: { platform: true } },
     },
   });
 }

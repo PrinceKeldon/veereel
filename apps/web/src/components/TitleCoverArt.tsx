@@ -32,27 +32,75 @@ interface TitleCoverArtProps {
   // twice in a row. Rail cards have no adjacent heading, so they
   // default to showing it.
   showTitleOverlay?: boolean;
+  // Extra real data for the coverless text poster — only ever values
+  // the caller already has from the title row / its availability,
+  // never invented here. Each line is omitted entirely when the data
+  // is missing, so a bare title still reads as a designed poster.
+  platforms?: string[];
+  tropeTags?: string[];
+  episodeCount?: number | null;
+  language?: string;
 }
 
 export function TitleCoverArt({
   title,
   titleTextClassName = "text-base",
   showTitleOverlay = true,
+  platforms = [],
+  tropeTags = [],
+  episodeCount,
+  language,
 }: TitleCoverArtProps) {
   if (title.coverImageUrl) {
     // eslint-disable-next-line @next/next/no-img-element -- external, unoptimized source URLs from producers
     return <img src={title.coverImageUrl} alt={title.name} className="h-full w-full object-cover" />;
   }
 
+  if (!showTitleOverlay) {
+    return <div className={`h-full w-full ${pickGradient(title.id)}`} />;
+  }
+
+  // Coverless text poster: the title set large in gold, plus whatever
+  // real info exists for the title (platform, episode count, tropes),
+  // on the same deterministic gradient as before — so a title with no
+  // artwork yet reads as a designed poster, not a missing image.
+  // The meta line omits the episode count entirely when unknown,
+  // never a "?" placeholder and never a guessed count.
+  const metaLine = [
+    language?.toUpperCase(),
+    episodeCount != null ? `${episodeCount} eps` : null,
+  ]
+    .filter((s): s is string => s != null)
+    .join(" · ");
+
   return (
-    <div className={`flex h-full w-full items-start p-2.5 ${pickGradient(title.id)}`}>
-      {showTitleOverlay && (
-        <p
-          className={`font-[var(--font-display)] font-bold uppercase leading-[1.05] text-[var(--accent-marigold)] ${titleTextClassName}`}
-        >
-          {title.name}
-        </p>
-      )}
+    <div className={`flex h-full w-full flex-col justify-between overflow-hidden p-3 ${pickGradient(title.id)}`}>
+      <p
+        className={`font-[var(--font-display)] font-bold uppercase leading-[1.05] text-[var(--accent-marigold)] line-clamp-6 ${titleTextClassName}`}
+      >
+        {title.name}
+      </p>
+      <div className="flex flex-col gap-1.5">
+        {platforms.length > 0 && (
+          <p className="font-mono text-[10px] uppercase tracking-wide text-white/85">
+            Watch on {platforms.join(" · ")}
+          </p>
+        )}
+        {metaLine && <p className="font-mono text-[10px] text-white/70">{metaLine}</p>}
+        {tropeTags.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {tropeTags.slice(0, 2).map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full border border-white/30 bg-black/40 px-2 py-0.5 font-mono text-[9px] uppercase text-white"
+              >
+                {tag.replace(/_/g, " ")}
+              </span>
+            ))}
+          </div>
+        )}
+        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/50">Veereel.tv</p>
+      </div>
     </div>
   );
 }

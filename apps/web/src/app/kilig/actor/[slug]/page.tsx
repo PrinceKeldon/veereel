@@ -31,6 +31,7 @@ async function getActorTitles(actorId: string) {
           name: true,
           language: true,
           moodTags: true,
+          tropeTags: true,
           coverImageUrl: true,
           episodeCount: true,
           pacing: true,
