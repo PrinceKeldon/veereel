@@ -22,6 +22,7 @@ import { TitleCoverArt } from "@/components/TitleCoverArt";
 import { ViewLogger } from "@/components/ViewLogger";
 import { TitleRail } from "@/components/TitleRail";
 import { SaveToCollectionSection } from "@/components/SaveToCollectionSection";
+import { MyKiligTitleSection } from "@/components/MyKiligTitleSection";
 import { CuratedInSection } from "@/components/CuratedInSection";
 import type { Availability } from "@/generated/prisma/client";
 
@@ -353,6 +354,8 @@ export default async function TitleDetailPage({ params }: TitleDetailPageProps) 
           <ReactionsList reactions={title.reactions} />
 
           <SaveToCollectionSection titleId={title.id} />
+
+          <MyKiligTitleSection titleId={title.id} episodeCount={title.episodeCount} />
 
           <CuratedInSection titleId={title.id} />
 

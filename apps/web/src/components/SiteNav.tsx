@@ -48,6 +48,7 @@ export function SiteNav() {
             <div className="px-1.5 pb-1 pt-1">
               <SearchBar compact className="w-full" />
             </div>
+            <NavLink href="/my-kilig">My Kilig</NavLink>
             <NavLink href="/buzz">Buzz</NavLink>
             <NavLink href="/curators">Curators</NavLink>
             <NavLink href="/titles">Browse all</NavLink>
@@ -59,6 +60,7 @@ export function SiteNav() {
         </details>
       </div>
       <div className="hidden flex-wrap items-center gap-x-6 gap-y-2 sm:flex">
+        <NavLink href="/my-kilig">My Kilig</NavLink>
         <NavLink href="/buzz">Buzz</NavLink>
         <NavLink href="/curators">Curators</NavLink>
         <Suspense fallback={null}>
