@@ -99,6 +99,46 @@ no data selling.
   These need a database — run `prisma migrate deploy` against a scratch DB and exercise
   the flow before merging.
 
+## Merged — Mon 21 Dec 2026 ~22:13 CET
+
+- Keldon said "Merge it" after the Resend veereel.tv domain verified.
+  Merged `my-kilig` into `main` (merge commit `00043e98`, pushed;
+  branch also pushed as `my-kilig` for the record). The coverless-card
+  text fallback merged earlier that evening was kept (its commits are
+  ancestors of the merge; `TitleCard`/`TitleRail` untouched by the
+  merge itself).
+- Two merge fixes, both committed on main:
+  - `faad2b4d` — the fallback work made `TitleCard`/`TitleRail`
+    require `tropeTags`; `SavedTitle` didn't carry it, so the merged
+    tree failed typecheck. `tropeTags` is now selected and mapped in
+    `viewer-data.ts`; the poster chips work on My Kilig rails too.
+  - `6cfd4346` — the first production deploy FAILED in `prebuild`:
+    the diff-generated migration declared the three new `title_id`
+    columns `TEXT`, but production `titles.id` is `UUID` (error
+    42804 at the `watch_states_title_id` FK). The half-applied
+    objects (7 empty tables + `WatchStatus` enum, no FKs) and the
+    failed `_prisma_migrations` row were dropped from production,
+    the three columns corrected to `UUID` in the migration SQL, and
+    the redeploy applied it cleanly (`finished_at` 22:13:27 CET;
+    all three `title_id` columns verified `uuid` in production).
+- Live verification 21 Dec 2026 ~22:15 CET: homepage 200;
+  `/my-kilig` 307 → `/my-kilig/signin` for a signed-out visitor;
+  sign-in page renders ("No password, just your email");
+  `/api/my-kilig/me` 200 `{"viewer":null}`; `/api/my-kilig/auth/request-link`
+  405 on GET (POST-only route live); Kipenzi title page 200 with the
+  My Kilig block's signed-out prompt ("Sign in with just your email").
+- STILL OPEN: `RESEND_API_KEY` is NOT set in Vercel — the stored
+  Resend key cannot be read back by design, so no agent-side flow
+  can copy it into Vercel. Until it is set, My Kilig is live but
+  magic-link emails cannot send (the mailer degrades gracefully:
+  `emailSent: false`, no crash). Fix: Keldon adds the key in the
+  Vercel dashboard (Project → Settings → Environment Variables →
+  `RESEND_API_KEY`, production), or creates a fresh key in the
+  Resend dashboard and adds that instead. No redeploy needed for
+  the env var to take effect on the next deployment; a redeploy (or
+  just waiting for the next push) picks it up.
+- Follow-email digest still not built (as before).
+
 ## Still blocked / remaining
 
 1. **Resend API key** — not available yet. Set `RESEND_API_KEY` in Vercel (and locally
