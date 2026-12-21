@@ -72,6 +72,7 @@ async function NewestRail() {
   // rail has neither dependency — as long as at least one title is
   // published, first-open never renders a blank page below the header.
   const titles = await prisma.title.findMany({
+    include: { availability: { where: { isActive: true }, select: { platform: true } } },
     where: { isPublished: true, curatorDraft: false },
     orderBy: { createdAt: "desc" },
     take: 10,
@@ -109,6 +110,7 @@ async function TrendingRail() {
   if (grouped.length === 0) return null;
 
   const titles = await prisma.title.findMany({
+    include: { availability: { where: { isActive: true }, select: { platform: true } } },
     where: { id: { in: grouped.map((g: { titleId: string }) => g.titleId) }, isPublished: true, curatorDraft: false },
   });
   // Preserve trending order (Prisma's `in` filter doesn't guarantee it).
@@ -156,6 +158,7 @@ async function FandomTrendingRail() {
   if (grouped.length === 0) return null;
 
   const titles = await prisma.title.findMany({
+    include: { availability: { where: { isActive: true }, select: { platform: true } } },
     where: { id: { in: grouped.map((g: { titleId: string }) => g.titleId) }, isPublished: true, curatorDraft: false },
   });
   const ordered = grouped
@@ -172,6 +175,7 @@ async function MoodRail({ chip }: { chip: (typeof MOOD_CHIPS)[number] }) {
       : { tropeTags: { has: chip.value }, isPublished: true, curatorDraft: false };
 
   const titles = await prisma.title.findMany({
+    include: { availability: { where: { isActive: true }, select: { platform: true } } },
     where,
     orderBy: { createdAt: "desc" },
     take: 10,

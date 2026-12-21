@@ -231,6 +231,7 @@ async function PersonalisedRail() {
 
 async function newestPublished(take = 10) {
   return prisma.title.findMany({
+    include: { availability: { where: { isActive: true }, select: { platform: true } } },
     where: { isPublished: true, curatorDraft: false },
     orderBy: { createdAt: "desc" },
     take,
@@ -268,6 +269,7 @@ async function titlesInChartOrder(
   // with no published catalogue row is dropped, never invented.
   const wanted = new Map(entries.map((e) => [normalizeTitleName(e.name), e.rank]));
   const titles = await prisma.title.findMany({
+    include: { availability: { where: { isActive: true }, select: { platform: true } } },
     where: { isPublished: true, curatorDraft: false },
   });
   const matched = titles.filter((t) => wanted.has(normalizeTitleName(t.name)));
@@ -400,6 +402,7 @@ async function FandomTrendingRail() {
   if (grouped.length === 0) return null;
 
   const titles = await prisma.title.findMany({
+    include: { availability: { where: { isActive: true }, select: { platform: true } } },
     where: { id: { in: grouped.map((g: { titleId: string }) => g.titleId) }, isPublished: true, curatorDraft: false },
   });
   const ordered = grouped
@@ -425,6 +428,7 @@ async function MoodRail({ chip }: { chip: (typeof MOOD_CHIPS)[number] }) {
       : { tropeTags: { has: chip.value }, isPublished: true, curatorDraft: false };
 
   const titles = await prisma.title.findMany({
+    include: { availability: { where: { isActive: true }, select: { platform: true } } },
     where,
     orderBy: { createdAt: "desc" },
     take: 10,

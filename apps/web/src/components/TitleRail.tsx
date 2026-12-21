@@ -10,7 +10,13 @@ interface TitleRailProps {
   // See PARTNER_PUBLISHING_PLAN.md.
   eyebrowLogoUrl?: string;
   titles: Array<
-    Pick<Title, "id" | "name" | "language" | "moodTags" | "coverImageUrl" | "episodeCount" | "pacing"> & {
+    Pick<Title, "id" | "name" | "language" | "moodTags" | "tropeTags" | "coverImageUrl" | "episodeCount" | "pacing"> & {
+      // Active availability rows, when the caller's query included
+      // them — TitleCard derives the coverless poster's "Watch on …"
+      // platform line from these. Both fields are optional: a rail
+      // whose query didn't include them still renders the poster
+      // from the row's own title, tropes and episode count.
+      availability?: Array<{ platform: string }>;
       matchScore?: number;
       // Per-card reason, e.g. the personalisation rail's
       // `Like "Agent of Shadows": revenge, secret identity` — same

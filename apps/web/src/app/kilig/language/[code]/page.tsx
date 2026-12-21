@@ -82,6 +82,7 @@ export default async function LanguagePage({ params, searchParams }: LanguagePag
   };
   const [titles, counts, unknownAudioCount] = await Promise.all([
     prisma.title.findMany({
+      include: { availability: { where: { isActive: true }, select: { platform: true } } },
       where,
       orderBy: { name: "asc" },
     }),

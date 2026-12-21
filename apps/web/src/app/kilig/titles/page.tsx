@@ -39,6 +39,7 @@ export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps
   }
 
   const titles = await prisma.title.findMany({
+    include: { availability: { where: { isActive: true }, select: { platform: true } } },
     where,
     orderBy: { name: "asc" },
   });

@@ -3,7 +3,14 @@ import type { Title } from "@/generated/prisma/client";
 import { TitleCoverArt } from "@/components/TitleCoverArt";
 
 interface TitleCardProps {
-  title: Pick<Title, "id" | "name" | "language" | "moodTags" | "coverImageUrl" | "episodeCount" | "pacing">;
+  title: Pick<Title, "id" | "name" | "language" | "moodTags" | "tropeTags" | "coverImageUrl" | "episodeCount" | "pacing"> & {
+    // Active availability rows, when the caller's query included
+    // them — TitleCard derives the "Watch on …" platform line from
+    // these, deduplicated. Callers whose query didn't include them
+    // simply get no platform line; the poster still shows the title,
+    // tropes and episode count from the row itself.
+    availability?: Array<{ platform: string }>;
+  };
   // Match score only ever appears with a stated reference — never a bare
   // unexplained percentage, since that would imply personalization the
   // product doesn't have data for yet. See lib/matching.ts.
@@ -39,10 +46,28 @@ interface TitleCardProps {
  * readers/find-in-page still see the text.
  */
 export function TitleCard({ title, matchScore, badge, matchedOn }: TitleCardProps) {
+  // Platforms from the title's own active availability rows, in
+  // first-seen order, deduplicated — a title can hold several deep
+  // links on the same platform.
+  const platforms = [...new Set((title.availability ?? []).map((a) => a.platform))];
+
   return (
     <Link href={`/title/${title.id}`} className="group block w-[164px] shrink-0 snap-start sm:w-[180px] lg:w-[200px]">
       <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-black transition-transform duration-200 group-hover:-translate-y-1">
-        <TitleCoverArt title={title} showTitleOverlay={false} />
+        {/* Covered titles render exactly as before. Coverless titles
+            get the text poster (title + platform + episode count +
+            tropes) instead of a bare gradient — the overlay is on
+            only when there is no art to show, so the poster never
+            fights real artwork for the same pixels. */}
+        <TitleCoverArt
+          title={title}
+          showTitleOverlay={!title.coverImageUrl}
+          titleTextClassName="text-lg"
+          platforms={platforms}
+          tropeTags={title.tropeTags}
+          episodeCount={title.episodeCount}
+          language={title.language}
+        />
 
         {badge && (
           <div className="absolute left-1.5 top-1.5 rounded-full bg-[var(--accent-rose)]/90 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-white">
@@ -57,9 +82,13 @@ export function TitleCard({ title, matchScore, badge, matchedOn }: TitleCardProp
 
         {/* Hover/focus-revealed detail — collapsed to nothing at rest via
             max-height + opacity, not display:none, so the transition can
-            animate and screen readers/find-in-page still see the text. */}
-        <div className="absolute inset-x-0 bottom-0 max-h-0 overflow-hidden opacity-0 transition-all duration-200 group-hover:max-h-24 group-hover:opacity-100 group-focus-visible:max-h-24 group-focus-visible:opacity-100">
-          <div className="flex flex-col gap-1 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2">
+            animate and screen readers/find-in-page still see the text.
+            Coverless cards skip it: the text poster already shows the
+            mood tags and episode count at rest, and the reveal would
+            sit on top of the poster's own text. */}
+        {title.coverImageUrl && (
+          <div className="absolute inset-x-0 bottom-0 max-h-0 overflow-hidden opacity-0 transition-all duration-200 group-hover:max-h-24 group-hover:opacity-100 group-focus-visible:max-h-24 group-focus-visible:opacity-100">
+            <div className="flex flex-col gap-1 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2">
             <div className="flex flex-wrap gap-1">
               {title.moodTags.slice(0, 2).map((tag) => (
                 <span
@@ -82,7 +111,8 @@ export function TitleCard({ title, matchScore, badge, matchedOn }: TitleCardProp
                 .join(" · ")}
             </p>
           </div>
-        </div>
+          </div>
+        )}
       </div>
 
       <p className="mt-2 line-clamp-2 font-[var(--font-display)] text-xs leading-tight text-[var(--text)]">
