@@ -15,6 +15,8 @@ import { HOT_SLIDE_STAT, TRENDING_SLIDE_STAT, mostPlayedSlideStat } from "@/lib/
 import type { HeroTitle } from "@/lib/hero";
 import { HomeHero } from "@/components/HomeHero";
 import { MOOD_CHIPS, DEFAULT_MOODS, findChip } from "@/lib/moodChips";
+import { mergePlatformCounts } from "@/lib/platforms";
+import { PlatformsStrip } from "@/components/PlatformsStrip";
 import { peekSessionId } from "@/lib/session";
 import {
   getPersonalisedRecommendations,
@@ -69,7 +71,8 @@ interface LandingPageProps {
  * latest drops, fandom, picked for you, mood rails) → footer.
  * The "What drama is this?" search lives in the nav search box (as
  * in the mockup) and on /kilig — no search header block here. No
- * How It Works block — the footer and nav cover it.
+ * How It Works block — but its "Where to watch" platforms list is
+ * kept, as the folding floating-glass strip above the footer.
  */
 export default async function Home({ searchParams }: LandingPageProps) {
   const params = await searchParams;
@@ -136,6 +139,10 @@ export default async function Home({ searchParams }: LandingPageProps) {
         {chipsToShow.map((chip) => (
           <MoodRail key={chip.value} chip={chip} />
         ))}
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <PlatformsStripSection />
       </Suspense>
 
       <SiteFooter>
@@ -450,4 +457,25 @@ async function MoodRail({ chip }: { chip: (typeof MOOD_CHIPS)[number] }) {
   });
 
   return <TitleRail eyebrow={`Because you want ${chip.label.toLowerCase()}`} titles={titles} />;
+}
+
+async function PlatformsStripSection() {
+  // The "Where to watch" platforms list, kept from the old How It
+  // Works block: distinct Availability.platform values on active
+  // availability rows for published titles, with a title count each.
+  // Rows are merged case-insensitively (lib/platforms.ts): "goodShort"
+  // and "GoodShort" are one platform, GoodShort, with summed counts.
+  // Platform names render as plain text, never linked to
+  // /platform/[slug], which would 404 for a name with no Platform row.
+  // Empty catalogue renders nothing at all.
+  const platformRows = await prisma.availability.groupBy({
+    by: ["platform"],
+    where: { isActive: true, title: { isPublished: true, curatorDraft: false } },
+    _count: { id: true },
+    orderBy: { _count: { id: "desc" } },
+  });
+  const platforms = mergePlatformCounts(platformRows);
+  if (platforms.length === 0) return null;
+
+  return <PlatformsStrip platforms={platforms} />;
 }
