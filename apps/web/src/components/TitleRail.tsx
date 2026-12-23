@@ -42,32 +42,57 @@ interface TitleRailProps {
   // a number; per-title verified external figures ride on the cards'
   // matchedOn line instead (see HotRightNowRail / MostPlayedRail).
   note?: string;
+  // Giant outlined rank numbers on the cards (1-based, in rail
+  // order) — the Trending treatment from the new look. Only for
+  // rails where the order itself is the point.
+  ranked?: boolean;
+  // The surface the rail sits on. "dark" is the discovery side;
+  // "paper" is My Kilig's light dashboard, where the header text
+  // must read in paper ink instead of near-white. The cards
+  // themselves are identical on both — they're self-contained art.
+  tone?: "dark" | "paper";
 }
 
-export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note }: TitleRailProps) {
+/**
+ * The poster rail — new look: a pink-✳ eyebrow label above a huge
+ * Anton heading, the honest note right-aligned beside it, then a
+ * horizontal snap rail of poster cards with a sliver of the next
+ * tile peeking in. No card chrome anywhere — the covers do the work.
+ */
+export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note, ranked = false, tone = "dark" }: TitleRailProps) {
   if (titles.length === 0) return null;
 
+  const headingClass = tone === "paper" ? "text-[var(--paper-ink)]" : "text-[var(--text)]";
+  const noteClass = tone === "paper" ? "text-[var(--paper-muted)]" : "text-[var(--text-muted)]";
+
   return (
-    <section className="mb-10">
-      <div className="mb-1 flex items-center gap-3">
-        <span aria-hidden="true" className="h-7 w-1.5 shrink-0 rounded-full bg-[var(--accent-marigold)]" />
-        {eyebrowLogoUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- platform-provided logo (data URI or URL)
-          <img src={eyebrowLogoUrl} alt="" className="h-6 w-auto max-w-[5rem] object-contain" />
-        )}
-        <h2 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none tracking-wide text-[var(--text)] sm:text-3xl">
-          {eyebrow}
-        </h2>
+    <section className="mb-16 sm:mb-20">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="label mb-3 flex items-center gap-2 text-[var(--accent)]">
+            <span aria-hidden="true">✳</span>
+            {eyebrowLogoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element -- platform-provided logo (data URI or URL)
+              <img src={eyebrowLogoUrl} alt="" className="h-6 w-auto max-w-[5rem] object-contain" />
+            )}
+            <span>{eyebrow}</span>
+          </p>
+          <h2 className={`display h-display-section ${headingClass}`}>
+            {eyebrow}
+            <span className="text-[var(--accent)]">*</span>
+          </h2>
+        </div>
+        {note && <p className={`max-w-[380px] text-base leading-relaxed ${noteClass}`}>{note}</p>}
       </div>
-      {note && <p className="mb-3 pl-[18px] text-sm leading-relaxed text-[var(--text-muted)]">{note}</p>}
-      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:thin]">
-        {titles.map((title) => (
+      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {titles.map((title, i) => (
           <TitleCard
             key={title.id}
             title={title}
             matchScore={title.matchScore}
             badge={title.badge ?? badge}
             matchedOn={title.matchedOn}
+            rank={ranked ? i + 1 : undefined}
           />
         ))}
       </div>

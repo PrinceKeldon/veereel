@@ -46,9 +46,9 @@ export function MyKiligSignInForm() {
   if (state === "sent") {
     return (
       <div>
-        <p className="mb-2 text-sm text-[var(--text)]">{message}</p>
+        <p className="mb-2 text-base text-[var(--text)]">{message}</p>
         {!emailSent && (
-          <p className="text-sm text-[var(--text-muted)]">
+          <p className="text-base text-[var(--text-muted)]">
             The link was created but email sending isn&apos;t set up on the site yet — it will go out
             once that&apos;s finished. Nothing about your account changes in the meantime.
           </p>
@@ -56,7 +56,7 @@ export function MyKiligSignInForm() {
         <button
           type="button"
           onClick={() => setState("idle")}
-          className="mt-4 text-sm text-[var(--accent-marigold)] underline underline-offset-2 hover:text-[var(--text)]"
+          className="mt-4 text-base text-[var(--accent-marigold)] underline underline-offset-2 hover:text-[var(--text)]"
         >
           Send another link
         </button>
@@ -67,7 +67,7 @@ export function MyKiligSignInForm() {
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       <div>
-        <label htmlFor="my-kilig-email" className="mb-1.5 block text-sm text-[var(--text)]">
+        <label htmlFor="my-kilig-email" className="mb-1.5 block text-base text-[var(--text)]">
           Email
         </label>
         <input
@@ -80,18 +80,18 @@ export function MyKiligSignInForm() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.com"
-          className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-marigold)] focus:outline-none"
+          className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-base text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-marigold)] focus:outline-none"
         />
       </div>
-      {message && <p className="text-sm text-[var(--accent-rose)]">{message}</p>}
+      {message && <p className="text-base text-[var(--accent-rose)]">{message}</p>}
       <button
         type="submit"
         disabled={state === "sending"}
-        className="rounded-xl bg-[var(--accent-marigold)] px-4 py-2.5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 disabled:opacity-50"
+        className="rounded-xl bg-[var(--accent-marigold)] px-4 py-2.5 text-base font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 disabled:opacity-50"
       >
         {state === "sending" ? "Sending…" : "Email me a sign-in link"}
       </button>
-      <p className="text-sm text-[var(--text-muted)]">
+      <p className="text-base text-[var(--text-muted)]">
         No password to remember. The link works once and expires in 30 minutes — and once
         you&apos;re in, you stay signed in until you hit logout.
       </p>

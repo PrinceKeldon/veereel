@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
-import { Oswald, Inter, JetBrains_Mono } from "next/font/google";
+import { Anton, Manrope, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { IntroSplash } from "@/components/IntroSplash";
 import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
-// Display: condensed bold sans, film-poster register — reserved for
-// titles and hero statements only (see ARCHITECTURE.md typography rules).
-const oswald = Oswald({
-  variable: "--font-oswald",
-  weight: ["500", "600", "700"],
+// Display: Anton, huge and loud — the new look's poster register.
+// Reserved for headlines, hero statements and tile titles.
+const anton = Anton({
+  variable: "--font-anton",
+  weight: ["400"],
   subsets: ["latin"],
 });
 
-// Body: humanist sans, quiet and readable.
-const inter = Inter({
-  variable: "--font-inter",
+// Body: Manrope, readable at 17px base — no tiny type anywhere.
+const manrope = Manrope({
+  variable: "--font-manrope",
+  weight: ["400", "500", "600", "700", "800"],
   subsets: ["latin"],
 });
 
@@ -56,7 +57,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${oswald.variable} ${inter.variable} ${jetbrainsMono.variable} h-full overflow-x-hidden antialiased`}
+      className={`${anton.variable} ${manrope.variable} ${jetbrainsMono.variable} h-full overflow-x-hidden antialiased`}
     >
       <body className="min-h-full overflow-x-hidden">
         <IntroSplash />

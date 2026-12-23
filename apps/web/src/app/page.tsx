@@ -8,9 +8,8 @@ import {
   TRENDING_NOW_SOURCE,
   MOST_VIEWED_THIS_WEEK,
   MOST_VIEWED_SOURCE,
-  normalizeTitleName,
-  type ExternalTrendEntry,
 } from "@/lib/externalTrends";
+import { titlesInChartOrder, tagMap, figureAsBadge } from "@/lib/chartTitles";
 import { HOT_RIGHT_NOW, HOT_RIGHT_NOW_SOURCE } from "@/lib/hotRightNow";
 import { MOST_PLAYED_ALL_TIME, MOST_PLAYED_SOURCE } from "@/lib/mostPlayed";
 import { HOT_SLIDE_STAT, TRENDING_SLIDE_STAT, mostPlayedSlideStat } from "@/lib/heroSlides";
@@ -27,6 +26,7 @@ import { clearMyHistory } from "@/lib/actions";
 import { MoodChipBar } from "@/components/MoodChipBar";
 import { TitleRail } from "@/components/TitleRail";
 import { SiteNav } from "@/components/SiteNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SearchBar } from "@/components/SearchBar";
 
 export const dynamic = "force-dynamic"; // rails depend on live interaction data
@@ -63,8 +63,8 @@ export default async function Home({ searchParams }: LandingPageProps) {
   const chipsToShow = activeChips.length ? activeChips : DEFAULT_MOODS;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 pb-16">
-      <SiteNav />
+    <main className="mx-auto max-w-6xl px-4 pb-16">
+      <SiteNav overlay />
 
       <Suspense fallback={null}>
         <PublicHero />
@@ -75,13 +75,9 @@ export default async function Home({ searchParams }: LandingPageProps) {
       </Suspense>
 
       <header className="mb-10">
-        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.35em] text-[var(--text-muted)]">
-          Veereel.tv — the cable guide for micro-drama
-        </p>
-        <h1 className="mb-4 max-w-2xl break-words font-[var(--font-display)] text-[2.5rem] font-semibold uppercase leading-none text-[var(--text)] sm:text-5xl sm:leading-none">
-          What drama is this?
-        </h1>
-        <p className="mb-6 max-w-xl text-base leading-relaxed text-[var(--text-muted)]">
+        <p className="label mb-3 text-[var(--text-muted)]">Veereel.tv — the cable guide for micro-drama</p>
+        <h1 className="display h-display-section mb-4 max-w-4xl text-[var(--text)]">What drama is this?</h1>
+        <p className="mb-6 max-w-xl text-lg leading-relaxed text-[var(--text-muted)]">
           Describe the plot you half-remember — a runaway bride, a secret billionaire, a revenge arc — and
           we&rsquo;ll match it against every title and synopsis in the guide.
         </p>
@@ -89,13 +85,13 @@ export default async function Home({ searchParams }: LandingPageProps) {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link
             href="/kilig"
-            className="inline-block rounded-full bg-[var(--accent-marigold)] px-7 py-3.5 text-sm font-bold tracking-wide text-[var(--bg)] transition-transform hover:scale-105"
+            className="inline-block rounded-full bg-[var(--accent)] px-7 py-3.5 text-base font-extrabold text-white transition-colors hover:bg-[#ff557f]"
           >
             Open Kilig — find your next obsession →
           </Link>
           <Link
             href="/titles"
-            className="text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+            className="text-base text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
           >
             Browse all titles →
           </Link>
@@ -138,37 +134,11 @@ export default async function Home({ searchParams }: LandingPageProps) {
         <HowItWorks />
       </Suspense>
 
-      <footer className="mt-14 border-t border-[var(--border)] pt-8">
-        <p className="mb-4 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
-          Veereel — the cable guide for vertical micro-drama
-        </p>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="Footer">
-          <Link href="/kilig" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Kilig
-          </Link>
-          <Link href="/titles" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Titles
-          </Link>
-          <Link href="/buzz" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Buzz
-          </Link>
-          <Link href="/curators" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Curators
-          </Link>
-          <Link href="/pitches" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Pitches
-          </Link>
-          <Link href="/pitch/new" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Pitch your story
-          </Link>
-          <Link href="/privacy" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Privacy — what we remember
-          </Link>
-        </nav>
+      <SiteFooter>
         <Suspense fallback={null}>
           <HistoryFooterNote />
         </Suspense>
-      </footer>
+      </SiteFooter>
     </main>
   );
 }
@@ -189,7 +159,7 @@ async function HistoryFooterNote() {
   if (summary.viewedTitles > 0)
     parts.push(`viewed ${summary.viewedTitles}`);
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--text-muted)]">
+    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-[var(--text-muted)]">
       <span>
         Picked for you is shaped by your visits here — {parts.join(", ")} — and stays on this device.
       </span>
@@ -250,56 +220,6 @@ async function TrendingRail() {
   if (titles.length === 0) return null;
 
   return <TitleRail eyebrow="Trending now" titles={titles} badge="Trending" note={TRENDING_NOW_SOURCE} />;
-}
-
-async function titlesInChartOrder(
-  entries: Array<Pick<ExternalTrendEntry, "name" | "rank">>,
-  // Optional per-title tag, keyed by normalised name — the verified
-  // external figure for that card (e.g. "+3.9M views in 3 days",
-  // "789M plays"). Attached as TitleCard's matchedOn line, the same
-  // plumbing as the plot-search explanation; the Most Played and Hot
-  // Right Now rails move it into the card's pill instead (see
-  // figureAsBadge). A title with no entry in the map gets no tag: no
-  // figure is ever invented, and a card with no verified number
-  // shows no tag.
-  tagByName?: Map<string, string>,
-) {
-  // Fetch the catalogue rows for the chart titles, then restore chart
-  // order (Prisma's `in` filter doesn't guarantee it). A chart title
-  // with no published catalogue row is dropped, never invented.
-  const wanted = new Map(entries.map((e) => [normalizeTitleName(e.name), e.rank]));
-  const titles = await prisma.title.findMany({
-    include: { availability: { where: { isActive: true }, select: { platform: true } } },
-    where: { isPublished: true, curatorDraft: false },
-  });
-  const matched = titles.filter((t) => wanted.has(normalizeTitleName(t.name)));
-  matched.sort(
-    (a, b) =>
-      (wanted.get(normalizeTitleName(a.name)) ?? 999) - (wanted.get(normalizeTitleName(b.name)) ?? 999),
-  );
-  return matched.map((t): Title & { matchedOn?: string } => {
-    const tag = tagByName?.get(normalizeTitleName(t.name));
-    return tag ? { ...t, matchedOn: tag } : t;
-  });
-}
-
-/** Per-title tag map from a data file's entries: normalised name → exact card label. */
-function tagMap(entries: Array<{ name: string; tag?: string }>) {
-  return new Map(
-    entries.filter((e): e is { name: string; tag: string } => e.tag != null).map((e) => [normalizeTitleName(e.name), e.tag]),
-  );
-}
-
-/** Move each title's verified figure from the small matchedOn line
-    into the card's pill, and drop the line: the Most Played and Hot
-    Right Now rails carry their number in the tag itself, same pill
-    styling, just the figure as the text. A title with no verified
-    figure (The Heiress Strikes Back, +124M withheld — see
-    hotRightNow.ts) gets no pill at all. */
-function figureAsBadge(titles: Array<Title & { matchedOn?: string }>) {
-  return titles.map((t) =>
-    t.matchedOn ? { ...t, badge: t.matchedOn, matchedOn: undefined } : t,
-  );
 }
 
 async function MostPlayedRail() {
@@ -457,32 +377,34 @@ async function HowItWorks() {
   const platforms = mergePlatformCounts(platformRows);
 
   return (
-    <section className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-8 sm:px-8">
-      <div className="mb-6 flex items-center gap-3">
-        <span aria-hidden="true" className="h-7 w-1.5 shrink-0 rounded-full bg-[var(--accent-marigold)]" />
-        <h2 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none tracking-wide text-[var(--text)] sm:text-3xl">
-          How Veereel works
+    <section className="mt-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-8 sm:px-8">
+      <div className="mb-6">
+        <p className="label mb-3 text-[var(--accent)]">
+          <span aria-hidden="true">✳ </span>How it works
+        </p>
+        <h2 className="display h-display-section text-[var(--text)]">
+          How Veereel works<span className="text-[var(--accent)]">*</span>
         </h2>
       </div>
       <ol className="grid gap-6 sm:grid-cols-3">
         <li>
-          <p className="mb-2 font-mono text-[11px] uppercase tracking-wide text-[var(--accent-marigold)]">1 · Describe it</p>
-          <p className="text-sm leading-relaxed text-[var(--text-muted)]">
+          <p className="label mb-2 text-[var(--accent)]">1 · Describe it</p>
+          <p className="text-base leading-relaxed text-[var(--text-muted)]">
             Type the plot you half-remember into the search above — we match it against every title and synopsis
             in the guide.
           </p>
         </li>
         <li>
-          <p className="mb-2 font-mono text-[11px] uppercase tracking-wide text-[var(--accent-marigold)]">2 · Follow the guide</p>
-          <p className="text-sm leading-relaxed text-[var(--text-muted)]">
+          <p className="label mb-2 text-[var(--accent)]">2 · Follow the guide</p>
+          <p className="text-base leading-relaxed text-[var(--text-muted)]">
             Trending now, most viewed this week, what's hot right now, the most played of all time, the
             latest drops, and rails for whatever mood you&rsquo;re in — or open Kilig to browse the full
             discovery engine.
           </p>
         </li>
         <li>
-          <p className="mb-2 font-mono text-[11px] uppercase tracking-wide text-[var(--accent-marigold)]">3 · Watch where it streams</p>
-          <p className="text-sm leading-relaxed text-[var(--text-muted)]">
+          <p className="label mb-2 text-[var(--accent)]">3 · Watch where it streams</p>
+          <p className="text-base leading-relaxed text-[var(--text-muted)]">
             Every title tells you which platform streams it, and links you straight out to watch there. Veereel
             is the guide, not the player.
           </p>
@@ -490,17 +412,15 @@ async function HowItWorks() {
       </ol>
       {platforms.length > 0 && (
         <div className="mt-8 border-t border-[var(--border)] pt-6">
-          <h3 className="mb-3 font-[var(--font-display)] text-xl font-semibold uppercase leading-none tracking-wide text-[var(--text)]">
-            In the guide — where to watch
-          </h3>
+          <h3 className="display mb-3 text-2xl text-[var(--text)]">In the guide — where to watch</h3>
           <ul className="flex flex-wrap gap-2">
             {platforms.map((p: { platform: string; count: number }) => (
               <li
                 key={p.platform}
-                className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-sm text-[var(--text)]"
+                className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-base text-[var(--text)]"
               >
                 {p.platform}
-                <span className="ml-2 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
+                <span className="ml-2 text-[13px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">
                   {p.count} title{p.count === 1 ? "" : "s"}
                 </span>
               </li>

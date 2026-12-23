@@ -6,6 +6,7 @@ import {
   type AvailabilityCostRow,
 } from "@/lib/costToFinish";
 import type { WatchStatus } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 
 /**
  * Shared reads for My Kilig — one place that knows what a saved
@@ -161,6 +162,164 @@ export async function getViewerFollows(viewerId: string): Promise<FollowEntry[]>
         ? Math.max(0, row.title.episodeCount - row.episodeCountAtFollow)
         : null,
     createdAt: row.createdAt,
+  }));
+}
+
+export interface CuratorFollowEntry {
+  curator: {
+    id: string;
+    displayName: string;
+    bio: string | null;
+    avatarUrl: string | null;
+    tasteStatement: string | null;
+  };
+  createdAt: Date;
+}
+
+/**
+ * The "Curators I follow" tables (viewer_curator_follows,
+ * viewer_collection_item_likes) ship in migration
+ * 20261223220000_add_viewer_curator_follows, which may not be
+ * applied yet when this code first runs on a preview deployment.
+ * Prisma raises P2021 ("table does not exist") then — the feed
+ * functions below return [] instead of throwing, so the My Kilig
+ * page never 500s on a missing table; the sections simply read
+ * empty until the migration lands.
+ */
+function isMissingTableError(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2021";
+}
+
+export async function getViewerCuratorFollows(viewerId: string): Promise<CuratorFollowEntry[]> {
+  try {
+    const rows = await prisma.viewerCuratorFollow.findMany({
+      where: { viewerId },
+      orderBy: { createdAt: "desc" },
+      include: {
+        curator: { select: { id: true, displayName: true, bio: true, avatarUrl: true, tasteStatement: true } },
+      },
+    });
+    return rows.map((row) => ({ curator: row.curator, createdAt: row.createdAt }));
+  } catch (error) {
+    if (isMissingTableError(error)) return [];
+    throw error;
+  }
+}
+
+export interface CuratorFeedTitle {
+  id: string;
+  name: string;
+  coverImageUrl: string | null;
+  episodeCount: number | null;
+  moodTags: string[];
+  tropeTags: string[];
+  language: string;
+  pacing: "fast" | "medium" | "slow" | null;
+}
+
+export interface CuratorFeedPost {
+  /** The CollectionItem id — the curator's pick, not the title id. */
+  id: string;
+  /** The curator's own words on this pick — the post text, never invented. */
+  note: string;
+  createdAt: Date;
+  title: CuratorFeedTitle;
+  collection: { id: string; name: string };
+  /** Curator likes (CollectionItemLike) + viewer likes (ViewerCollectionItemLike), both real counts, summed. */
+  likeCount: number;
+  likedByViewer: boolean;
+}
+
+export interface CuratorFeedSection {
+  curator: CuratorFollowEntry["curator"];
+  posts: CuratorFeedPost[];
+}
+
+/**
+ * The "Curators I follow" feed — grouped PER CURATOR, one section
+ * per followed curator (most-recently-followed first), up to 6 of
+ * that curator's most recent collection items per section. Only
+ * published, non-draft titles. Every note, count and title comes
+ * from the database; nothing is invented, and a curator with no
+ * recent picks simply gets an empty section.
+ */
+export async function getCuratorFeed(viewerId: string): Promise<CuratorFeedSection[]> {
+  const follows = await getViewerCuratorFollows(viewerId);
+  if (follows.length === 0) return [];
+  const curatorIds = follows.map((f) => f.curator.id);
+
+  let items: {
+    id: string;
+    note: string;
+    createdAt: Date;
+    collection: { id: string; name: string; curatorId: string | null };
+    title: CuratorFeedTitle;
+    _count: { likes: number };
+  }[];
+  try {
+    items = await prisma.collectionItem.findMany({
+      where: {
+        collection: { curatorId: { in: curatorIds } },
+        title: { isPublished: true, curatorDraft: false },
+      },
+      orderBy: { createdAt: "desc" },
+      include: {
+        collection: { select: { id: true, name: true, curatorId: true } },
+        title: {
+          select: {
+            id: true,
+            name: true,
+            coverImageUrl: true,
+            episodeCount: true,
+            moodTags: true,
+            tropeTags: true,
+            language: true,
+            pacing: true,
+          },
+        },
+        _count: { select: { likes: true } },
+      },
+    });
+  } catch (error) {
+    if (isMissingTableError(error)) return [];
+    throw error;
+  }
+
+  // Viewer likes live in their own table, which may also be
+  // missing pre-migration — a missing table means no viewer likes
+  // yet, not an error.
+  let viewerLikedIds = new Set<string>();
+  let viewerLikeCounts = new Map<string, number>();
+  try {
+    const viewerLikes = await prisma.viewerCollectionItemLike.findMany({
+      where: { viewerId, collectionItemId: { in: items.map((item) => item.id) } },
+      select: { collectionItemId: true },
+    });
+    viewerLikedIds = new Set(viewerLikes.map((like) => like.collectionItemId));
+    const counts = await prisma.viewerCollectionItemLike.groupBy({
+      by: ["collectionItemId"],
+      where: { collectionItemId: { in: items.map((item) => item.id) } },
+      _count: { _all: true },
+    });
+    viewerLikeCounts = new Map(counts.map((row) => [row.collectionItemId, row._count._all]));
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
+  }
+
+  return follows.map((follow) => ({
+    curator: follow.curator,
+    posts: items
+      .filter((item) => item.collection.curatorId === follow.curator.id)
+      .slice(0, 6)
+      .map((item) => ({
+        id: item.id,
+        note: item.note,
+        createdAt: item.createdAt,
+        title: item.title,
+        collection: { id: item.collection.id, name: item.collection.name },
+        likeCount: item._count.likes + (viewerLikeCounts.get(item.id) ?? 0),
+        likedByViewer: viewerLikedIds.has(item.id),
+      })),
   }));
 }
 

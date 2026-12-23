@@ -30,20 +30,20 @@ export function SearchBar({
   if (compact) {
     return (
       <form action="/search" method="GET" className={className}>
-        <div className="flex w-full items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] py-1.5 pl-3 pr-1.5 focus-within:border-[var(--accent-marigold)]">
+        <div className="flex h-10 w-full items-center gap-1.5 rounded-full border border-[var(--border)] bg-white/10 py-1.5 pl-4 pr-1.5 focus-within:border-[var(--accent)]">
           <input
             type="text"
             name="q"
             defaultValue={defaultValue}
             placeholder="Search..."
-            className="w-full bg-transparent font-mono text-[11px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none"
+            className="w-full bg-transparent text-base text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           <button
             type="submit"
             aria-label="Search"
-            className="flex shrink-0 items-center justify-center rounded-full p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--accent-marigold)]"
+            className="flex shrink-0 items-center justify-center rounded-full p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
           >
-            <Search size={13} aria-hidden="true" />
+            <Search size={16} aria-hidden="true" />
           </button>
         </div>
       </form>
@@ -54,19 +54,19 @@ export function SearchBar({
     <form action="/search" method="GET" className={`${className} flex max-w-md items-center gap-2`}>
       {lang ? <input type="hidden" name="lang" value={lang} /> : null}
       {audio && audio !== "all" ? <input type="hidden" name="audio" value={audio} /> : null}
-      <div className="flex flex-1 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 focus-within:border-[var(--accent-marigold)]">
+      <div className="flex flex-1 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 focus-within:border-[var(--accent)]">
         <Search size={16} className="text-[var(--text-muted)]" aria-hidden="true" />
         <input
           type="text"
           name="q"
           defaultValue={defaultValue}
           placeholder="Search titles..."
-          className="w-full bg-transparent text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none"
+          className="w-full bg-transparent text-base text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none"
         />
       </div>
       <button
         type="submit"
-        className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 font-mono text-xs uppercase tracking-wide text-[var(--text)] transition-colors hover:border-[var(--accent-marigold)]"
+        className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-[var(--text)] transition-colors hover:border-[var(--accent)]"
       >
         Search
       </button>

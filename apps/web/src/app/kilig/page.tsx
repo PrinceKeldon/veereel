@@ -1,10 +1,16 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { MOOD_CHIPS, DEFAULT_MOODS, findChip } from "@/lib/moodChips";
+import { HOT_RIGHT_NOW, HOT_RIGHT_NOW_SOURCE } from "@/lib/hotRightNow";
+import { titlesInChartOrder, tagMap, figureAsBadge } from "@/lib/chartTitles";
 import { MoodChipBar } from "@/components/MoodChipBar";
+import { MoodMarquee } from "@/components/MoodMarquee";
 import { TitleRail } from "@/components/TitleRail";
 import { CollectionsRail } from "@/components/CollectionsRail";
+import { ContinueWatchingCard } from "@/components/ContinueWatchingCard";
+import { FeaturedTakeover } from "@/components/FeaturedTakeover";
 import { SiteNav } from "@/components/SiteNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { HomeHero } from "@/components/HomeHero";
 import { getHeroTitles } from "@/lib/hero";
 import { getViewerSession } from "@/lib/my-kilig/session";
@@ -16,6 +22,14 @@ interface HomePageProps {
   searchParams: Promise<{ mood?: string }>;
 }
 
+/**
+ * The discovery homepage — new look: a full-height Kipenzi hero,
+ * the mood marquee, the mood pills over a ranked Trending rail,
+ * Continue Watching, a featured takeover, Hot Right Now, then the
+ * collections, fandom, newest and mood rails. The hero and the
+ * takeover break out of the max-w-6xl container to full viewport
+ * width; everything else sits in the container.
+ */
 export default async function HomePage({ searchParams }: HomePageProps) {
   const params = await searchParams;
   const activeValues = params.mood?.split(",").filter(Boolean) ?? [];
@@ -23,30 +37,42 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const chipsToShow = activeChips.length ? activeChips : DEFAULT_MOODS;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 pb-16">
-      <SiteNav />
+    <main className="mx-auto max-w-6xl px-4 pb-16">
+      <SiteNav overlay />
 
       <Suspense fallback={null}>
         <HeroSection />
       </Suspense>
 
+      <div className="mb-16 w-screen max-w-none sm:mb-20" style={{ marginLeft: "calc(50% - 50vw)" }}>
+        <MoodMarquee basePath="/kilig" />
+      </div>
+
       <header className="mb-10">
-        <h1 className="mb-7 max-w-xl break-words font-[var(--font-display)] text-[2.5rem] font-semibold uppercase leading-none text-[var(--text)] sm:text-4xl sm:leading-normal">
+        <h1 className="display h-display-section mb-7 max-w-4xl text-[var(--text)]">
           Drama for the in-between moments.
         </h1>
-        <MoodChipBar />
+        <MoodChipBar basePath="/kilig" />
       </header>
+
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading trending...</p>}>
+        <TrendingRail />
+      </Suspense>
 
       <Suspense fallback={null}>
         <ContinueWatchingRail />
       </Suspense>
 
       <Suspense fallback={null}>
-        <CollectionsRail />
+        <FeaturedTakeoverSection />
       </Suspense>
 
-      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading trending...</p>}>
-        <TrendingRail />
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
+        <HotRightNowRail />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <CollectionsRail />
       </Suspense>
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
@@ -62,6 +88,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <MoodRail key={chip.value} chip={chip} />
         ))}
       </Suspense>
+
+      <SiteFooter />
     </main>
   );
 }
@@ -85,24 +113,46 @@ async function ContinueWatchingRail() {
   if (watching.length === 0) return null;
 
   return (
-    <TitleRail
-      eyebrow="Continue watching"
-      titles={watching.map((entry) => ({
-        ...entry.title,
-        matchedOn: [
-          entry.title.episodeCount != null
-            ? `Ep ${entry.currentEpisode} of ${entry.title.episodeCount}`
-            : entry.currentEpisode > 0
-              ? `Ep ${entry.currentEpisode}`
-              : null,
-          entry.title.cost.costLine,
-          entry.title.cost.cheapestLine,
-        ]
-          .filter((s): s is string => s != null)
-          .join(" · "),
-      }))}
-    />
+    <section className="mb-16 sm:mb-20">
+      <div className="mb-6">
+        <p className="label mb-3 flex items-center gap-2 text-[var(--accent)]">
+          <span aria-hidden="true">✳</span>
+          <span>Continue watching</span>
+        </p>
+        <h2 className="display h-display-section text-[var(--text)]">
+          Keep going<span className="text-[var(--accent)]">*</span>
+        </h2>
+      </div>
+      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {watching.map((entry) => (
+          <ContinueWatchingCard key={entry.title.id} title={entry.title} currentEpisode={entry.currentEpisode} />
+        ))}
+      </div>
+    </section>
   );
+}
+
+async function FeaturedTakeoverSection() {
+  // The Hot Right Now #1 — the same chart the rail below reads, so
+  // the takeover and the rail agree. Only a published catalogue
+  // title, never padded; no featured title at all when the chart
+  // has no published match.
+  const titles = await titlesInChartOrder(HOT_RIGHT_NOW);
+  if (titles.length === 0) return null;
+  return <FeaturedTakeover title={titles[0]} />;
+}
+
+async function HotRightNowRail() {
+  // Views gained in the last 3 days, from Vertical Dramas Official's
+  // public live ranking (see lib/hotRightNow.ts) — external data
+  // only, never Veereel's own views. Only published catalogue titles
+  // are shown, in the source's own order, never padded. The #1
+  // title's figure was withheld as anomalous (see hotRightNow.ts),
+  // so it renders with no tag.
+  const titles = figureAsBadge(await titlesInChartOrder(HOT_RIGHT_NOW, tagMap(HOT_RIGHT_NOW)));
+  if (titles.length === 0) return null;
+
+  return <TitleRail eyebrow="Hot right now" titles={titles} note={HOT_RIGHT_NOW_SOURCE} />;
 }
 
 async function NewestRail() {
@@ -158,7 +208,7 @@ async function TrendingRail() {
     .map((g: { titleId: string }) => titles.find((t: { id: string }) => t.id === g.titleId))
     .filter((t): t is (typeof titles)[number] => t != null);
 
-  return <TitleRail eyebrow="Trending right now" titles={ordered} badge="Trending" />;
+  return <TitleRail eyebrow="Trending right now" titles={ordered} badge="Trending" ranked />;
 }
 
 async function FandomTrendingRail() {

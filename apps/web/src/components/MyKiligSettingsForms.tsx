@@ -43,16 +43,16 @@ export function MyKiligDisplayNameForm({ initialDisplayName }: { initialDisplayN
         onChange={(event) => setDisplayName(event.target.value)}
         placeholder="Your name (optional)"
         aria-label="Display name"
-        className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-marigold)] focus:outline-none"
+        className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-base text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-marigold)] focus:outline-none"
       />
       <button
         type="submit"
         disabled={busy}
-        className="rounded-xl bg-[var(--accent-marigold)] px-4 py-2 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 disabled:opacity-50"
+        className="rounded-xl bg-[var(--accent-marigold)] px-4 py-2 text-base font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 disabled:opacity-50"
       >
         {busy ? "Saving…" : "Save"}
       </button>
-      {message && <p className="w-full text-sm text-[var(--text-muted)]">{message}</p>}
+      {message && <p className="w-full text-base text-[var(--text-muted)]">{message}</p>}
     </form>
   );
 }
@@ -71,7 +71,7 @@ export function MyKiligLogoutButton() {
         router.push("/my-kilig/signin");
         router.refresh();
       }}
-      className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent-marigold)] disabled:opacity-50"
+      className="rounded-xl border border-[var(--border)] px-4 py-2 text-base font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent-marigold)] disabled:opacity-50"
     >
       {busy ? "Signing out…" : "Sign out"}
     </button>
@@ -95,7 +95,7 @@ export function MyKiligDeleteAccountForm() {
       <button
         type="button"
         onClick={() => setArmed(true)}
-        className="text-sm text-[var(--accent-rose)] hover:underline"
+        className="text-base text-[var(--accent-rose)] hover:underline"
       >
         Delete my account and everything on it
       </button>
@@ -103,7 +103,7 @@ export function MyKiligDeleteAccountForm() {
   }
 
   return (
-    <span className="flex flex-wrap items-center gap-2 text-sm">
+    <span className="flex flex-wrap items-center gap-2 text-base">
       <span className="text-[var(--text-muted)]">
         This deletes your account, diary, follows, shelves and sign-ins on every device. It can&apos;t be undone.
       </span>
@@ -121,7 +121,7 @@ export function MyKiligDeleteAccountForm() {
           router.push("/my-kilig/signin");
           router.refresh();
         }}
-        className="rounded-xl bg-[var(--accent-rose)] px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+        className="rounded-xl bg-[var(--accent-rose)] px-3 py-1.5 text-base font-semibold text-white disabled:opacity-50"
       >
         {busy ? "Deleting…" : "Yes, delete everything"}
       </button>
