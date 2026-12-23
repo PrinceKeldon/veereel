@@ -49,7 +49,10 @@ export function CuratorPost({
       <p className="mt-1 text-base leading-relaxed text-[var(--paper-muted)]">
         {post.title.episodeCount != null && (
           <>
-            <strong className="font-bold text-[var(--gold)]">{post.title.episodeCount} episodes</strong>
+            {/* Gold is for episode counts on the dark poster cards;
+                on this white post card the deep gold reads instead —
+                plain --gold on white is ~1.9:1 and near-illegible. */}
+            <strong className="font-bold text-[var(--gold-deep)]">{post.title.episodeCount} episodes</strong>
             {metaBits.length > 0 && " · "}
           </>
         )}
