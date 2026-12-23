@@ -95,8 +95,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 }
 
 async function HeroSection() {
-  const titles = await getHeroTitles();
-  return <HomeHero titles={titles} />;
+  const [titles, catalogueCount] = await Promise.all([
+    getHeroTitles(),
+    prisma.title.count({ where: { isPublished: true, curatorDraft: false } }),
+  ]);
+  return <HomeHero titles={titles} catalogueCount={catalogueCount} />;
 }
 
 async function ContinueWatchingRail() {

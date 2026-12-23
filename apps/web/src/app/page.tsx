@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import type { Title } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -16,18 +15,22 @@ import { HOT_SLIDE_STAT, TRENDING_SLIDE_STAT, mostPlayedSlideStat } from "@/lib/
 import type { HeroTitle } from "@/lib/hero";
 import { HomeHero } from "@/components/HomeHero";
 import { MOOD_CHIPS, DEFAULT_MOODS, findChip } from "@/lib/moodChips";
-import { mergePlatformCounts } from "@/lib/platforms";
 import { peekSessionId } from "@/lib/session";
 import {
   getPersonalisedRecommendations,
   getSessionActivitySummary,
 } from "@/lib/personalisation";
 import { clearMyHistory } from "@/lib/actions";
+import { getViewerSession } from "@/lib/my-kilig/session";
+import { getViewerWatchStates } from "@/lib/my-kilig/viewer-data";
 import { MoodChipBar } from "@/components/MoodChipBar";
+import { MoodMarquee } from "@/components/MoodMarquee";
 import { TitleRail } from "@/components/TitleRail";
+import { ContinueWatchingCard } from "@/components/ContinueWatchingCard";
+import { FeaturedTakeover } from "@/components/FeaturedTakeover";
+import { HomeMyKiligSection, type HomeKiligTab } from "@/components/HomeMyKiligSection";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { SearchBar } from "@/components/SearchBar";
 
 export const dynamic = "force-dynamic"; // rails depend on live interaction data
 
@@ -53,14 +56,29 @@ export const metadata: Metadata = {
 };
 
 interface LandingPageProps {
-  searchParams: Promise<{ mood?: string }>;
+  searchParams: Promise<{ mood?: string; kiligTab?: string }>;
 }
 
+/**
+ * The homepage — the approved new-look mockup's order, exactly:
+ * rotating chart hero (with the Kipenzi-style treatment and
+ * crossfade on every slide) → mood marquee → Trending Now (heading,
+ * small mood pills, ranked rail) → Keep Going → Featured takeover
+ * → My Kilig (light paper, tabs + curator feed + curators list) →
+ * the rest of the rails (most played, most viewed, hot right now,
+ * latest drops, fandom, picked for you, mood rails) → footer.
+ * The "What drama is this?" search lives in the nav search box (as
+ * in the mockup) and on /kilig — no search header block here. No
+ * How It Works block — the footer and nav cover it.
+ */
 export default async function Home({ searchParams }: LandingPageProps) {
   const params = await searchParams;
   const activeValues = params.mood?.split(",").filter(Boolean) ?? [];
   const activeChips = activeValues.map(findChip).filter((c): c is NonNullable<typeof c> => Boolean(c));
   const chipsToShow = activeChips.length ? activeChips : DEFAULT_MOODS;
+  const kiligTab: HomeKiligTab =
+    params.kiligTab === "diary" || params.kiligTab === "shelves" ? params.kiligTab : "curators";
+  const preservedQs = activeValues.length ? `mood=${activeValues.join(",")}` : "";
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-16">
@@ -70,46 +88,28 @@ export default async function Home({ searchParams }: LandingPageProps) {
         <PublicHero />
       </Suspense>
 
+      <div className="mb-16 w-screen max-w-none sm:mb-20" style={{ marginLeft: "calc(50% - 50vw)" }}>
+        <MoodMarquee basePath="/" />
+      </div>
+
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading trending...</p>}>
+        <TrendingRail />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <ContinueWatchingRail />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <FeaturedTakeoverSection />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <HomeMyKiligSection tab={kiligTab} preservedQs={preservedQs} />
+      </Suspense>
+
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
         <MostPlayedRail />
-      </Suspense>
-
-      <header className="mb-10">
-        <p className="label mb-3 text-[var(--text-muted)]">Veereel.tv — the cable guide for micro-drama</p>
-        <h1 className="display h-display-section mb-4 max-w-4xl text-[var(--text)]">What drama is this?</h1>
-        <p className="mb-6 max-w-xl text-lg leading-relaxed text-[var(--text-muted)]">
-          Describe the plot you half-remember — a runaway bride, a secret billionaire, a revenge arc — and
-          we&rsquo;ll match it against every title and synopsis in the guide.
-        </p>
-        <SearchBar />
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Link
-            href="/kilig"
-            className="inline-block rounded-full bg-[var(--accent)] px-7 py-3.5 text-base font-extrabold text-white transition-colors hover:bg-[#ff557f]"
-          >
-            Open Kilig — find your next obsession →
-          </Link>
-          <Link
-            href="/titles"
-            className="text-base text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
-          >
-            Browse all titles →
-          </Link>
-        </div>
-      </header>
-
-      <MoodChipBar />
-
-      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
-        <PersonalisedRail />
-      </Suspense>
-
-      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
-        <NewestRail />
-      </Suspense>
-
-      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
-        <TrendingRail />
       </Suspense>
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
@@ -121,17 +121,21 @@ export default async function Home({ searchParams }: LandingPageProps) {
       </Suspense>
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
+        <NewestRail />
+      </Suspense>
+
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
         <FandomTrendingRail />
+      </Suspense>
+
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
+        <PersonalisedRail />
       </Suspense>
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
         {chipsToShow.map((chip) => (
           <MoodRail key={chip.value} chip={chip} />
         ))}
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <HowItWorks />
       </Suspense>
 
       <SiteFooter>
@@ -216,10 +220,96 @@ async function TrendingRail() {
   // order, matched to the live catalogue by normalised name. No
   // rank, view count or chart presence is invented, and the rail is
   // never padded with newest titles to fill it.
+  //
+  // Mockup order: heading → small mood pills → ranked rail with the
+  // huge rank number overlays. The pills stay visible even when the
+  // chart itself is empty, so the filter never vanishes.
   const titles = await titlesInChartOrder(TRENDING_NOW);
-  if (titles.length === 0) return null;
+  if (titles.length === 0) {
+    return (
+      <section className="mb-16 sm:mb-20">
+        <MoodChipBar />
+      </section>
+    );
+  }
 
-  return <TitleRail eyebrow="Trending now" titles={titles} badge="Trending" note={TRENDING_NOW_SOURCE} />;
+  return (
+    <TitleRail
+      eyebrow="Trending now"
+      titles={titles}
+      badge="Trending"
+      note={TRENDING_NOW_SOURCE}
+      ranked
+      belowHeading={<MoodChipBar />}
+    />
+  );
+}
+
+async function ContinueWatchingRail() {
+  // My Kilig, on the homepage: a signed-in viewer's Continue
+  // Watching shelf sits in the mockup's Keep Going position.
+  // Renders nothing for anyone without a live session, and nothing
+  // when the viewer isn't mid-series on anything — an empty rail is
+  // a gap, not a placeholder. Same pattern as /kilig.
+  const viewer = await getViewerSession();
+  if (!viewer) return null;
+  const watching = (await getViewerWatchStates(viewer.id)).filter((w) => w.status === "WATCHING");
+  if (watching.length === 0) return null;
+
+  return (
+    <section className="mb-16 sm:mb-20">
+      <div className="mb-6">
+        <p className="label mb-3 flex items-center gap-2 text-[var(--accent)]">
+          <span aria-hidden="true">✳</span>
+          <span>Continue watching</span>
+        </p>
+        <h2 className="display h-display-section text-[var(--text)]">
+          Keep going<span className="text-[var(--accent)]">*</span>
+        </h2>
+      </div>
+      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {watching.map((entry) => (
+          <ContinueWatchingCard key={entry.title.id} title={entry.title} currentEpisode={entry.currentEpisode} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const FEATURED_SELECT = {
+  id: true,
+  name: true,
+  synopsis: true,
+  coverImageUrl: true,
+  episodeCount: true,
+  moodTags: true,
+  tropeTags: true,
+} as const;
+
+async function FeaturedTakeoverSection() {
+  // The mockup's featured title, by name — The Missing Master Chef
+  // (65 episodes, settled from NetShort's own page). Never padded,
+  // never swapped for another title while the row exists. Falls back
+  // to a name-contains match, then to the Hot Right Now #1 (the
+  // /kilig takeover's pick), only if the row itself is missing.
+  const masterChef =
+    (await prisma.title.findFirst({
+      where: { name: "The Missing Master Chef", isPublished: true, curatorDraft: false },
+      select: FEATURED_SELECT,
+    })) ??
+    (await prisma.title.findFirst({
+      where: {
+        name: { contains: "Missing Master Chef", mode: "insensitive" },
+        isPublished: true,
+        curatorDraft: false,
+      },
+      select: FEATURED_SELECT,
+    }));
+  if (masterChef) return <FeaturedTakeover title={masterChef} />;
+
+  const titles = await titlesInChartOrder(HOT_RIGHT_NOW);
+  if (titles.length === 0) return null;
+  return <FeaturedTakeover title={titles[0]} />;
 }
 
 async function MostPlayedRail() {
@@ -259,10 +349,15 @@ async function PublicHero() {
   // gives the next highest published title if a #1 is a draft or
   // missing — nothing is ever added to the catalogue for this. A
   // chart with no published title at all simply contributes no slide.
-  const [trending, hot, mostPlayed] = await Promise.all([
+  // Kipenzi, Inc. rides as one of the rotating slides via
+  // getHeroTitles' Kipenzi-first rule on /kilig; here the slides are
+  // the chart #1s, and every slide gets the same bold Kipenzi-style
+  // treatment (huge title, hook, chips, stats row, crossfade).
+  const [trending, hot, mostPlayed, catalogueCount] = await Promise.all([
     titlesInChartOrder(TRENDING_NOW),
     titlesInChartOrder(HOT_RIGHT_NOW),
     titlesInChartOrder(MOST_PLAYED_ALL_TIME, tagMap(MOST_PLAYED_ALL_TIME)),
+    prisma.title.count({ where: { isPublished: true, curatorDraft: false } }),
   ]);
   const slides: HeroTitle[] = [];
   if (trending[0]) slides.push(toHeroTitle(trending[0], TRENDING_SLIDE_STAT));
@@ -271,7 +366,7 @@ async function PublicHero() {
   if (topPlayed?.matchedOn) slides.push(toHeroTitle(topPlayed, mostPlayedSlideStat(topPlayed.matchedOn)));
   if (slides.length === 0) return null;
 
-  return <HomeHero titles={slides} ariaLabel="Featured on Veereel" />;
+  return <HomeHero titles={slides} ariaLabel="Featured on Veereel" catalogueCount={catalogueCount} />;
 }
 
 async function HotRightNowRail() {
@@ -355,79 +450,4 @@ async function MoodRail({ chip }: { chip: (typeof MOOD_CHIPS)[number] }) {
   });
 
   return <TitleRail eyebrow={`Because you want ${chip.label.toLowerCase()}`} titles={titles} />;
-}
-
-async function HowItWorks() {
-  // Platform list is derived from the live catalogue, not hardcoded:
-  // distinct Availability.platform values on active availability rows
-  // for published titles, with a title count each. The seed contains
-  // no platforms (they're created by partner accounts, not seeded),
-  // and Availability.platform is a free string, not a Platform FK —
-  // so the names render as plain text, never linked to
-  // /platform/[slug], which would 404 for a name with no Platform row.
-  // Empty catalogue renders no platform line at all.
-  // Rows are merged case-insensitively (lib/platforms.ts): "goodShort"
-  // and "GoodShort" are one platform, GoodShort, with summed counts.
-  const platformRows = await prisma.availability.groupBy({
-    by: ["platform"],
-    where: { isActive: true, title: { isPublished: true, curatorDraft: false } },
-    _count: { id: true },
-    orderBy: { _count: { id: "desc" } },
-  });
-  const platforms = mergePlatformCounts(platformRows);
-
-  return (
-    <section className="mt-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-8 sm:px-8">
-      <div className="mb-6">
-        <p className="label mb-3 text-[var(--accent)]">
-          <span aria-hidden="true">✳ </span>How it works
-        </p>
-        <h2 className="display h-display-section text-[var(--text)]">
-          How Veereel works<span className="text-[var(--accent)]">*</span>
-        </h2>
-      </div>
-      <ol className="grid gap-6 sm:grid-cols-3">
-        <li>
-          <p className="label mb-2 text-[var(--accent)]">1 · Describe it</p>
-          <p className="text-base leading-relaxed text-[var(--text-muted)]">
-            Type the plot you half-remember into the search above — we match it against every title and synopsis
-            in the guide.
-          </p>
-        </li>
-        <li>
-          <p className="label mb-2 text-[var(--accent)]">2 · Follow the guide</p>
-          <p className="text-base leading-relaxed text-[var(--text-muted)]">
-            Trending now, most viewed this week, what's hot right now, the most played of all time, the
-            latest drops, and rails for whatever mood you&rsquo;re in — or open Kilig to browse the full
-            discovery engine.
-          </p>
-        </li>
-        <li>
-          <p className="label mb-2 text-[var(--accent)]">3 · Watch where it streams</p>
-          <p className="text-base leading-relaxed text-[var(--text-muted)]">
-            Every title tells you which platform streams it, and links you straight out to watch there. Veereel
-            is the guide, not the player.
-          </p>
-        </li>
-      </ol>
-      {platforms.length > 0 && (
-        <div className="mt-8 border-t border-[var(--border)] pt-6">
-          <h3 className="display mb-3 text-2xl text-[var(--text)]">In the guide — where to watch</h3>
-          <ul className="flex flex-wrap gap-2">
-            {platforms.map((p: { platform: string; count: number }) => (
-              <li
-                key={p.platform}
-                className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-base text-[var(--text)]"
-              >
-                {p.platform}
-                <span className="ml-2 text-[13px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">
-                  {p.count} title{p.count === 1 ? "" : "s"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </section>
-  );
 }

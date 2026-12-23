@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Title } from "@/generated/prisma/client";
 import { TitleCard } from "@/components/TitleCard";
 
@@ -46,6 +47,11 @@ interface TitleRailProps {
   // order) — the Trending treatment from the new look. Only for
   // rails where the order itself is the point.
   ranked?: boolean;
+  // Optional content between the heading and the rail — the
+  // Trending rail's mood-filter pills, which sit under the heading
+  // and above the cards in the mockup's order (heading → pills →
+  // rail).
+  belowHeading?: ReactNode;
   // The surface the rail sits on. "dark" is the discovery side;
   // "paper" is My Kilig's light dashboard, where the header text
   // must read in paper ink instead of near-white. The cards
@@ -59,7 +65,7 @@ interface TitleRailProps {
  * horizontal snap rail of poster cards with a sliver of the next
  * tile peeking in. No card chrome anywhere — the covers do the work.
  */
-export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note, ranked = false, tone = "dark" }: TitleRailProps) {
+export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note, ranked = false, tone = "dark", belowHeading }: TitleRailProps) {
   if (titles.length === 0) return null;
 
   const headingClass = tone === "paper" ? "text-[var(--paper-ink)]" : "text-[var(--text)]";
@@ -84,6 +90,7 @@ export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note, ranked
         </div>
         {note && <p className={`max-w-[380px] text-base leading-relaxed ${noteClass}`}>{note}</p>}
       </div>
+      {belowHeading}
       <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {titles.map((title, i) => (
           <TitleCard

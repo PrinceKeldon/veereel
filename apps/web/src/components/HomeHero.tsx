@@ -12,6 +12,11 @@ interface HomeHeroProps {
       wording; the public landing passes its own ("Featured on
       Veereel"). */
   ariaLabel?: string;
+  /** Live published-title count for the stats row — the mockup's
+      Kipenzi-hero stats (catalogue count / 90s per episode / 0
+      boring bits) run on every slide. Omit it and the stats row
+      is skipped. */
+  catalogueCount?: number;
 }
 
 const ROTATE_MS = 6000;
@@ -21,25 +26,30 @@ function hasFineHoverPointer(): boolean {
 }
 
 function HeroTags({ title }: { title: HeroTitle }) {
-  const tags = [
-    ...title.tropeTags.map((tag) => ({ tag, tone: "neutral" as const })),
-    ...title.moodTags.map((tag) => ({ tag, tone: "mood" as const })),
-  ];
-  const visibleTags = tags.slice(0, 5);
-  const hiddenCount = Math.max(0, tags.length - visibleTags.length);
+  // The mockup's Kipenzi chip row: episode count first, then the
+  // real trope/mood tags. Five chips max, with a +N overflow — the
+  // row stays one tidy line, never a wall of pills.
+  const chips: { label: string; tone: "neutral" | "mood" | "episodes" }[] = [];
+  if (title.episodeCount != null) {
+    chips.push({ label: `${title.episodeCount} episodes`, tone: "episodes" });
+  }
+  chips.push(...title.tropeTags.map((tag) => ({ label: tag, tone: "neutral" as const })));
+  chips.push(...title.moodTags.map((tag) => ({ label: tag, tone: "mood" as const })));
+  const visibleChips = chips.slice(0, 5);
+  const hiddenCount = Math.max(0, chips.length - visibleChips.length);
 
-  if (tags.length === 0) return null;
+  if (chips.length === 0) return null;
 
   return (
     <div className="flex flex-wrap gap-2">
-      {visibleTags.map(({ tag, tone }) => (
+      {visibleChips.map(({ label, tone }) => (
         <span
-          key={`${tone}-${tag}`}
+          key={`${tone}-${label}`}
           className={`rounded-full border bg-black/40 px-3.5 py-1.5 text-[15px] font-bold text-white backdrop-blur ${
             tone === "mood" ? "border-[var(--accent)]/60" : "border-white/30"
           }`}
         >
-          {tag.replace(/_/g, " ")}
+          {label.replace(/_/g, " ")}
         </span>
       ))}
       {hiddenCount > 0 && (
@@ -67,10 +77,19 @@ function HeroTags({ title }: { title: HeroTitle }) {
  * a title real curators have actually collected, or a real chart #1
  * — never fabricated urgency. A slide's stat line, when present, is
  * a figure checked live against the source it names (see HeroTitle
- * in lib/hero.ts). The mockup's stats row (catalogue count, "90s
- * per episode", "0 boring bits") is deliberately not reproduced —
- * the catalogue count would go stale the moment it was printed and
- * the other two aren't per-title data.
+ * in lib/hero.ts).
+ *
+ * Every slide gets the mockup's Kipenzi-hero treatment: huge title,
+ * hook, chips (episode count + tropes/moods), the stats row (live
+ * catalogue count, 90s per episode, 0 boring bits) and the primary
+ * + ghost button pair — Kipenzi doesn't monopolise the hero, every
+ * chart slide is built the same bold way.
+ *
+ * Slide changes crossfade: every slide stays mounted, stacked, and
+ * the active one fades in over 700ms while the rest fade out, so
+ * the hero never jumps. Inactive slides are inert and
+ * pointer-events-none, so their links can't be tabbed to or tapped
+ * mid-fade.
  */
 function HeroPoster({ title }: { title: HeroTitle }) {
   if (title.coverImageUrl) {
@@ -90,7 +109,7 @@ function HeroPoster({ title }: { title: HeroTitle }) {
   );
 }
 
-export function HomeHero({ titles, ariaLabel = "Featured on Kilig" }: HomeHeroProps) {
+export function HomeHero({ titles, ariaLabel = "Featured on Kilig", catalogueCount }: HomeHeroProps) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -108,13 +127,11 @@ export function HomeHero({ titles, ariaLabel = "Featured on Kilig" }: HomeHeroPr
 
   if (titles.length === 0) return null;
 
-  const active = titles[index];
   const showNext = () => setIndex((i) => (i + 1) % titles.length);
-  const isKipenzi = active.name.toLowerCase().includes("kipenzi");
 
   return (
     <section
-      className="relative mb-16 flex min-h-[100svh] w-screen max-w-none flex-col justify-end overflow-hidden sm:mb-20"
+      className="relative mb-16 min-h-[100svh] w-screen max-w-none overflow-hidden sm:mb-20"
       style={{ marginLeft: "calc(50% - 50vw)" }}
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setPaused(true);
@@ -131,70 +148,107 @@ export function HomeHero({ titles, ariaLabel = "Featured on Kilig" }: HomeHeroPr
       aria-roledescription="carousel"
       aria-label={ariaLabel}
     >
-      {/* Blurred copy of the same art, filling the whole screen so
-          the takeover never shows dead space around the upright
-          poster. */}
-      <div className="absolute inset-0 scale-110 opacity-60 blur-3xl" aria-hidden="true">
-        <TitleCoverArt title={active} showTitleOverlay={false} />
-      </div>
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,15,0.88)_0%,rgba(10,10,15,0.45)_55%,rgba(10,10,15,0.25)_100%),linear-gradient(180deg,transparent_40%,rgba(10,10,15,0.92)_100%)]" />
+      {titles.map((title, i) => {
+        const isActive = i === index;
+        const isKipenzi = title.name.toLowerCase().includes("kipenzi");
+        return (
+          <div
+            key={title.id}
+            aria-hidden={!isActive}
+            inert={!isActive}
+            className={`absolute inset-0 flex flex-col justify-end overflow-hidden transition-opacity duration-700 ease-in-out ${
+              isActive ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0"
+            }`}
+          >
+            {/* Blurred copy of the same art, filling the whole screen so
+                the takeover never shows dead space around the upright
+                poster. */}
+            <div className="absolute inset-0 scale-110 opacity-60 blur-3xl" aria-hidden="true">
+              <TitleCoverArt title={title} showTitleOverlay={false} />
+            </div>
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,15,0.88)_0%,rgba(10,10,15,0.45)_55%,rgba(10,10,15,0.25)_100%),linear-gradient(180deg,transparent_40%,rgba(10,10,15,0.92)_100%)]" />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-20 pt-32 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex max-w-2xl flex-col gap-5">
-          <p className="label text-[var(--accent)]">
-            <span aria-hidden="true">✳ </span>
-            {isKipenzi ? "Veereel Original · Nairobi" : "Featured on Veereel"}
-          </p>
-          <Link href={`/title/${active.id}`} className="block">
-            <h2 className="display h-display-hero text-white transition-opacity hover:opacity-90">
-              {active.name}
-              <span className="text-[var(--accent)]">*</span>
-            </h2>
-          </Link>
-          {active.synopsis && (
-            <p className="max-w-xl text-xl font-semibold leading-relaxed text-white/85">{active.synopsis}</p>
-          )}
-          <HeroTags title={active} />
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href={`/title/${active.id}`}
-              className="rounded-full bg-[var(--accent)] px-7 py-4 text-base font-extrabold text-white transition-colors hover:bg-[#ff557f]"
-            >
-              ▶ Watch
-            </Link>
-            {/* The real save lives on the title page (its My Kilig
-                controls); this is the way into your Kilig. */}
-            <Link
-              href="/my-kilig"
-              className="rounded-full border border-white/40 bg-black/30 px-7 py-4 text-base font-extrabold text-white backdrop-blur transition-colors hover:border-white hover:bg-black/50"
-            >
-              + My Kilig
-            </Link>
+            <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-20 pt-32 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="flex max-w-2xl flex-col gap-5">
+                <p className="label text-[var(--accent)]">
+                  <span aria-hidden="true">✳ </span>
+                  {isKipenzi ? "Veereel Original · Nairobi" : "Featured on Veereel"}
+                </p>
+                <Link href={`/title/${title.id}`} className="block">
+                  <h2 className="display h-display-hero text-white transition-opacity hover:opacity-90">
+                    {title.name}
+                    <span className="text-[var(--accent)]">*</span>
+                  </h2>
+                </Link>
+                {title.synopsis && (
+                  <p className="max-w-xl text-xl font-semibold leading-relaxed text-white/85">{title.synopsis}</p>
+                )}
+                <HeroTags title={title} />
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href={`/title/${title.id}`}
+                    className="rounded-full bg-[var(--accent)] px-7 py-4 text-base font-extrabold text-white transition-colors hover:bg-[#ff557f]"
+                  >
+                    ▶ Watch
+                  </Link>
+                  {/* The real save lives on the title page (its My Kilig
+                      controls); this is the way into your Kilig. */}
+                  <Link
+                    href="/my-kilig"
+                    className="rounded-full border border-white/40 bg-black/30 px-7 py-4 text-base font-extrabold text-white backdrop-blur transition-colors hover:border-white hover:bg-black/50"
+                  >
+                    + My Kilig
+                  </Link>
+                </div>
+                {/* The mockup's Kipenzi-hero stats row, on every slide:
+                    the live catalogue count, the format's 90s per
+                    episode, and the house line — big Anton numbers,
+                    small labels, same as the approved mockup. */}
+                {catalogueCount != null && (
+                  <div className="mt-2 flex flex-wrap gap-8 sm:gap-10">
+                    <div>
+                      <p className="display text-5xl leading-none text-white">
+                        {catalogueCount.toLocaleString("en-US")}
+                      </p>
+                      <p className="mt-1 text-[15px] font-bold uppercase tracking-wide text-white/60">Titles</p>
+                    </div>
+                    <div>
+                      <p className="display text-5xl leading-none text-white">90s</p>
+                      <p className="mt-1 text-[15px] font-bold uppercase tracking-wide text-white/60">Per episode</p>
+                    </div>
+                    <div>
+                      <p className="display text-5xl leading-none text-white">0</p>
+                      <p className="mt-1 text-[15px] font-bold uppercase tracking-wide text-white/60">Boring bits</p>
+                    </div>
+                  </div>
+                )}
+                {/* Only ever rendered for a title that genuinely came from the
+                    most-collected query — collectCount is undefined for admin
+                    picks and the newest-titles fallback, see HeroTitle's own
+                    comment in lib/hero.ts. */}
+                {typeof title.collectCount === "number" && (
+                  <p className="text-[15px] font-bold uppercase tracking-wide text-white/60">
+                    Collected by {title.collectCount} curator{title.collectCount === 1 ? "" : "s"}
+                  </p>
+                )}
+                {/* A verified external figure with its source named in the
+                    line — only ever set by callers that checked the figure
+                    live (see lib/heroSlides.ts). A slide with no verified
+                    number renders no stat line at all. */}
+                {title.statLine && (
+                  <p className="text-[15px] font-bold uppercase tracking-wide text-[var(--accent)]">{title.statLine}</p>
+                )}
+              </div>
+
+              <div className="hidden shrink-0 lg:block">
+                <Link href={`/title/${title.id}`} className="block h-[62svh] w-[300px] xl:w-[340px]" aria-label={`Open ${title.name}`}>
+                  <HeroPoster title={title} />
+                </Link>
+              </div>
+            </div>
           </div>
-          {/* Only ever rendered for a title that genuinely came from the
-              most-collected query — collectCount is undefined for admin
-              picks and the newest-titles fallback, see HeroTitle's own
-              comment in lib/hero.ts. */}
-          {typeof active.collectCount === "number" && (
-            <p className="text-[15px] font-bold uppercase tracking-wide text-white/60">
-              Collected by {active.collectCount} curator{active.collectCount === 1 ? "" : "s"}
-            </p>
-          )}
-          {/* A verified external figure with its source named in the
-              line — only ever set by callers that checked the figure
-              live (see lib/heroSlides.ts). A slide with no verified
-              number renders no stat line at all. */}
-          {active.statLine && (
-            <p className="text-[15px] font-bold uppercase tracking-wide text-[var(--accent)]">{active.statLine}</p>
-          )}
-        </div>
-
-        <div className="hidden shrink-0 lg:block">
-          <Link href={`/title/${active.id}`} className="block h-[62svh] w-[300px] xl:w-[340px]" aria-label={`Open ${active.name}`}>
-            <HeroPoster title={active} />
-          </Link>
-        </div>
-      </div>
+        );
+      })}
 
       {titles.length > 1 && (
         <>
