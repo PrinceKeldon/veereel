@@ -54,8 +54,9 @@ interface TitleRailProps {
   belowHeading?: ReactNode;
   // The surface the rail sits on. "dark" is the discovery side;
   // "paper" is My Kilig's light dashboard, where the header text
-  // must read in paper ink instead of near-white. The cards
-  // themselves are identical on both — they're self-contained art.
+  // must read in paper ink instead of near-white. The poster art is
+  // identical on both; the caption below each poster (title, meta)
+  // adapts to the tone via TitleCard's tone prop.
   tone?: "dark" | "paper";
 }
 
@@ -91,7 +92,7 @@ export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note, ranked
         {note && <p className={`max-w-[380px] text-base leading-relaxed ${noteClass}`}>{note}</p>}
       </div>
       {belowHeading}
-      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex snap-x snap-mandatory items-start gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {titles.map((title, i) => (
           <TitleCard
             key={title.id}
@@ -100,6 +101,7 @@ export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note, ranked
             badge={title.badge ?? badge}
             matchedOn={title.matchedOn}
             rank={ranked ? i + 1 : undefined}
+            tone={tone}
           />
         ))}
       </div>

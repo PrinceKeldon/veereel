@@ -33,22 +33,32 @@ interface TitleCardProps {
   // clamp width, and drops the rail-only shrink/snap classes.
   // Rails never pass this, so their scrolling cards are untouched.
   fluid?: boolean;
+  // The surface the card sits on. "dark" is the discovery side;
+  // "paper" is My Kilig's light dashboard, where the caption below
+  // the poster must read in paper ink instead of near-white.
+  // TitleRail passes its own tone through.
+  tone?: "dark" | "paper";
 }
 
 /**
- * The poster card — new look: the cover IS the card. Full-bleed
- * 2:3 art, softly rounded corners, no border, no shadow, no card
- * chrome. The title sits over a bottom gradient in Anton, with a
- * small metadata line under it (episode count in bold gold + the
- * mood/trope) — always visible, never hover-revealed, never dropped
- * (Paramount+'s metadata-free tiles were the trade-off not to copy).
+ * The poster card — the original site's layout, in the new look:
+ * the 2:3 poster art on top (the cover IS the card — full-bleed,
+ * softly rounded corners, no border, no shadow, no card chrome),
+ * then the title and a small metadata line (episode count in bold
+ * gold + the mood/trope) BELOW the poster, in the page's text
+ * colours. Nothing is printed over the art except the rank number
+ * and the small badge pill: the artwork already carries the title,
+ * so overlaying it again hides the image and repeats the name.
+ * The metadata line is always visible, never hover-revealed, never
+ * dropped (Paramount+'s metadata-free tiles were the trade-off not
+ * to copy).
  *
  * Coverless titles keep the "type is the art" treatment: the
- * gradient poster plus a giant ghost initial, with the same bottom
- * title + meta overlay as a covered tile — so the name never prints
- * twice on one card.
+ * gradient poster plus a giant ghost initial, with the title below
+ * it like all the others — the coverless poster itself carries no
+ * title text (showTitleOverlay={false}), so the name prints once.
  */
-export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = false }: TitleCardProps) {
+export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = false, tone = "dark" }: TitleCardProps) {
   // Platforms from the title's own active availability rows, in
   // first-seen order, deduplicated — a title can hold several deep
   // links on the same platform.
@@ -61,65 +71,78 @@ export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = f
         ? title.tropeTags.slice(0, 2).join(" · ")
         : null;
 
+  // Caption colours follow the surface the card sits on — the poster
+  // art is identical on both, only the text below it adapts.
+  const titleClass = tone === "paper" ? "text-[var(--paper-ink)]" : "text-[var(--text)]";
+  const metaClass = tone === "paper" ? "text-[var(--paper-muted)]" : "text-[var(--text-muted)]";
+  const epsClass = tone === "paper" ? "text-[var(--gold-deep)]" : "text-[var(--gold)]";
+
   return (
     <Link
       href={`/title/${title.id}`}
-      className={`group relative block aspect-[2/3] overflow-hidden rounded-[20px] transition-transform duration-300 hover:-translate-y-1.5 ${
+      className={`group block transition-transform duration-300 hover:-translate-y-1.5 ${
         fluid ? "w-full" : "w-[clamp(190px,23vw,272px)] shrink-0 snap-start"
       }`}
     >
-      <span className="absolute inset-0 block">
-        <TitleCoverArt
-          title={title}
-          showTitleOverlay={false}
-          titleTextClassName="text-[26px]"
-          platforms={platforms}
-          tropeTags={title.tropeTags}
-          episodeCount={title.episodeCount}
-          language={title.language}
-        />
+      <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-[20px]">
+        <span className="absolute inset-0 block">
+          <TitleCoverArt
+            title={title}
+            showTitleOverlay={false}
+            titleTextClassName="text-[26px]"
+            platforms={platforms}
+            tropeTags={title.tropeTags}
+            episodeCount={title.episodeCount}
+            language={title.language}
+          />
+        </span>
+
+        {!title.coverImageUrl && (
+          <span
+            aria-hidden="true"
+            className="display pointer-events-none absolute inset-0 flex items-center justify-center text-[190px] leading-none text-white opacity-[0.22]"
+          >
+            {title.name.charAt(0)}
+          </span>
+        )}
+
+        {rank != null && (
+          <span aria-hidden="true" className="display text-outline absolute left-4 top-2 text-[74px] leading-none">
+            {rank}
+          </span>
+        )}
+
+        {badge && (
+          <span
+            className={`absolute rounded-full bg-[var(--accent)] px-3 py-1 text-[13px] font-extrabold uppercase tracking-wide text-white ${
+              rank != null ? "right-3 top-3" : "left-3 top-3"
+            }`}
+          >
+            {badge}
+          </span>
+        )}
+        {typeof matchScore === "number" && (
+          <span className="absolute right-3 top-3 rounded-full bg-[var(--accent)] px-3 py-1 text-[13px] font-extrabold text-white">
+            {matchScore}% match
+          </span>
+        )}
       </span>
 
-      {!title.coverImageUrl && (
-        <span
-          aria-hidden="true"
-          className="display pointer-events-none absolute inset-0 flex items-center justify-center text-[190px] leading-none text-white opacity-[0.22]"
-        >
-          {title.name.charAt(0)}
-        </span>
-      )}
-
-      {rank != null && (
-        <span aria-hidden="true" className="display text-outline absolute left-4 top-2 text-[74px] leading-none">
-          {rank}
-        </span>
-      )}
-
-      {badge && (
-        <span
-          className={`absolute rounded-full bg-[var(--accent)] px-3 py-1 text-[13px] font-extrabold uppercase tracking-wide text-white ${
-            rank != null ? "right-3 top-3" : "left-3 top-3"
-          }`}
-        >
-          {badge}
-        </span>
-      )}
-      {typeof matchScore === "number" && (
-        <span className="absolute right-3 top-3 rounded-full bg-[var(--accent)] px-3 py-1 text-[13px] font-extrabold text-white">
-          {matchScore}% match
-        </span>
-      )}
-
-      <span className="absolute inset-x-0 bottom-0 block bg-gradient-to-t from-black/85 via-black/40 to-transparent px-4 pb-4 pt-16">
-        <span className="display block text-[26px] leading-[1.02] text-white">{title.name}</span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[15px] font-bold text-white/85">
+      {/* Title and metadata below the poster, like the original
+          site — never overlaid on the art, which already carries
+          the title. */}
+      <span className="mt-3 block px-0.5">
+        <span className={`display block text-[22px] leading-[1.1] ${titleClass}`}>{title.name}</span>
+        <span className={`mt-1 flex flex-wrap items-center gap-x-2 text-[15px] font-bold ${metaClass}`}>
           {title.episodeCount != null && (
-            <span className="font-extrabold text-[var(--gold)]">{title.episodeCount} eps</span>
+            <span className={`font-extrabold ${epsClass}`}>{title.episodeCount} eps</span>
           )}
-          {title.episodeCount != null && moodText && <span className="text-white/50">·</span>}
+          {title.episodeCount != null && moodText && <span className="opacity-50">·</span>}
           {moodText && <span>{moodText}</span>}
         </span>
-        {matchedOn && <span className="mt-1 block text-[15px] font-semibold leading-snug text-white/75">{matchedOn}</span>}
+        {matchedOn && (
+          <span className={`mt-1 block text-[15px] font-semibold leading-snug ${metaClass}`}>{matchedOn}</span>
+        )}
       </span>
     </Link>
   );

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import type { Title } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   TRENDING_NOW,
@@ -11,9 +10,6 @@ import {
 import { titlesInChartOrder, tagMap, figureAsBadge } from "@/lib/chartTitles";
 import { HOT_RIGHT_NOW, HOT_RIGHT_NOW_SOURCE } from "@/lib/hotRightNow";
 import { MOST_PLAYED_ALL_TIME, MOST_PLAYED_SOURCE } from "@/lib/mostPlayed";
-import { HOT_SLIDE_STAT, TRENDING_SLIDE_STAT, mostPlayedSlideStat } from "@/lib/heroSlides";
-import type { HeroTitle } from "@/lib/hero";
-import { HomeHero } from "@/components/HomeHero";
 import { MOOD_CHIPS, DEFAULT_MOODS, findChip } from "@/lib/moodChips";
 import { mergePlatformCounts } from "@/lib/platforms";
 import { PlatformsStrip } from "@/components/PlatformsStrip";
@@ -63,16 +59,17 @@ interface LandingPageProps {
 
 /**
  * The homepage — the approved new-look mockup's order, exactly:
- * rotating chart hero (with the Kipenzi-style treatment and
- * crossfade on every slide) → mood marquee → Trending Now (heading,
- * small mood pills, ranked rail) → Keep Going → Featured takeover
- * → My Kilig (light paper, tabs + curator feed + curators list) →
- * the rest of the rails (most played, most viewed, hot right now,
- * latest drops, fandom, picked for you, mood rails) → footer.
- * The "What drama is this?" search lives in the nav search box (as
- * in the mockup) and on /kilig — no search header block here. No
- * How It Works block — but its "Where to watch" platforms list is
- * kept, as the folding floating-glass strip above the footer.
+ * the Featured takeover as the hero (full-bleed, artwork-led —
+ * the rotating text-heavy hero is gone) → mood marquee →
+ * Trending Now (heading, small mood pills, ranked rail) → Keep
+ * Going → My Kilig (light paper, tabs + curator feed + curators
+ * list) → the rest of the rails (most played, most viewed, hot
+ * right now, latest drops, fandom, picked for you, mood rails) →
+ * footer. The "What drama is this?" search lives in the nav search
+ * box (as in the mockup) and on /kilig — no search header block
+ * here. No How It Works block — but its "Where to watch" platforms
+ * list is kept, as the folding floating-glass strip above the
+ * footer.
  */
 export default async function Home({ searchParams }: LandingPageProps) {
   const params = await searchParams;
@@ -87,8 +84,12 @@ export default async function Home({ searchParams }: LandingPageProps) {
     <main className="mx-auto max-w-6xl px-4 pb-16">
       <SiteNav overlay />
 
+      {/* The Featured takeover IS the hero — full-bleed,
+          artwork-led. The rotating HomeHero slides were text-heavy
+          and that is not the mockup's hero; the featured takeover
+          opens the page instead, and appears nowhere else below. */}
       <Suspense fallback={null}>
-        <PublicHero />
+        <FeaturedTakeoverSection />
       </Suspense>
 
       <div className="mb-16 w-screen max-w-none sm:mb-20" style={{ marginLeft: "calc(50% - 50vw)" }}>
@@ -101,10 +102,6 @@ export default async function Home({ searchParams }: LandingPageProps) {
 
       <Suspense fallback={null}>
         <ContinueWatchingRail />
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <FeaturedTakeoverSection />
       </Suspense>
 
       <Suspense fallback={null}>
@@ -328,52 +325,6 @@ async function MostPlayedRail() {
   if (titles.length === 0) return null;
 
   return <TitleRail eyebrow="Most played of all time" titles={titles} note={MOST_PLAYED_SOURCE} />;
-}
-
-/** Narrow a full catalogue row to the fields the hero renders. */
-function toHeroTitle(t: Title, statLine: string): HeroTitle {
-  return {
-    id: t.id,
-    name: t.name,
-    synopsis: t.synopsis,
-    language: t.language,
-    moodTags: t.moodTags,
-    tropeTags: t.tropeTags,
-    coverImageUrl: t.coverImageUrl,
-    episodeCount: t.episodeCount,
-    pacing: t.pacing,
-    statLine,
-  };
-}
-
-async function PublicHero() {
-  // Chart-driven hero: the highest-ranked published title from each
-  // of the landing's three external charts — #1 Trending Now
-  // (Vertical 52), #1 Hot right now (3-day velocity), #1 Most played
-  // of all time. Never a static pick: the slides follow the chart
-  // data files, so they refresh whenever the daily discovery watch
-  // refreshes the charts. Taking [0] of the rank-ordered matches
-  // gives the next highest published title if a #1 is a draft or
-  // missing — nothing is ever added to the catalogue for this. A
-  // chart with no published title at all simply contributes no slide.
-  // Kipenzi, Inc. rides as one of the rotating slides via
-  // getHeroTitles' Kipenzi-first rule on /kilig; here the slides are
-  // the chart #1s, and every slide gets the same bold Kipenzi-style
-  // treatment (huge title, hook, chips, stats row, crossfade).
-  const [trending, hot, mostPlayed, catalogueCount] = await Promise.all([
-    titlesInChartOrder(TRENDING_NOW),
-    titlesInChartOrder(HOT_RIGHT_NOW),
-    titlesInChartOrder(MOST_PLAYED_ALL_TIME, tagMap(MOST_PLAYED_ALL_TIME)),
-    prisma.title.count({ where: { isPublished: true, curatorDraft: false } }),
-  ]);
-  const slides: HeroTitle[] = [];
-  if (trending[0]) slides.push(toHeroTitle(trending[0], TRENDING_SLIDE_STAT));
-  if (hot[0]) slides.push(toHeroTitle(hot[0], HOT_SLIDE_STAT));
-  const topPlayed = mostPlayed[0];
-  if (topPlayed?.matchedOn) slides.push(toHeroTitle(topPlayed, mostPlayedSlideStat(topPlayed.matchedOn)));
-  if (slides.length === 0) return null;
-
-  return <HomeHero titles={slides} ariaLabel="Featured on Veereel" catalogueCount={catalogueCount} />;
 }
 
 async function HotRightNowRail() {
