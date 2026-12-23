@@ -132,7 +132,7 @@ export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = f
           site — never overlaid on the art, which already carries
           the title. */}
       <span className="mt-3 block px-0.5">
-        <span className={`display block text-[17px] leading-[1.15] ${titleClass}`}>{title.name}</span>
+        <span className={`block text-[17px] font-extrabold leading-[1.3] tracking-[0.01em] ${titleClass}`}>{title.name}</span>
         <span className={`mt-1 flex flex-wrap items-center gap-x-2 text-[15px] font-bold ${metaClass}`}>
           {title.episodeCount != null && (
             <span className={`font-extrabold ${epsClass}`}>{title.episodeCount} eps</span>
