@@ -66,8 +66,9 @@ function HeroTags({ title }: { title: HeroTitle }) {
  * double duty as before (a blurred, scaled-up copy fills the screen
  * behind a sharp poster on the right), but the content is now
  * bottom-left at poster scale: a pink-✳ eyebrow, the title in huge
- * Anton, the real synopsis as the hook, the real trope/mood tags as
- * chips, and one saturated accent CTA. Rotation (6s), pause on
+ * Anton, a two-line hook from the real synopsis (clamped so the art
+ * stays visible — the full synopsis lives on the title page), the
+ * real trope/mood tags as chips, and one saturated accent CTA. Rotation (6s), pause on
  * hover/focus, the next button and the dots all carry over.
  *
  * Fed by honesty-gated sources, as before: on /kilig, lib/hero.ts's
@@ -181,7 +182,10 @@ export function HomeHero({ titles, ariaLabel = "Featured on Kilig", catalogueCou
                   </h2>
                 </Link>
                 {title.synopsis && (
-                  <p className="max-w-xl text-xl font-semibold leading-relaxed text-white/85">{title.synopsis}</p>
+                  // Two lines max over the art — title plus a sentence
+                  // or two, so the key art stays visible. The full
+                  // synopsis lives on the title page.
+                  <p className="line-clamp-2 max-w-xl text-xl font-semibold leading-relaxed text-white/85">{title.synopsis}</p>
                 )}
                 <HeroTags title={title} />
                 <div className="flex flex-wrap items-center gap-3">

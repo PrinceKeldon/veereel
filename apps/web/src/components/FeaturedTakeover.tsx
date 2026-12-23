@@ -5,9 +5,10 @@ import { TitleCoverArt } from "@/components/TitleCoverArt";
 /**
  * The featured takeover — one title per section as a full-bleed
  * backdrop with big face-led key art: a pink-✳ eyebrow, the title
- * in huge Anton, the real synopsis, and the same primary + ghost
- * CTA pair as the hero. The art is the title's real cover (or its
- * gradient text poster when coverless) — never generated art.
+ * in huge Anton, a two-line hook from the real synopsis (clamped so
+ * the art stays visible), and the same primary + ghost CTA pair as
+ * the hero. The art is the title's real cover (or its gradient text
+ * poster when coverless) — never generated art.
  *
  * Full-bleed like the hero: viewport-wide inside any container
  * (the margin-left calc breaks out of the max-w-6xl main).
@@ -38,7 +39,10 @@ export function FeaturedTakeover({
           <span className="text-[var(--accent)]">*</span>
         </h2>
         {title.synopsis && (
-          <p className="mt-5 max-w-[540px] text-xl font-semibold leading-relaxed text-white/85">{title.synopsis}</p>
+          // Two lines max over the art — title plus a sentence or
+          // two, so the key art stays visible. The full synopsis
+          // lives on the title page.
+          <p className="mt-5 line-clamp-2 max-w-[540px] text-xl font-semibold leading-relaxed text-white/85">{title.synopsis}</p>
         )}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link
