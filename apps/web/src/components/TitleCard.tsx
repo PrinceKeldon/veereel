@@ -27,6 +27,12 @@ interface TitleCardProps {
   // Giant outlined rank number in the top-left corner — Trending
   // rails only, 1-based. The mockup's chart treatment.
   rank?: number;
+  // Grid mode — for pages that lay cards out in a responsive grid
+  // (Browse All Titles) instead of a horizontal rail. The card
+  // fills its grid cell (w-full) instead of the rail's fixed
+  // clamp width, and drops the rail-only shrink/snap classes.
+  // Rails never pass this, so their scrolling cards are untouched.
+  fluid?: boolean;
 }
 
 /**
@@ -42,7 +48,7 @@ interface TitleCardProps {
  * title + meta overlay as a covered tile — so the name never prints
  * twice on one card.
  */
-export function TitleCard({ title, matchScore, badge, matchedOn, rank }: TitleCardProps) {
+export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = false }: TitleCardProps) {
   // Platforms from the title's own active availability rows, in
   // first-seen order, deduplicated — a title can hold several deep
   // links on the same platform.
@@ -58,7 +64,9 @@ export function TitleCard({ title, matchScore, badge, matchedOn, rank }: TitleCa
   return (
     <Link
       href={`/title/${title.id}`}
-      className="group relative block aspect-[2/3] w-[clamp(190px,23vw,272px)] shrink-0 snap-start overflow-hidden rounded-[20px] transition-transform duration-300 hover:-translate-y-1.5"
+      className={`group relative block aspect-[2/3] overflow-hidden rounded-[20px] transition-transform duration-300 hover:-translate-y-1.5 ${
+        fluid ? "w-full" : "w-[clamp(190px,23vw,272px)] shrink-0 snap-start"
+      }`}
     >
       <span className="absolute inset-0 block">
         <TitleCoverArt
