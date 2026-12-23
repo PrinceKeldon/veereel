@@ -5,11 +5,16 @@ import { usePathname } from "next/navigation";
 import { Compass, Heart, Search, Users } from "lucide-react";
 
 /**
- * The mobile bottom tab bar — the new look's phone navigation. A
- * floating pill, fixed to the bottom of the viewport, with the same
- * four destinations as the desktop nav. The active tab is solid
- * accent; the rest are muted. Rendered by SiteNav (and the My Kilig
- * layout) so every main surface has it on small screens.
+ * The mobile bottom tab bar — the new look's phone navigation. It
+ * sits flush at the bottom edge of the screen (full-width, no side
+ * or bottom gap), with the same four destinations as the desktop
+ * nav. The active tab is solid accent; the rest are muted. The
+ * bar's own background extends into the iPhone safe-area inset so
+ * it touches the edge, while the bottom padding keeps the tab
+ * labels clear of the home indicator. Rendered by SiteNav (and
+ * the My Kilig layout) so every main surface has it on small
+ * screens. Pages that show it keep extra bottom padding on mobile
+ * (pb-28) so page content never slides underneath it.
  */
 
 export interface NavTab {
@@ -58,7 +63,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Sections"
-      className="fixed inset-x-3 bottom-2.5 z-50 flex items-center justify-between rounded-full border border-white/10 bg-[#12121a]/90 px-2 py-1.5 shadow-2xl backdrop-blur-md sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-between border-t border-white/10 bg-[#12121a]/90 px-2 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5 shadow-2xl backdrop-blur-md sm:hidden"
     >
       {NAV_TABS.map((tab) => {
         const Icon = tab.icon;

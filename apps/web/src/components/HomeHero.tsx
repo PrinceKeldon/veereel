@@ -151,7 +151,6 @@ export function HomeHero({ titles, ariaLabel = "Featured on Kilig", catalogueCou
     >
       {titles.map((title, i) => {
         const isActive = i === index;
-        const isKipenzi = title.name.toLowerCase().includes("kipenzi");
         return (
           <div
             key={title.id}
@@ -171,10 +170,6 @@ export function HomeHero({ titles, ariaLabel = "Featured on Kilig", catalogueCou
 
             <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-20 pt-32 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
               <div className="flex max-w-2xl flex-col gap-5">
-                <p className="label text-[var(--accent)]">
-                  <span aria-hidden="true">✳ </span>
-                  {isKipenzi ? "Veereel Original · Nairobi" : "Featured on Veereel"}
-                </p>
                 <Link href={`/title/${title.id}`} className="block">
                   <h2 className="display h-display-hero text-white transition-opacity hover:opacity-90">
                     {title.name}

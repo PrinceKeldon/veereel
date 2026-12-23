@@ -5,14 +5,11 @@ import {
   getViewerWatchStates,
   getViewerShelves,
   getCuratorFeed,
-  getViewerCuratorFollows,
   type WatchEntry,
 } from "@/lib/my-kilig/viewer-data";
-import { getCuratorDirectory } from "@/lib/curator-actions";
+import { getCurrentCurator } from "@/lib/curator-actions";
 import { TitleRail } from "@/components/TitleRail";
 import { CuratorFeedSection } from "@/components/CuratorFeedSection";
-import { CuratorAvatar } from "@/components/CuratorAvatar";
-import { ViewerFollowCuratorButton } from "@/components/ViewerFollowCuratorButton";
 import { MyKiligCreateShelfForm } from "@/components/MyKiligCreateShelfForm";
 
 export type HomeKiligTab = "curators" | "diary" | "shelves";
@@ -43,16 +40,21 @@ function costLine(entry: WatchEntry): string {
  * My Kilig on the homepage — the mockup's light-paper section, in
  * the mockup's position (after the Featured takeover, before the
  * rest of the rails): Diary / Shelves / Curators I follow tabs
- * (?kiligTab=, default "curators"), the followed curators' feed,
- * and the public Curators list with Follow/Following buttons. All
- * real data — the same reads as the My Kilig page itself.
+ * (?kiligTab=, default "curators") and the followed curators' feed.
+ * The full curators directory does NOT live here — it has its own
+ * page at /curators, reached from the "Browse curators" link below
+ * the feed. All real data — the same reads as the My Kilig page
+ * itself.
  *
  * A signed-out visitor still sees the section: the tabs and the
- * feed area point at sign-in, and the Curators list below stays
- * public (its Follow buttons send a signed-out visitor to sign
- * in, as on the curators directory). Nothing here is invented:
- * an empty feed, an empty diary or no curators each render an
- * honest empty line, never a placeholder pick.
+ * feed area point at sign-in. Nothing here is invented: an empty
+ * feed, an empty diary or no curators each render an honest empty
+ * line, never a placeholder pick.
+ *
+ * Starting to curate — claiming a name — lives in the header below
+ * for anyone who hasn't claimed one ("Start curating →" to /claim).
+ * The desktop nav also carries it (IdentityNavLink), but that link
+ * hides on phones, so the section carries its own copy for mobile.
  */
 export async function HomeMyKiligSection({
   tab,
@@ -63,14 +65,11 @@ export async function HomeMyKiligSection({
   preservedQs: string;
 }) {
   const viewer = await getViewerSession();
-  const [watchStates, shelves, curatorFeed, curators, followedIds, kipenzi] = await Promise.all([
+  const [watchStates, shelves, curatorFeed, curator, kipenzi] = await Promise.all([
     viewer ? getViewerWatchStates(viewer.id) : Promise.resolve([] as WatchEntry[]),
     viewer ? getViewerShelves(viewer.id) : Promise.resolve([]),
     viewer && tab === "curators" ? getCuratorFeed(viewer.id) : Promise.resolve([]),
-    getCuratorDirectory(),
-    viewer
-      ? getViewerCuratorFollows(viewer.id).then((follows) => new Set(follows.map((f) => f.curator.id)))
-      : Promise.resolve(new Set<string>()),
+    getCurrentCurator(),
     // Kipenzi, Inc. — Veereel's first native show — is the natural
     // first follow for a new diary (same as the My Kilig page): it
     // lives on Instagram and drops episodes there. Only fetched
@@ -98,15 +97,22 @@ export async function HomeMyKiligSection({
     >
       <div className="mx-auto max-w-6xl">
         <header className="mb-8 max-w-2xl">
-          <p className="label mb-3 text-[var(--paper-muted)]">
-            <span aria-hidden="true">✳ </span>My Kilig
-          </p>
           <h2 className="display h-display-section mb-2 text-[var(--paper-ink)]">
             My Kilig<span className="text-[var(--accent)]">*</span>
           </h2>
           <p className="text-lg leading-relaxed text-[var(--paper-muted)]">
             Your diary and your shelves — private to you, unless you share a shelf by link.
           </p>
+          {!curator && (
+            <p className="mt-4 text-base leading-relaxed">
+              <Link href="/claim" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+                Start curating →
+              </Link>{" "}
+              <span className="text-[var(--paper-muted)]">
+                Claim a name and build collections of your own.
+              </span>
+            </p>
+          )}
         </header>
 
         <nav aria-label="My Kilig sections" className="mb-10 flex flex-wrap gap-2">
@@ -142,7 +148,11 @@ export async function HomeMyKiligSection({
                   <Link href="/my-kilig/signin" className="font-semibold text-[var(--accent)] underline underline-offset-2">
                     Sign in to My Kilig
                   </Link>{" "}
-                  to start, or browse the curators below.
+                  to start, or{" "}
+                  <Link href="/kilig/curators" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+                    browse the curators
+                  </Link>
+                  .
                 </p>
               </section>
             ) : curatorFeed.length === 0 ? (
@@ -174,63 +184,6 @@ export async function HomeMyKiligSection({
               </>
             )}
 
-            <section>
-              <div className="mb-1 flex flex-wrap items-end justify-between gap-3">
-                <h3 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none tracking-wide text-[var(--paper-ink)] sm:text-3xl">
-                  Curators
-                </h3>
-                <Link
-                  href="/kilig/curators"
-                  className="text-base font-bold text-[var(--accent)] underline underline-offset-2"
-                >
-                  Browse all curators →
-                </Link>
-              </div>
-              {curators.length === 0 ? (
-                <p className="mt-3 text-base leading-relaxed text-[var(--paper-muted)]">
-                  No curators yet — be the first.
-                </p>
-              ) : (
-                <ul className="mt-3 divide-y divide-[var(--paper-line)]">
-                  {curators.map((curator) => (
-                    <li key={curator.id} className="flex flex-wrap items-center gap-4 py-5 first:pt-0">
-                      <Link
-                        href={`/curator/${encodeURIComponent(curator.displayName)}`}
-                        aria-label={`${curator.displayName}'s profile`}
-                      >
-                        <CuratorAvatar displayName={curator.displayName} avatarUrl={curator.avatarUrl} size={56} />
-                      </Link>
-                      <div className="min-w-0 flex-1">
-                        <Link
-                          href={`/curator/${encodeURIComponent(curator.displayName)}`}
-                          className="hover:text-[var(--accent)]"
-                        >
-                          <span className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none text-[var(--paper-ink)] sm:text-3xl">
-                            {curator.displayName}
-                          </span>
-                        </Link>
-                        {curator.bio && (
-                          <p className="mt-1 max-w-[420px] text-base leading-snug text-[var(--paper-muted)]">
-                            {curator.bio}
-                          </p>
-                        )}
-                        <p className="mt-1 text-[15px] font-bold text-[var(--paper-muted)]">
-                          {curator.followers.count === null
-                            ? "New curator"
-                            : `${curator.followers.count} follower${curator.followers.count === 1 ? "" : "s"}`}
-                          {" · "}
-                          {curator._count.collections} Collection{curator._count.collections === 1 ? "" : "s"}
-                        </p>
-                      </div>
-                      <ViewerFollowCuratorButton
-                        curatorId={curator.id}
-                        initialFollowing={followedIds.has(curator.id)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
           </>
         )}
 

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 pb-16">
+    <main className="mx-auto max-w-6xl px-4 py-10 pb-28 sm:pb-16">
       <SiteNav />
 
       <header className="mb-8 max-w-2xl">

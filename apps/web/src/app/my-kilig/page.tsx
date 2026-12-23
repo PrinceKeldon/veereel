@@ -13,6 +13,7 @@ import {
 import { TitleRail } from "@/components/TitleRail";
 import { MyKiligCreateShelfForm } from "@/components/MyKiligCreateShelfForm";
 import { CuratorFeedSection } from "@/components/CuratorFeedSection";
+import { getCurrentCurator } from "@/lib/curator-actions";
 
 export const dynamic = "force-dynamic"; // the diary is per-viewer live data
 
@@ -49,13 +50,14 @@ export default async function MyKiligPage({
   const params = await searchParams;
   const tab: Tab = params.tab === "diary" || params.tab === "shelves" ? params.tab : "curators";
 
-  const [watchStates, follows, shelves, curatorFeed] = await Promise.all([
+  const [watchStates, follows, shelves, curatorFeed, curator] = await Promise.all([
     getViewerWatchStates(viewer.id),
     getViewerFollows(viewer.id),
     getViewerShelves(viewer.id),
     // getCuratorFeed returns [] when the follow tables don't exist
     // yet (migration not applied) — the page never 500s on that.
     tab === "curators" ? getCuratorFeed(viewer.id) : Promise.resolve([]),
+    getCurrentCurator(),
   ]);
 
   const watching = watchStates.filter((w) => w.status === "WATCHING");
@@ -104,6 +106,16 @@ export default async function MyKiligPage({
         ) : (
           <p className="text-lg leading-relaxed text-[var(--paper-muted)]">
             Your diary and your shelves — private to you, unless you share a shelf by link.
+          </p>
+        )}
+        {!curator && (
+          <p className="mt-4 text-base leading-relaxed">
+            <Link href="/claim" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+              Start curating →
+            </Link>{" "}
+            <span className="text-[var(--paper-muted)]">
+              Claim a name and build collections of your own.
+            </span>
           </p>
         )}
       </header>

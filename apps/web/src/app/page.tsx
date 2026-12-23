@@ -22,7 +22,6 @@ import { clearMyHistory } from "@/lib/actions";
 import { getViewerSession } from "@/lib/my-kilig/session";
 import { getViewerWatchStates } from "@/lib/my-kilig/viewer-data";
 import { MoodChipBar } from "@/components/MoodChipBar";
-import { MoodMarquee } from "@/components/MoodMarquee";
 import { TitleRail } from "@/components/TitleRail";
 import { ContinueWatchingCard } from "@/components/ContinueWatchingCard";
 import { FeaturedTakeover } from "@/components/FeaturedTakeover";
@@ -81,7 +80,7 @@ export default async function Home({ searchParams }: LandingPageProps) {
   const preservedQs = activeValues.length ? `mood=${activeValues.join(",")}` : "";
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-16">
+    <main className="mx-auto max-w-6xl px-4 pb-28 sm:pb-16">
       <SiteNav overlay />
 
       {/* The Featured takeover IS the hero — full-bleed,
@@ -91,10 +90,6 @@ export default async function Home({ searchParams }: LandingPageProps) {
       <Suspense fallback={null}>
         <FeaturedTakeoverSection />
       </Suspense>
-
-      <div className="mb-16 w-screen max-w-none sm:mb-20" style={{ marginLeft: "calc(50% - 50vw)" }}>
-        <MoodMarquee basePath="/" />
-      </div>
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading trending...</p>}>
         <TrendingRail />
@@ -263,10 +258,6 @@ async function ContinueWatchingRail() {
   return (
     <section className="mb-16 sm:mb-20">
       <div className="mb-6">
-        <p className="label mb-3 flex items-center gap-2 text-[var(--accent)]">
-          <span aria-hidden="true">✳</span>
-          <span>Continue watching</span>
-        </p>
         <h2 className="display h-display-section text-[var(--text)]">
           Keep going<span className="text-[var(--accent)]">*</span>
         </h2>

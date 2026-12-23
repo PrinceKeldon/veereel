@@ -31,13 +31,10 @@ export default async function CuratorsPage() {
   );
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-16">
+    <main className="mx-auto max-w-6xl px-4 pb-28 sm:pb-16">
       <SiteNav />
 
       <div className="mb-10 mt-4">
-        <p className="label mb-3 text-[var(--accent)]">
-          <span aria-hidden="true">✳ </span>Taste is a person, not an algorithm
-        </p>
         <h1 className="display h-display-section mb-4 text-[var(--text)]">
           Curators<span className="text-[var(--accent)]">*</span>
         </h1>

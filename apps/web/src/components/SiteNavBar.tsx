@@ -12,7 +12,7 @@ import { MobileTabBar, isTabActive } from "@/components/MobileTabBar";
  * you scroll; the VEEREEL* wordmark on the left, pill links in the
  * centre (Discover / My Kilig / Curators), search and the curator
  * identity (children, from the server) on the right. On phones the
- * centre links hide and the floating MobileTabBar below takes over.
+ * centre links hide and the edge-anchored MobileTabBar below takes over.
  *
  * Fixed positioning means the bar leaves the flow, so a spacer of
  * the same height keeps the page from jumping underneath it.

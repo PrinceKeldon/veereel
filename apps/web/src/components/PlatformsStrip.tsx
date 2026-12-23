@@ -9,10 +9,10 @@ import type { PlatformCount } from "@/lib/platforms";
  *
  * Collapsed by default as a slim glass pill showing the first few
  * platforms with their live title counts and a clear way to expand;
- * expanding on tap into a wider glass panel with a horizontal scroll
- * of every platform and its count. Glassmorphism, not a flat bar or
- * a bordered card: translucent, backdrop-blurred, soft shadow, so
- * the strip floats above the page surface.
+ * expanding on tap into a wider glass panel with a vertical
+ * scrolling list of every platform and its count. Glassmorphism,
+ * not a flat bar or a bordered card: translucent, backdrop-blurred,
+ * soft shadow, so the strip floats above the page surface.
  *
  * Platform names are plain text, never links — Availability.platform
  * is a free string, not a Platform FK, so /platform/[slug] would
@@ -88,19 +88,21 @@ export function PlatformsStrip({ platforms }: { platforms: PlatformCount[] }) {
             </div>
             <div
               id="platforms-strip-list"
-              className="flex gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="max-h-80 overflow-y-auto overscroll-y-contain pr-1"
             >
-              {platforms.map((p) => (
-                <span
-                  key={p.platform}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.06] px-3.5 py-2 text-[15px] font-bold text-white"
-                >
-                  {p.platform}
-                  <span className="font-extrabold text-white/60">
-                    {p.count} title{p.count === 1 ? "" : "s"}
-                  </span>
-                </span>
-              ))}
+              <ul className="space-y-1">
+                {platforms.map((p) => (
+                  <li
+                    key={p.platform}
+                    className="flex items-center justify-between gap-3 rounded-full bg-white/[0.06] px-4 py-2 text-[15px] font-bold text-white"
+                  >
+                    <span>{p.platform}</span>
+                    <span className="font-extrabold text-white/60">
+                      {p.count} title{p.count === 1 ? "" : "s"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         )}

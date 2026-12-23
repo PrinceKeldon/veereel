@@ -4,7 +4,6 @@ import { MOOD_CHIPS, DEFAULT_MOODS, findChip } from "@/lib/moodChips";
 import { HOT_RIGHT_NOW, HOT_RIGHT_NOW_SOURCE } from "@/lib/hotRightNow";
 import { titlesInChartOrder, tagMap, figureAsBadge } from "@/lib/chartTitles";
 import { MoodChipBar } from "@/components/MoodChipBar";
-import { MoodMarquee } from "@/components/MoodMarquee";
 import { TitleRail } from "@/components/TitleRail";
 import { CollectionsRail } from "@/components/CollectionsRail";
 import { ContinueWatchingCard } from "@/components/ContinueWatchingCard";
@@ -37,16 +36,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const chipsToShow = activeChips.length ? activeChips : DEFAULT_MOODS;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-16">
+    <main className="mx-auto max-w-6xl px-4 pb-28 sm:pb-16">
       <SiteNav overlay />
 
       <Suspense fallback={null}>
         <HeroSection />
       </Suspense>
-
-      <div className="mb-16 w-screen max-w-none sm:mb-20" style={{ marginLeft: "calc(50% - 50vw)" }}>
-        <MoodMarquee basePath="/kilig" />
-      </div>
 
       <header className="mb-10">
         <h1 className="display h-display-section mb-7 max-w-4xl text-[var(--text)]">
@@ -118,10 +113,6 @@ async function ContinueWatchingRail() {
   return (
     <section className="mb-16 sm:mb-20">
       <div className="mb-6">
-        <p className="label mb-3 flex items-center gap-2 text-[var(--accent)]">
-          <span aria-hidden="true">✳</span>
-          <span>Continue watching</span>
-        </p>
         <h2 className="display h-display-section text-[var(--text)]">
           Keep going<span className="text-[var(--accent)]">*</span>
         </h2>

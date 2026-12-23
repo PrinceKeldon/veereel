@@ -21,10 +21,6 @@ export async function CollectionsRail() {
     <section className="mb-16 sm:mb-20">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="label mb-3 flex items-center gap-2 text-[var(--accent)]">
-            <span aria-hidden="true">✳</span>
-            <span>Collections</span>
-          </p>
           <h2 className="display h-display-section text-[var(--text)]">
             Collections<span className="text-[var(--accent)]">*</span>
           </h2>

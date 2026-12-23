@@ -4,21 +4,20 @@ import { TitleCoverArt } from "@/components/TitleCoverArt";
 
 /**
  * The featured takeover — one title per section as a full-bleed
- * backdrop with big face-led key art: a pink-✳ eyebrow, the title
- * in huge Anton, a two-line hook from the real synopsis (clamped so
- * the art stays visible), and the same primary + ghost CTA pair as
- * the hero. The art is the title's real cover (or its gradient text
- * poster when coverless) — never generated art.
+ * backdrop with big face-led key art: the title in huge Anton, a
+ * two-line hook from the real synopsis (clamped so the art stays
+ * visible), and the same primary + ghost CTA pair as the hero. No
+ * eyebrow label above the title — the heading stands alone. The
+ * art is the title's real cover (or its gradient text poster when
+ * coverless) — never generated art.
  *
  * Full-bleed like the hero: viewport-wide inside any container
  * (the margin-left calc breaks out of the max-w-6xl main).
  */
 export function FeaturedTakeover({
   title,
-  eyebrow = "Featured this week",
 }: {
   title: Pick<Title, "id" | "name" | "synopsis" | "coverImageUrl" | "episodeCount" | "moodTags" | "tropeTags">;
-  eyebrow?: string;
 }) {
   return (
     <section
@@ -30,10 +29,6 @@ export function FeaturedTakeover({
       </div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,15,0.15)_0%,rgba(10,10,15,0.55)_55%,rgba(10,10,15,0.94)_100%)]" />
       <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-16 pt-32 sm:px-6">
-        <p className="label mb-3 text-[var(--accent)]">
-          <span aria-hidden="true">✳ </span>
-          {eyebrow}
-        </p>
         <h2 className="display h-display-takeover max-w-4xl text-white">
           {title.name}
           <span className="text-[var(--accent)]">*</span>

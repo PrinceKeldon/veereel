@@ -4,12 +4,6 @@ import { TitleCard } from "@/components/TitleCard";
 
 interface TitleRailProps {
   eyebrow: string;
-  // A logo to render before the eyebrow text — used specifically for
-  // platform-attributed rails (a partner's own page masthead, and a
-  // future "Fresh from our partners" homepage rail) so the platform
-  // gets actual brand presence rather than a plain text credit line.
-  // See PARTNER_PUBLISHING_PLAN.md.
-  eyebrowLogoUrl?: string;
   titles: Array<
     Pick<Title, "id" | "name" | "language" | "moodTags" | "tropeTags" | "coverImageUrl" | "episodeCount" | "pacing"> & {
       // Active availability rows, when the caller's query included
@@ -61,12 +55,13 @@ interface TitleRailProps {
 }
 
 /**
- * The poster rail — new look: a pink-✳ eyebrow label above a huge
- * Anton heading, the honest note right-aligned beside it, then a
- * horizontal snap rail of poster cards with a sliver of the next
- * tile peeking in. No card chrome anywhere — the covers do the work.
+ * The poster rail — new look: a huge Anton heading, the honest note
+ * right-aligned beside it, then a horizontal snap rail of poster
+ * cards with a sliver of the next tile peeking in. No card chrome
+ * anywhere — the covers do the work. The heading stands alone: no
+ * small eyebrow label above it.
  */
-export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note, ranked = false, tone = "dark", belowHeading }: TitleRailProps) {
+export function TitleRail({ eyebrow, titles, badge, note, ranked = false, tone = "dark", belowHeading }: TitleRailProps) {
   if (titles.length === 0) return null;
 
   const headingClass = tone === "paper" ? "text-[var(--paper-ink)]" : "text-[var(--text)]";
@@ -76,14 +71,6 @@ export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note, ranked
     <section className="mb-16 sm:mb-20">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="label mb-3 flex items-center gap-2 text-[var(--accent)]">
-            <span aria-hidden="true">✳</span>
-            {eyebrowLogoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element -- platform-provided logo (data URI or URL)
-              <img src={eyebrowLogoUrl} alt="" className="h-6 w-auto max-w-[5rem] object-contain" />
-            )}
-            <span>{eyebrow}</span>
-          </p>
           <h2 className={`display h-display-section ${headingClass}`}>
             {eyebrow}
             <span className="text-[var(--accent)]">*</span>
