@@ -10,7 +10,7 @@ import { ContinueWatchingCard } from "@/components/ContinueWatchingCard";
 import { FeaturedTakeover } from "@/components/FeaturedTakeover";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { HomeHero } from "@/components/HomeHero";
+import { TitleCard } from "@/components/TitleCard";
 import { getHeroTitles } from "@/lib/hero";
 import { getViewerSession } from "@/lib/my-kilig/session";
 import { getViewerWatchStates } from "@/lib/my-kilig/viewer-data";
@@ -22,11 +22,12 @@ interface HomePageProps {
 }
 
 /**
- * The discovery homepage — new look: a full-height Kipenzi hero,
- * the mood marquee, the mood pills over a ranked Trending rail,
- * Continue Watching, a featured takeover, Hot Right Now, then the
- * collections, fandom, newest and mood rails. The hero and the
- * takeover break out of the max-w-6xl container to full viewport
+ * The discovery homepage — new look: a poster-first hero strip
+ * (the hero titles as swipeable poster cards, Kipenzi first — no
+ * auto-rotating text takeover), the mood pills over a ranked
+ * Trending rail, Continue Watching, a featured takeover, Hot Right
+ * Now, then the collections, fandom, newest and mood rails. The
+ * takeover breaks out of the max-w-6xl container to full viewport
  * width; everything else sits in the container.
  */
 export default async function HomePage({ searchParams }: HomePageProps) {
@@ -40,7 +41,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <SiteNav overlay />
 
       <Suspense fallback={null}>
-        <HeroSection />
+        <HeroPosterStrip />
       </Suspense>
 
       <header className="mb-10">
@@ -89,12 +90,25 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   );
 }
 
-async function HeroSection() {
-  const [titles, catalogueCount] = await Promise.all([
-    getHeroTitles(),
-    prisma.title.count({ where: { isPublished: true, curatorDraft: false } }),
-  ]);
-  return <HomeHero titles={titles} catalogueCount={catalogueCount} />;
+async function HeroPosterStrip() {
+  // Cards-and-image-first hero: the same hero titles (admin picks
+  // or most-collected, Kipenzi first — see lib/hero.ts), shown as
+  // poster cards you swipe through. No auto-rotation, no text-led
+  // takeover, no stats row: the "90s per episode" and "0 boring
+  // bits" claims are gone (episodes aren't all 90 seconds;
+  // "boring" is subjective), and the catalogue count lives on the
+  // homepage now, not on Kilig.
+  const titles = await getHeroTitles();
+  if (titles.length === 0) return null;
+  return (
+    <section className="mb-16 pt-24 sm:mb-20 sm:pt-28" aria-label="Featured titles">
+      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {titles.map((title) => (
+          <TitleCard key={title.id} title={title} />
+        ))}
+      </div>
+    </section>
+  );
 }
 
 async function ContinueWatchingRail() {
@@ -114,7 +128,7 @@ async function ContinueWatchingRail() {
     <section className="mb-16 sm:mb-20">
       <div className="mb-6">
         <h2 className="display h-display-section text-[var(--text)]">
-          Keep going<span className="text-[var(--accent)]">*</span>
+          Keep going
         </h2>
       </div>
       <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

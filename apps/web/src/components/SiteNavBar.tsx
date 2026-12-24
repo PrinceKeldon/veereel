@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { Search } from "lucide-react";
 import { SearchBar } from "@/components/SearchBar";
 import { MobileTabBar, isTabActive } from "@/components/MobileTabBar";
 
@@ -39,13 +40,16 @@ export function SiteNavBar({ children, overlay = false }: { children: React.Reac
         }`}
       >
         <nav className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6" aria-label="Main">
-          <Link href="/" className="display shrink-0 text-[26px] text-[var(--text)]" aria-label="Veereel — home">
-            Veereel<span className="text-[var(--accent)]">*</span>
+          <Link href="/" className="shrink-0 text-[22px] font-black tracking-tight text-[var(--accent-marigold)] sm:text-[26px]" aria-label="Veereel — home">
+            VEEREEL.TV
           </Link>
 
           <div className="hidden items-center gap-1 sm:flex">
             <NavLink href="/kilig" active={isTabActive(pathname, "/kilig")}>
               Discover
+            </NavLink>
+            <NavLink href="/titles" active={pathname === "/titles" || pathname.startsWith("/kilig/titles")}>
+              All titles
             </NavLink>
             <NavLink href="/my-kilig" active={isTabActive(pathname, "/my-kilig")}>
               My Kilig
@@ -55,8 +59,24 @@ export function SiteNavBar({ children, overlay = false }: { children: React.Reac
             </NavLink>
           </div>
 
+          {/* Phones get a magnifier, not the full input: the wordmark
+              plus a shrinking search field overflowed a 360–390px
+              viewport (the input's own intrinsic min-width held it
+              open), so portrait phones had to rotate to see the
+              whole bar. The input lives on sm+ screens; on phones
+              the magnifier opens the search page, and the bottom
+              tab bar already has a Search tab. */}
           <div className="flex min-w-0 flex-1 items-center justify-end gap-3 sm:flex-none">
-            <SearchBar compact className="min-w-0 flex-1 sm:w-44 sm:flex-none lg:w-56" />
+            <div className="hidden min-w-0 sm:block sm:w-44 sm:flex-none lg:w-56">
+              <SearchBar compact className="w-full min-w-0" />
+            </div>
+            <Link
+              href="/search"
+              aria-label="Search"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-white/10 text-[var(--text-muted)] transition-colors hover:text-[var(--accent)] sm:hidden"
+            >
+              <Search size={18} aria-hidden="true" />
+            </Link>
             <div className="hidden shrink-0 sm:block">{children}</div>
           </div>
         </nav>

@@ -46,6 +46,9 @@ interface TitleRailProps {
   // and above the cards in the mockup's order (heading → pills →
   // rail).
   belowHeading?: ReactNode;
+  // Optional content under the rail — e.g. the homepage Trending
+  // rail's "Browse all titles →" link.
+  footer?: ReactNode;
   // The surface the rail sits on. "dark" is the discovery side;
   // "paper" is My Kilig's light dashboard, where the header text
   // must read in paper ink instead of near-white. The poster art is
@@ -61,7 +64,7 @@ interface TitleRailProps {
  * anywhere — the covers do the work. The heading stands alone: no
  * small eyebrow label above it.
  */
-export function TitleRail({ eyebrow, titles, badge, note, ranked = false, tone = "dark", belowHeading }: TitleRailProps) {
+export function TitleRail({ eyebrow, titles, badge, note, ranked = false, tone = "dark", belowHeading, footer }: TitleRailProps) {
   if (titles.length === 0) return null;
 
   const headingClass = tone === "paper" ? "text-[var(--paper-ink)]" : "text-[var(--text)]";
@@ -73,7 +76,6 @@ export function TitleRail({ eyebrow, titles, badge, note, ranked = false, tone =
         <div>
           <h2 className={`display h-display-section ${headingClass}`}>
             {eyebrow}
-            <span className="text-[var(--accent)]">*</span>
           </h2>
         </div>
         {note && <p className={`max-w-[380px] text-base leading-relaxed ${noteClass}`}>{note}</p>}
@@ -92,6 +94,7 @@ export function TitleRail({ eyebrow, titles, badge, note, ranked = false, tone =
           />
         ))}
       </div>
+      {footer}
     </section>
   );
 }

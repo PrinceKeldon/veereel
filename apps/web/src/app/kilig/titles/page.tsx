@@ -5,7 +5,9 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSiteUrl } from "@/lib/site";
 import { findChip } from "@/lib/moodChips";
+import { canonicalPlatformName, mergePlatformCounts } from "@/lib/platforms";
 import { MoodChipBar } from "@/components/MoodChipBar";
+import { PlatformFilter } from "@/components/PlatformFilter";
 import { TitleCard } from "@/components/TitleCard";
 
 export const dynamic = "force-dynamic"; // new titles should appear without a rebuild
@@ -16,11 +18,12 @@ export const metadata: Metadata = {
 };
 
 interface BrowseAllPageProps {
-  searchParams: Promise<{ mood?: string }>;
+  searchParams: Promise<{ mood?: string; platform?: string }>;
 }
 
 export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps) {
   const params = await searchParams;
+  const platformRaw = params.platform?.trim() ?? "";
   const activeValues = params.mood?.split(",").filter(Boolean) ?? [];
   const activeChips = activeValues
     .map(findChip)
@@ -37,6 +40,29 @@ export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps
         : { tropeTags: { has: chip.value } },
     );
   }
+
+  // Platform filter (?platform=ReelShort): titles with an active
+  // availability row on that platform, matched case-insensitively
+  // ("goodShort" and "GoodShort" are one platform). Composes with
+  // the mood filter above — both narrow the same list.
+  const platformName = platformRaw ? canonicalPlatformName(platformRaw) : "";
+  if (platformName) {
+    where.availability = {
+      some: { isActive: true, platform: { equals: platformName, mode: "insensitive" } },
+    };
+  }
+
+  // Live per-platform counts for the filter row — same query as the
+  // homepage "Where to watch" strip, merged case-insensitively.
+  // Counts are catalogue-wide, like the search page's language
+  // counts, not narrowed by the mood filter.
+  const platformRows = await prisma.availability.groupBy({
+    by: ["platform"],
+    where: { isActive: true, title: { isPublished: true, curatorDraft: false } },
+    _count: { id: true },
+    orderBy: { _count: { id: "desc" } },
+  });
+  const platforms = mergePlatformCounts(platformRows);
 
   const titles = await prisma.title.findMany({
     include: { availability: { where: { isActive: true }, select: { platform: true } } },
@@ -84,10 +110,15 @@ export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps
 
       <MoodChipBar basePath="/titles" />
 
+      {/* Platform filter — collapsed glass pill like the homepage
+          "Where to watch" strip, expanding to a vertical scrolling
+          list. The filter links preserve the mood filter. */}
+      <PlatformFilter platforms={platforms} selected={platformName} moodValues={activeValues} />
+
       {titles.length === 0 && (
         <p className="text-[var(--text-muted)]">
-          {activeChips.length
-            ? "No titles match those moods yet. Try removing a chip, or check back soon."
+          {platformName || activeChips.length
+            ? "No titles match that filter yet. Try removing it, or check back soon."
             : "No titles yet — check back soon."}
         </p>
       )}
@@ -96,6 +127,7 @@ export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps
         <>
           <p className="mb-4 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
             {titles.length} title{titles.length === 1 ? "" : "s"}
+            {platformName ? ` on ${platformName}` : ""}
             {activeChips.length
               ? ` matching ${activeChips.map((c) => c.label.toLowerCase()).join(" or ")}`
               : ""}{" "}

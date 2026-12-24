@@ -36,7 +36,7 @@ export default async function CuratorsPage() {
 
       <div className="mb-10 mt-4">
         <h1 className="display h-display-section mb-4 text-[var(--text)]">
-          Curators<span className="text-[var(--accent)]">*</span>
+          Curators
         </h1>
         <p className="max-w-xl text-lg leading-relaxed text-[var(--text-muted)]">
           People building taste-based Collections of vertical dramas. Follow a curator and their shelf moves
@@ -59,7 +59,6 @@ export default async function CuratorsPage() {
                   >
                     <h2 className="display text-[clamp(38px,6.5vw,76px)] leading-none text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
                       {curator.displayName.split(" ")[0]}
-                      <span className="text-[var(--accent)]">*</span>
                     </h2>
                   </Link>
                   {curator.bio && (

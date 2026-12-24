@@ -39,17 +39,21 @@ function costLine(entry: WatchEntry): string {
 /**
  * My Kilig on the homepage — the mockup's light-paper section, in
  * the mockup's position (after the Featured takeover, before the
- * rest of the rails): Diary / Shelves / Curators I follow tabs
- * (?kiligTab=, default "curators") and the followed curators' feed.
- * The full curators directory does NOT live here — it has its own
- * page at /curators, reached from the "Browse curators" link below
- * the feed. All real data — the same reads as the My Kilig page
- * itself.
+ * rest of the rails). It reads as an introduction first: what Kilig
+ * is (your private diary and shelves, plus curators you follow)
+ * with one call to action. A signed-in viewer who already has
+ * something saved also gets their Diary / Shelves / Curators I
+ * follow tabs (?kiligTab=, default "curators") and the followed
+ * curators' feed below the intro; a visitor with nothing saved
+ * gets the intro and the button only. The full curators directory
+ * does NOT live here — it has its own page at /curators, reached
+ * from the "Browse curators" link below the feed. All real data —
+ * the same reads as the My Kilig page itself.
  *
- * A signed-out visitor still sees the section: the tabs and the
- * feed area point at sign-in. Nothing here is invented: an empty
- * feed, an empty diary or no curators each render an honest empty
- * line, never a placeholder pick.
+ * A signed-out visitor still sees the section: the intro and the
+ * "Start your Kilig" button point at sign-in. Nothing here is
+ * invented: an empty feed, an empty diary or no curators each
+ * render an honest empty line, never a placeholder pick.
  *
  * Starting to curate — claiming a name — lives in the header below
  * for anyone who hasn't claimed one ("Start curating →" to /claim).
@@ -68,7 +72,7 @@ export async function HomeMyKiligSection({
   const [watchStates, shelves, curatorFeed, curator, kipenzi] = await Promise.all([
     viewer ? getViewerWatchStates(viewer.id) : Promise.resolve([] as WatchEntry[]),
     viewer ? getViewerShelves(viewer.id) : Promise.resolve([]),
-    viewer && tab === "curators" ? getCuratorFeed(viewer.id) : Promise.resolve([]),
+    viewer ? getCuratorFeed(viewer.id) : Promise.resolve([]),
     getCurrentCurator(),
     // Kipenzi, Inc. — Veereel's first native show — is the natural
     // first follow for a new diary (same as the My Kilig page): it
@@ -85,6 +89,12 @@ export async function HomeMyKiligSection({
   const finished = watchStates.filter((w) => w.status === "FINISHED");
   const dropped = watchStates.filter((w) => w.status === "DROPPED");
   const diaryIsEmpty = watchStates.length === 0 && shelves.length === 0;
+  // A signed-in viewer with anything saved — diary entries, shelves
+  // or followed curators — gets their tabs below the intro. Everyone
+  // else gets the introduction and the one call to action, nothing
+  // more: the section must read as "what Kilig is" first, not as a
+  // dashboard for people who already know.
+  const hasContent = watchStates.length > 0 || shelves.length > 0 || curatorFeed.length > 0;
 
   const tabHref = (value: HomeKiligTab) =>
     `/?kiligTab=${value}${preservedQs ? `&${preservedQs}` : ""}#my-kilig`;
@@ -96,13 +106,43 @@ export async function HomeMyKiligSection({
       style={{ marginLeft: "calc(50% - 50vw)" }}
     >
       <div className="mx-auto max-w-6xl">
+        {/* The introduction first: most visitors have never heard of
+            Kilig, so the section says what it is in plain words —
+            your private diary and shelves, plus curators you follow —
+            with one call to action. The tabs and feed below are only
+            for signed-in viewers who already have something saved;
+            everyone else gets the intro and the button, nothing more. */}
         <header className="mb-8 max-w-2xl">
           <h2 className="display h-display-section mb-2 text-[var(--paper-ink)]">
-            My Kilig<span className="text-[var(--accent)]">*</span>
+            My Kilig
           </h2>
           <p className="text-lg leading-relaxed text-[var(--paper-muted)]">
-            Your diary and your shelves — private to you, unless you share a shelf by link.
+            Kilig is your private corner of Veereel — a diary of the dramas you&apos;re watching, shelves
+            to keep the ones you love, and curators whose taste you trust. Private to you, unless you
+            share a shelf by link.
           </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--paper-line)] bg-white px-4 py-2 text-base font-extrabold text-[var(--paper-ink)]">
+              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
+              Diary
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--paper-line)] bg-white px-4 py-2 text-base font-extrabold text-[var(--paper-ink)]">
+              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[var(--gold)]" />
+              Shelves
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--paper-line)] bg-white px-4 py-2 text-base font-extrabold text-[var(--paper-ink)]">
+              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[var(--accent-rose)]" />
+              Curators you follow
+            </span>
+          </div>
+          <div className="mt-6">
+            <Link
+              href={viewer ? "/my-kilig" : "/my-kilig/signin"}
+              className="inline-block rounded-full bg-[var(--accent)] px-7 py-4 text-base font-extrabold text-white transition-colors hover:bg-[#ff557f]"
+            >
+              {viewer ? "Open My Kilig →" : "Start your Kilig →"}
+            </Link>
+          </div>
           {!curator && (
             <p className="mt-4 text-base leading-relaxed">
               <Link href="/claim" className="font-semibold text-[var(--accent)] underline underline-offset-2">
@@ -115,7 +155,9 @@ export async function HomeMyKiligSection({
           )}
         </header>
 
-        <nav aria-label="My Kilig sections" className="mb-10 flex flex-wrap gap-2">
+        {viewer && hasContent && (
+          <>
+            <nav aria-label="My Kilig sections" className="mb-10 flex flex-wrap gap-2">
           {TABS.map((t) => (
             <Link
               key={t.value}
@@ -137,25 +179,7 @@ export async function HomeMyKiligSection({
 
         {tab === "curators" && (
           <>
-            {!viewer ? (
-              <section className="mb-10 max-w-2xl rounded-2xl border border-[var(--paper-line)] bg-white p-6">
-                <p className="mb-2 text-lg font-semibold text-[var(--paper-ink)]">
-                  Sign in to see the curators you follow.
-                </p>
-                <p className="text-base leading-relaxed text-[var(--paper-muted)]">
-                  Curators are the people whose taste you trust — follow one and their recommendations
-                  show up here, in their own words.{" "}
-                  <Link href="/my-kilig/signin" className="font-semibold text-[var(--accent)] underline underline-offset-2">
-                    Sign in to My Kilig
-                  </Link>{" "}
-                  to start, or{" "}
-                  <Link href="/kilig/curators" className="font-semibold text-[var(--accent)] underline underline-offset-2">
-                    browse the curators
-                  </Link>
-                  .
-                </p>
-              </section>
-            ) : curatorFeed.length === 0 ? (
+            {curatorFeed.length === 0 ? (
               <section className="mb-10 max-w-2xl rounded-2xl border border-[var(--paper-line)] bg-white p-6">
                 <p className="mb-2 text-lg font-semibold text-[var(--paper-ink)]">
                   You&apos;re not following any curators yet.
@@ -189,116 +213,88 @@ export async function HomeMyKiligSection({
 
         {tab === "diary" && (
           <>
-            {!viewer ? (
+            {diaryIsEmpty && (
               <section className="mb-10 max-w-2xl rounded-2xl border border-[var(--paper-line)] bg-white p-6">
-                <p className="mb-2 text-lg font-semibold text-[var(--paper-ink)]">Sign in to see your diary.</p>
-                <p className="text-base leading-relaxed text-[var(--paper-muted)]">
-                  Your Continue Watching, Queued, Finished and Dropped lists live here, private to you.{" "}
-                  <Link href="/my-kilig/signin" className="font-semibold text-[var(--accent)] underline underline-offset-2">
-                    Sign in to My Kilig
-                  </Link>
-                  .
+                <p className="mb-2 text-lg font-semibold text-[var(--paper-ink)]">Nothing on your shelf yet.</p>
+                <p className="mb-3 text-base leading-relaxed text-[var(--paper-muted)]">
+                  Open any title and tap Watching or Queued, check in the episode you&apos;re on, or
+                  follow it to hear when new episodes land.{" "}
+                  <Link href="/kilig" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+                    Browse the catalogue
+                  </Link>{" "}
+                  to start.
                 </p>
+                {kipenzi && (
+                  <p className="text-base leading-relaxed text-[var(--paper-muted)]">
+                    A good first follow:{" "}
+                    <Link href={`/title/${kipenzi.id}`} className="font-semibold text-[var(--accent)] underline underline-offset-2">
+                      Kipenzi, Inc.
+                    </Link>{" "}
+                    — Veereel&apos;s first native show, dropping episodes on Instagram.
+                  </p>
+                )}
               </section>
-            ) : (
-              <>
-                {diaryIsEmpty && (
-                  <section className="mb-10 max-w-2xl rounded-2xl border border-[var(--paper-line)] bg-white p-6">
-                    <p className="mb-2 text-lg font-semibold text-[var(--paper-ink)]">Nothing on your shelf yet.</p>
-                    <p className="mb-3 text-base leading-relaxed text-[var(--paper-muted)]">
-                      Open any title and tap Watching or Queued, check in the episode you&apos;re on, or
-                      follow it to hear when new episodes land.{" "}
-                      <Link href="/kilig" className="font-semibold text-[var(--accent)] underline underline-offset-2">
-                        Browse the catalogue
-                      </Link>{" "}
-                      to start.
-                    </p>
-                    {kipenzi && (
-                      <p className="text-base leading-relaxed text-[var(--paper-muted)]">
-                        A good first follow:{" "}
-                        <Link href={`/title/${kipenzi.id}`} className="font-semibold text-[var(--accent)] underline underline-offset-2">
-                          Kipenzi, Inc.
-                        </Link>{" "}
-                        — Veereel&apos;s first native show, dropping episodes on Instagram.
-                      </p>
-                    )}
-                  </section>
-                )}
-                {watching.length > 0 && (
-                  <TitleRail
-                    tone="paper"
-                    eyebrow="Continue watching"
-                    titles={watching.map((entry) => ({ ...entry.title, matchedOn: progressLine(entry) }))}
-                  />
-                )}
-                {queued.length > 0 && (
-                  <TitleRail
-                    tone="paper"
-                    eyebrow="Queued"
-                    titles={queued.map((entry) => ({ ...entry.title, matchedOn: costLine(entry) }))}
-                  />
-                )}
-                {finished.length > 0 && (
-                  <TitleRail
-                    tone="paper"
-                    eyebrow="Finished"
-                    titles={finished.map((entry) => ({ ...entry.title, matchedOn: costLine(entry) }))}
-                  />
-                )}
-                {dropped.length > 0 && (
-                  <TitleRail
-                    tone="paper"
-                    eyebrow="Dropped"
-                    titles={dropped.map((entry) => ({ ...entry.title, matchedOn: costLine(entry) }))}
-                  />
-                )}
-              </>
+            )}
+            {watching.length > 0 && (
+              <TitleRail
+                tone="paper"
+                eyebrow="Continue watching"
+                titles={watching.map((entry) => ({ ...entry.title, matchedOn: progressLine(entry) }))}
+              />
+            )}
+            {queued.length > 0 && (
+              <TitleRail
+                tone="paper"
+                eyebrow="Queued"
+                titles={queued.map((entry) => ({ ...entry.title, matchedOn: costLine(entry) }))}
+              />
+            )}
+            {finished.length > 0 && (
+              <TitleRail
+                tone="paper"
+                eyebrow="Finished"
+                titles={finished.map((entry) => ({ ...entry.title, matchedOn: costLine(entry) }))}
+              />
+            )}
+            {dropped.length > 0 && (
+              <TitleRail
+                tone="paper"
+                eyebrow="Dropped"
+                titles={dropped.map((entry) => ({ ...entry.title, matchedOn: costLine(entry) }))}
+              />
             )}
           </>
         )}
 
         {tab === "shelves" && (
-          <>
-            {!viewer ? (
-              <section className="mb-10 max-w-2xl rounded-2xl border border-[var(--paper-line)] bg-white p-6">
-                <p className="mb-2 text-lg font-semibold text-[var(--paper-ink)]">Sign in to see your shelves.</p>
-                <p className="text-base leading-relaxed text-[var(--paper-muted)]">
-                  Shelves are your own collections of titles, shareable by link when you choose.{" "}
-                  <Link href="/my-kilig/signin" className="font-semibold text-[var(--accent)] underline underline-offset-2">
-                    Sign in to My Kilig
-                  </Link>
-                  .
-                </p>
-              </section>
-            ) : (
-              <section className="mb-10">
-                <div className="mb-1 flex items-center gap-3">
-                  <span aria-hidden="true" className="h-7 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
-                  <h3 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none tracking-wide text-[var(--paper-ink)] sm:text-3xl">
-                    My shelves
-                  </h3>
-                </div>
-                {shelves.length > 0 && (
-                  <ul className="mb-4 mt-3 space-y-2 pl-[18px]">
-                    {shelves.map((shelf) => (
-                      <li key={shelf.id} className="text-base text-[var(--paper-muted)]">
-                        <Link
-                          href={`/my-kilig/shelves/${shelf.id}`}
-                          className="font-semibold text-[var(--paper-ink)] underline decoration-[var(--paper-line)] underline-offset-2 hover:text-[var(--accent)]"
-                        >
-                          {shelf.name}
-                        </Link>{" "}
-                        · {shelf.itemCount} title{shelf.itemCount === 1 ? "" : "s"}
-                        {shelf.shareToken && <span> · shared by link</span>}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <div className="max-w-md pl-[18px]">
-                  <MyKiligCreateShelfForm />
-                </div>
-              </section>
+          <section className="mb-10">
+            <div className="mb-1 flex items-center gap-3">
+              <span aria-hidden="true" className="h-7 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+              <h3 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none tracking-wide text-[var(--paper-ink)] sm:text-3xl">
+                My shelves
+              </h3>
+            </div>
+            {shelves.length > 0 && (
+              <ul className="mb-4 mt-3 space-y-2 pl-[18px]">
+                {shelves.map((shelf) => (
+                  <li key={shelf.id} className="text-base text-[var(--paper-muted)]">
+                    <Link
+                      href={`/my-kilig/shelves/${shelf.id}`}
+                      className="font-semibold text-[var(--paper-ink)] underline decoration-[var(--paper-line)] underline-offset-2 hover:text-[var(--accent)]"
+                    >
+                      {shelf.name}
+                    </Link>{" "}
+                    · {shelf.itemCount} title{shelf.itemCount === 1 ? "" : "s"}
+                    {shelf.shareToken && <span> · shared by link</span>}
+                  </li>
+                ))}
+              </ul>
             )}
+            <div className="max-w-md pl-[18px]">
+              <MyKiligCreateShelfForm />
+            </div>
+          </section>
+        )}
           </>
         )}
       </div>

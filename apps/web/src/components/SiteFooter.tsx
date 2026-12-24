@@ -20,8 +20,8 @@ const FOOTER_LINKS = [
 export function SiteFooter({ children }: { children?: React.ReactNode }) {
   return (
     <footer className="mt-14 border-t border-[var(--border)] pb-28 pt-10 sm:pb-10">
-      <p aria-hidden="true" className="display text-outline mb-8 text-center text-[clamp(72px,17.5vw,270px)] leading-none">
-        Veereel<span className="text-[var(--accent)] [-webkit-text-stroke:0px]">*</span>
+      <p aria-hidden="true" className="mb-8 text-center text-[clamp(56px,13vw,200px)] font-black leading-none tracking-tight text-[var(--accent-marigold)]">
+        VEEREEL.TV
       </p>
       <p className="mb-4 text-base font-semibold text-[var(--text-muted)]">
         Veereel — the cable guide for vertical micro-drama. Feel it in ninety seconds.
