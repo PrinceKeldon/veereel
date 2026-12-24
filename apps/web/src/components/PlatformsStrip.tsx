@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { PlatformCount } from "@/lib/platforms";
 
@@ -14,10 +15,14 @@ import type { PlatformCount } from "@/lib/platforms";
  * not a flat bar or a bordered card: translucent, backdrop-blurred,
  * soft shadow, so the strip floats above the page surface.
  *
- * Platform names are plain text, never links — Availability.platform
- * is a free string, not a Platform FK, so /platform/[slug] would
- * 404 for a name with no Platform row. Counts are the live merged
- * counts from the catalogue (see lib/platforms.ts).
+ * It behaves like the Browse All Titles platform filter: tapping a
+ * platform takes you to the filtered titles
+ * (/titles?platform=...), which matches the name case-insensitively
+ * via canonicalPlatformName — so the rows are links, not plain
+ * text. (They are not /platform/[slug] links: Availability.platform
+ * is a free string, not a Platform FK, so that route would 404 for
+ * a name with no Platform row.) Counts are the live merged counts
+ * from the catalogue (see lib/platforms.ts).
  */
 export function PlatformsStrip({ platforms }: { platforms: PlatformCount[] }) {
   const [expanded, setExpanded] = useState(false);
@@ -86,14 +91,16 @@ export function PlatformsStrip({ platforms }: { platforms: PlatformCount[] }) {
             >
               <ul className="space-y-1">
                 {platforms.map((p) => (
-                  <li
-                    key={p.platform}
-                    className="flex items-center justify-between gap-3 rounded-full bg-white/[0.06] px-4 py-2 text-[15px] font-bold text-white"
-                  >
-                    <span>{p.platform}</span>
-                    <span className="font-extrabold text-white/60">
-                      {p.count} title{p.count === 1 ? "" : "s"}
-                    </span>
+                  <li key={p.platform}>
+                    <Link
+                      href={`/titles?platform=${encodeURIComponent(p.platform)}`}
+                      className="flex items-center justify-between gap-3 rounded-full bg-white/[0.06] px-4 py-2 text-[15px] font-bold text-white transition-colors hover:bg-white/[0.12]"
+                    >
+                      <span>{p.platform}</span>
+                      <span className="font-extrabold text-white/60">
+                        {p.count} title{p.count === 1 ? "" : "s"}
+                      </span>
+                    </Link>
                   </li>
                 ))}
               </ul>
