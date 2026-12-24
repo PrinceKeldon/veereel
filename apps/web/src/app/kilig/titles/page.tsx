@@ -5,6 +5,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSiteUrl } from "@/lib/site";
 import { findChip } from "@/lib/moodChips";
+import { canonicalPlatformName, mergePlatformCounts } from "@/lib/platforms";
 import { MoodChipBar } from "@/components/MoodChipBar";
 import { TitleCard } from "@/components/TitleCard";
 
@@ -16,11 +17,12 @@ export const metadata: Metadata = {
 };
 
 interface BrowseAllPageProps {
-  searchParams: Promise<{ mood?: string }>;
+  searchParams: Promise<{ mood?: string; platform?: string }>;
 }
 
 export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps) {
   const params = await searchParams;
+  const platformRaw = params.platform?.trim() ?? "";
   const activeValues = params.mood?.split(",").filter(Boolean) ?? [];
   const activeChips = activeValues
     .map(findChip)
@@ -37,6 +39,37 @@ export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps
         : { tropeTags: { has: chip.value } },
     );
   }
+
+  // Platform filter (?platform=ReelShort): titles with an active
+  // availability row on that platform, matched case-insensitively
+  // ("goodShort" and "GoodShort" are one platform). Composes with
+  // the mood filter above — both narrow the same list.
+  const platformName = platformRaw ? canonicalPlatformName(platformRaw) : "";
+  if (platformName) {
+    where.availability = {
+      some: { isActive: true, platform: { equals: platformName, mode: "insensitive" } },
+    };
+  }
+
+  // Live per-platform counts for the filter row — same query as the
+  // homepage "Where to watch" strip, merged case-insensitively.
+  // Counts are catalogue-wide, like the search page's language
+  // counts, not narrowed by the mood filter.
+  const platformRows = await prisma.availability.groupBy({
+    by: ["platform"],
+    where: { isActive: true, title: { isPublished: true, curatorDraft: false } },
+    _count: { id: true },
+    orderBy: { _count: { id: "desc" } },
+  });
+  const platforms = mergePlatformCounts(platformRows);
+
+  const platformHref = (next: string | null) => {
+    const qs = new URLSearchParams();
+    if (activeValues.length) qs.set("mood", activeValues.join(","));
+    if (next) qs.set("platform", next);
+    const s = qs.toString();
+    return `/titles${s ? `?${s}` : ""}`;
+  };
 
   const titles = await prisma.title.findMany({
     include: { availability: { where: { isActive: true }, select: { platform: true } } },
@@ -84,10 +117,48 @@ export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps
 
       <MoodChipBar basePath="/titles" />
 
+      {/* Platform filter — single-select pills with live counts, in
+          the same style as the mood pills above. Links carry the
+          mood filter with them, and MoodChipBar preserves the
+          platform param the other way, so the two compose. */}
+      {platforms.length > 0 && (
+        <div className="mb-6 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by platform">
+          <span className="mr-1 text-[14.5px] font-extrabold text-[var(--text-muted)]">Platform:</span>
+          <Link
+            href={platformHref(null)}
+            aria-current={!platformName ? "true" : undefined}
+            className={`min-h-[34px] rounded-full px-3.5 py-1.5 text-[14.5px] font-extrabold transition-colors ${
+              !platformName
+                ? "bg-[var(--text)] text-[var(--bg)]"
+                : "border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text)] hover:text-[var(--text)]"
+            }`}
+          >
+            Any
+          </Link>
+          {platforms.map((p) => {
+            const isActive = platformName.toLowerCase() === p.platform.toLowerCase();
+            return (
+              <Link
+                key={p.platform}
+                href={platformHref(p.platform)}
+                aria-current={isActive ? "true" : undefined}
+                className={`min-h-[34px] rounded-full px-3.5 py-1.5 text-[14.5px] font-extrabold transition-colors ${
+                  isActive
+                    ? "bg-[var(--text)] text-[var(--bg)]"
+                    : "border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text)] hover:text-[var(--text)]"
+                }`}
+              >
+                {p.platform} ({p.count})
+              </Link>
+            );
+          })}
+        </div>
+      )}
+
       {titles.length === 0 && (
         <p className="text-[var(--text-muted)]">
-          {activeChips.length
-            ? "No titles match those moods yet. Try removing a chip, or check back soon."
+          {platformName || activeChips.length
+            ? "No titles match that filter yet. Try removing it, or check back soon."
             : "No titles yet — check back soon."}
         </p>
       )}
@@ -96,6 +167,7 @@ export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps
         <>
           <p className="mb-4 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
             {titles.length} title{titles.length === 1 ? "" : "s"}
+            {platformName ? ` on ${platformName}` : ""}
             {activeChips.length
               ? ` matching ${activeChips.map((c) => c.label.toLowerCase()).join(" or ")}`
               : ""}{" "}
