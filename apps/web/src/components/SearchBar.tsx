@@ -36,7 +36,7 @@ export function SearchBar({
             name="q"
             defaultValue={defaultValue}
             placeholder="Search..."
-            className="w-full bg-transparent text-base text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none"
+            className="w-full min-w-0 bg-transparent text-base text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           <button
             type="submit"

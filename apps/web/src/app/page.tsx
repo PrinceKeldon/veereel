@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import {
@@ -89,6 +90,10 @@ export default async function Home({ searchParams }: LandingPageProps) {
           opens the page instead, and appears nowhere else below. */}
       <Suspense fallback={null}>
         <FeaturedTakeoverSection />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <CatalogueCountLine />
       </Suspense>
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading trending...</p>}>
@@ -211,6 +216,34 @@ async function newestPublished(take = 10) {
   });
 }
 
+async function CatalogueCountLine() {
+  // The live published-title count belongs here, on the homepage —
+  // not on Kilig (see the /kilig hero rework, which dropped the
+  // stats row). Both figures are counted live from the catalogue,
+  // never typed in; the platform count merges case variants the
+  // same way the platforms strip does.
+  const [titleCount, platformRows] = await Promise.all([
+    prisma.title.count({ where: { isPublished: true, curatorDraft: false } }),
+    prisma.availability.groupBy({
+      by: ["platform"],
+      where: { isActive: true, title: { isPublished: true, curatorDraft: false } },
+      _count: { id: true },
+    }),
+  ]);
+  const platformCount = mergePlatformCounts(platformRows).length;
+  if (titleCount === 0) return null;
+  return (
+    <p className="mb-16 text-lg text-[var(--text-muted)] sm:mb-20">
+      <span className="font-extrabold text-[var(--text)]">{titleCount.toLocaleString("en-US")} titles</span>
+      {platformCount > 0 && <> across {platformCount} platforms</>}
+      {" — "}
+      <Link href="/titles" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+        Browse all titles →
+      </Link>
+    </p>
+  );
+}
+
 async function TrendingRail() {
   // Public external chart, NOT Veereel's own clicks (there is no
   // traffic yet to measure): the Vertical 52 top 10, 17 Dec 2026
@@ -240,6 +273,13 @@ async function TrendingRail() {
       note={TRENDING_NOW_SOURCE}
       ranked
       belowHeading={<MoodChipBar />}
+      footer={
+        <p className="mt-4 text-lg">
+          <Link href="/titles" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+            Browse all titles →
+          </Link>
+        </p>
+      }
     />
   );
 }
