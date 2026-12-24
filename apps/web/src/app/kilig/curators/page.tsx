@@ -2,45 +2,72 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getCuratorDirectory } from "@/lib/curator-actions";
 import { CuratorAvatar } from "@/components/CuratorAvatar";
+import { ViewerFollowCuratorButton } from "@/components/ViewerFollowCuratorButton";
+import { getViewerSession } from "@/lib/my-kilig/session";
+import { getViewerCuratorFollows } from "@/lib/my-kilig/viewer-data";
+import { SiteNav } from "@/components/SiteNav";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export const metadata: Metadata = { title: "Curators" };
 
-// The directory is a shelf of people, not a database list — each entry
-// leads with the curator's face (avatar or initials fallback), then
-// their name and one-line bio, then their scale in the small mono
-// metadata line, then their collections shown as visual cards with
-// thumbnail images. See CURATOR_REDESIGN_PLAN.md's visual-hierarchy rules.
+export const dynamic = "force-dynamic"; // the directory is live data — curators appear as they claim names, and the viewer's follow state is per-session
+
+// The directory is a shelf of people, not a database list — new
+// look: giant-name rows (Anton first name with a pink asterisk,
+// taste line, scale) separated by hairline dividers, each curator's
+// collections below as thumbnail cards. The follow pill is the
+// viewer's own (ViewerFollowCuratorButton): a signed-in viewer
+// follows from here, and a signed-out visitor gets sent to sign in
+// on tap. The curator→curator FollowButton is a different mechanic
+// and doesn't belong on these rows.
 export default async function CuratorsPage() {
   const curators = await getCuratorDirectory();
+  // The viewer's own follows, for the pill state — [] when signed
+  // out, and [] when the follow tables don't exist yet (migration
+  // not applied), so the directory never 500s on a preview.
+  const viewer = await getViewerSession();
+  const followedIds = new Set(
+    viewer ? (await getViewerCuratorFollows(viewer.id)).map((f) => f.curator.id) : [],
+  );
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-14 pb-20">
-      <p className="mb-1 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">Kilig</p>
-      <h1 className="mb-2 font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)]">
-        Curators
-      </h1>
-      <p className="mb-10 text-sm text-[var(--text-muted)]">
-        People building taste-based Collections of vertical dramas. Click a collection to explore — follow curators whose taste matches yours.
-      </p>
+    <main className="mx-auto max-w-6xl px-4 pb-28 sm:pb-16">
+      <SiteNav />
+
+      <div className="mb-10 mt-4">
+        <h1 className="display h-display-section mb-4 text-[var(--text)]">
+          Curators<span className="text-[var(--accent)]">*</span>
+        </h1>
+        <p className="max-w-xl text-lg leading-relaxed text-[var(--text-muted)]">
+          People building taste-based Collections of vertical dramas. Follow a curator and their shelf moves
+          into your Kilig — click a collection to explore.
+        </p>
+      </div>
 
       {curators.length === 0 ? (
-        <p className="text-[var(--text-muted)]">No curators yet — be the first.</p>
+        <p className="text-lg text-[var(--text-muted)]">No curators yet — be the first.</p>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div>
           {curators.map((curator) => (
-            <div key={curator.id} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-              {/* Curator header */}
-              <Link
-                href={`/curator/${curator.displayName}`}
-                className="group flex items-center gap-4 transition-colors hover:text-[var(--accent-marigold)]"
-              >
-                <CuratorAvatar displayName={curator.displayName} avatarUrl={curator.avatarUrl} size={56} />
-                <div className="min-w-0">
-                  <p className="truncate font-[var(--font-display)] text-lg text-[var(--text)] transition-colors group-hover:text-[var(--accent-marigold)]">
-                    {curator.displayName}
-                  </p>
-                  {curator.bio && <p className="truncate text-sm text-[var(--text-muted)]">{curator.bio}</p>}
-                  <p className="mt-1 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
+            <article key={curator.id} className="border-t border-[var(--line)] py-8 first:border-t-0 first:pt-0">
+              <div className="flex flex-wrap items-center gap-5">
+                <CuratorAvatar displayName={curator.displayName} avatarUrl={curator.avatarUrl} size={64} />
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/curator/${curator.displayName}`}
+                    className="group inline-block transition-colors hover:text-[var(--accent)]"
+                  >
+                    <h2 className="display text-[clamp(38px,6.5vw,76px)] leading-none text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                      {curator.displayName.split(" ")[0]}
+                      <span className="text-[var(--accent)]">*</span>
+                    </h2>
+                  </Link>
+                  {curator.bio && (
+                    <p className="mt-2 max-w-[300px] text-[17px] font-bold leading-snug text-[var(--text-muted)]">
+                      {curator.bio}
+                    </p>
+                  )}
+                  <p className="mt-2 text-[15px] font-bold text-[var(--text-muted)]">
                     {curator.followers.count === null
                       ? "New curator"
                       : `${curator.followers.count} follower${curator.followers.count === 1 ? "" : "s"}`}
@@ -48,37 +75,39 @@ export default async function CuratorsPage() {
                     {curator._count.collections} Collection{curator._count.collections === 1 ? "" : "s"}
                   </p>
                 </div>
-              </Link>
+                <ViewerFollowCuratorButton
+                  curatorId={curator.id}
+                  initialFollowing={followedIds.has(curator.id)}
+                  tone="dark"
+                />
+              </div>
 
-              {/* Collections with thumbnails */}
               {curator.collections && curator.collections.length > 0 ? (
-                <div className="mt-4 space-y-2">
+                <div className="mt-6 space-y-2">
                   {curator.collections.slice(0, 3).map((collection) => (
                     <Link
                       key={collection.id}
                       href={`/collection/${collection.id}`}
-                      className="group flex gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] p-2.5 transition-colors hover:border-[var(--accent-marigold)]"
+                      className="group flex gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 transition-colors hover:border-[var(--accent)]"
                     >
-                      {/* Thumbnail image */}
-                      <div className="flex-shrink-0">
+                      <div className="shrink-0">
                         {collection.items[0]?.title?.coverImageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- external, unoptimized producer art
                           <img
                             src={collection.items[0].title.coverImageUrl}
                             alt={collection.name}
-                            className="h-16 w-12 rounded object-cover"
+                            className="h-[84px] w-14 rounded-lg object-cover"
                           />
                         ) : (
-                          <div className="h-16 w-12 rounded bg-[var(--border)]" />
+                          <div className="h-[84px] w-14 rounded-lg bg-[var(--border)]" />
                         )}
                       </div>
-
-                      {/* Collection info */}
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold text-[var(--text)] transition-colors group-hover:text-[var(--accent-marigold)]">
+                        <p className="truncate text-base font-bold text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
                           {collection.name}
                         </p>
                         {collection.description && (
-                          <p className="mt-0.5 line-clamp-2 text-xs text-[var(--text-muted)]">
+                          <p className="mt-1 line-clamp-2 text-[15px] leading-snug text-[var(--text-muted)]">
                             {collection.description}
                           </p>
                         )}
@@ -86,18 +115,20 @@ export default async function CuratorsPage() {
                     </Link>
                   ))}
                   {curator.collections.length > 3 && (
-                    <p className="text-xs text-[var(--text-muted)]">
+                    <p className="text-[15px] font-bold text-[var(--text-muted)]">
                       +{curator.collections.length - 3} more collection{curator.collections.length - 3 === 1 ? "" : "s"}
                     </p>
                   )}
                 </div>
               ) : (
-                <p className="mt-4 text-xs text-[var(--text-muted)]">No collections yet</p>
+                <p className="mt-6 text-[15px] font-bold text-[var(--text-muted)]">No collections yet</p>
               )}
-            </div>
+            </article>
           ))}
         </div>
       )}
+
+      <SiteFooter />
     </main>
   );
 }

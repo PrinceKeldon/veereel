@@ -215,11 +215,13 @@ model Viewer {
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
 
-  magicLinkTokens MagicLinkToken[]
-  sessions        ViewerSession[]
-  watchStates     WatchState[]
-  follows         TitleFollow[]
-  shelves         ViewerShelf[]
+  magicLinkTokens     MagicLinkToken[]
+  sessions            ViewerSession[]
+  watchStates         WatchState[]
+  follows             TitleFollow[]
+  shelves             ViewerShelf[]
+  curatorFollows      ViewerCuratorFollow[]
+  collectionItemLikes ViewerCollectionItemLike[]
 
   @@map("viewers")
 }
@@ -345,6 +347,39 @@ model ViewerShelfItem {
   @@unique([shelfId, titleId])
   @@index([titleId])
   @@map("viewer_shelf_items")
+}
+
+// My Kilig "Curators I follow" — a viewer (not a curator) following
+// a curator, and a viewer liking one curator's pick. Follow is
+// curator↔curator only, and CollectionItemLike is curator-scoped, so
+// viewers need their own tables; the like count a post shows is the
+// sum of both tables. See the migration
+// 20261223220000_add_viewer_curator_follows.
+model ViewerCuratorFollow {
+  id        String   @id @default(uuid())
+  viewerId  String   @map("viewer_id")
+  viewer    Viewer   @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  curatorId String   @map("curator_id")
+  curator   Curator  @relation(fields: [curatorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([viewerId, curatorId])
+  @@index([viewerId])
+  @@index([curatorId])
+  @@map("viewer_curator_follows")
+}
+
+model ViewerCollectionItemLike {
+  id               String         @id @default(uuid())
+  viewerId         String         @map("viewer_id")
+  viewer           Viewer         @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  collectionItemId String         @map("collection_item_id")
+  collectionItem   CollectionItem @relation(fields: [collectionItemId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now()) @map("created_at")
+
+  @@unique([viewerId, collectionItemId])
+  @@index([collectionItemId])
+  @@map("viewer_collection_item_likes")
 }
 
 // Verified org identity — ReelShort, DramaBox, etc. Deliberately a
@@ -788,6 +823,7 @@ model Curator {
 
   collectionLikes     CollectionLike[]
   collectionItemLikes CollectionItemLike[]
+  viewerFollowers     ViewerCuratorFollow[]
 
   // Titles this curator brought into the catalogue via "Add a title
   // not on Kilig" (see submitTitleFromLink() in curator-actions.ts) —
@@ -859,6 +895,7 @@ model CollectionItem {
   createdAt    DateTime   @default(now()) @map("created_at")
 
   likes        CollectionItemLike[]
+  viewerLikes  ViewerCollectionItemLike[]
 
   @@unique([collectionId, titleId])
   @@index([titleId])

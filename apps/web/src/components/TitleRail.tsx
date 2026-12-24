@@ -1,14 +1,9 @@
+import type { ReactNode } from "react";
 import type { Title } from "@/generated/prisma/client";
 import { TitleCard } from "@/components/TitleCard";
 
 interface TitleRailProps {
   eyebrow: string;
-  // A logo to render before the eyebrow text — used specifically for
-  // platform-attributed rails (a partner's own page masthead, and a
-  // future "Fresh from our partners" homepage rail) so the platform
-  // gets actual brand presence rather than a plain text credit line.
-  // See PARTNER_PUBLISHING_PLAN.md.
-  eyebrowLogoUrl?: string;
   titles: Array<
     Pick<Title, "id" | "name" | "language" | "moodTags" | "tropeTags" | "coverImageUrl" | "episodeCount" | "pacing"> & {
       // Active availability rows, when the caller's query included
@@ -42,32 +37,58 @@ interface TitleRailProps {
   // a number; per-title verified external figures ride on the cards'
   // matchedOn line instead (see HotRightNowRail / MostPlayedRail).
   note?: string;
+  // Giant outlined rank numbers on the cards (1-based, in rail
+  // order) — the Trending treatment from the new look. Only for
+  // rails where the order itself is the point.
+  ranked?: boolean;
+  // Optional content between the heading and the rail — the
+  // Trending rail's mood-filter pills, which sit under the heading
+  // and above the cards in the mockup's order (heading → pills →
+  // rail).
+  belowHeading?: ReactNode;
+  // The surface the rail sits on. "dark" is the discovery side;
+  // "paper" is My Kilig's light dashboard, where the header text
+  // must read in paper ink instead of near-white. The poster art is
+  // identical on both; the caption below each poster (title, meta)
+  // adapts to the tone via TitleCard's tone prop.
+  tone?: "dark" | "paper";
 }
 
-export function TitleRail({ eyebrow, eyebrowLogoUrl, titles, badge, note }: TitleRailProps) {
+/**
+ * The poster rail — new look: a huge Anton heading, the honest note
+ * right-aligned beside it, then a horizontal snap rail of poster
+ * cards with a sliver of the next tile peeking in. No card chrome
+ * anywhere — the covers do the work. The heading stands alone: no
+ * small eyebrow label above it.
+ */
+export function TitleRail({ eyebrow, titles, badge, note, ranked = false, tone = "dark", belowHeading }: TitleRailProps) {
   if (titles.length === 0) return null;
 
+  const headingClass = tone === "paper" ? "text-[var(--paper-ink)]" : "text-[var(--text)]";
+  const noteClass = tone === "paper" ? "text-[var(--paper-muted)]" : "text-[var(--text-muted)]";
+
   return (
-    <section className="mb-10">
-      <div className="mb-1 flex items-center gap-3">
-        <span aria-hidden="true" className="h-7 w-1.5 shrink-0 rounded-full bg-[var(--accent-marigold)]" />
-        {eyebrowLogoUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- platform-provided logo (data URI or URL)
-          <img src={eyebrowLogoUrl} alt="" className="h-6 w-auto max-w-[5rem] object-contain" />
-        )}
-        <h2 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none tracking-wide text-[var(--text)] sm:text-3xl">
-          {eyebrow}
-        </h2>
+    <section className="mb-16 sm:mb-20">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className={`display h-display-section ${headingClass}`}>
+            {eyebrow}
+            <span className="text-[var(--accent)]">*</span>
+          </h2>
+        </div>
+        {note && <p className={`max-w-[380px] text-base leading-relaxed ${noteClass}`}>{note}</p>}
       </div>
-      {note && <p className="mb-3 pl-[18px] text-sm leading-relaxed text-[var(--text-muted)]">{note}</p>}
-      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:thin]">
-        {titles.map((title) => (
+      {belowHeading}
+      <div className="flex snap-x snap-mandatory items-start gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {titles.map((title, i) => (
           <TitleCard
             key={title.id}
             title={title}
             matchScore={title.matchScore}
             badge={title.badge ?? badge}
             matchedOn={title.matchedOn}
+            rank={ranked ? i + 1 : undefined}
+            tone={tone}
           />
         ))}
       </div>

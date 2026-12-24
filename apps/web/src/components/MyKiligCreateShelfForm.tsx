@@ -43,16 +43,16 @@ export function MyKiligCreateShelfForm() {
         onChange={(event) => setName(event.target.value)}
         placeholder="Name a new shelf…"
         aria-label="New shelf name"
-        className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-marigold)] focus:outline-none"
+        className="min-w-0 flex-1 rounded-xl border border-[var(--paper-line)] bg-white px-3 py-2 text-base text-[var(--paper-ink)] placeholder:text-[var(--paper-muted)] focus:border-[var(--accent)] focus:outline-none"
       />
       <button
         type="submit"
         disabled={busy || !name.trim()}
-        className="rounded-xl bg-[var(--accent-marigold)] px-4 py-2 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 disabled:opacity-50"
+        className="rounded-xl bg-[var(--accent)] px-4 py-2 text-base font-extrabold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
       >
         {busy ? "Creating…" : "Create shelf"}
       </button>
-      {error && <p className="w-full text-sm text-[var(--accent-rose)]">{error}</p>}
+      {error && <p className="w-full text-base text-[var(--accent-rose)]">{error}</p>}
     </form>
   );
 }

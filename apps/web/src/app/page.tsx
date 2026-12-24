@@ -1,33 +1,33 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import type { Title } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   TRENDING_NOW,
   TRENDING_NOW_SOURCE,
   MOST_VIEWED_THIS_WEEK,
   MOST_VIEWED_SOURCE,
-  normalizeTitleName,
-  type ExternalTrendEntry,
 } from "@/lib/externalTrends";
+import { titlesInChartOrder, tagMap, figureAsBadge } from "@/lib/chartTitles";
 import { HOT_RIGHT_NOW, HOT_RIGHT_NOW_SOURCE } from "@/lib/hotRightNow";
 import { MOST_PLAYED_ALL_TIME, MOST_PLAYED_SOURCE } from "@/lib/mostPlayed";
-import { HOT_SLIDE_STAT, TRENDING_SLIDE_STAT, mostPlayedSlideStat } from "@/lib/heroSlides";
-import type { HeroTitle } from "@/lib/hero";
-import { HomeHero } from "@/components/HomeHero";
 import { MOOD_CHIPS, DEFAULT_MOODS, findChip } from "@/lib/moodChips";
 import { mergePlatformCounts } from "@/lib/platforms";
+import { PlatformsStrip } from "@/components/PlatformsStrip";
 import { peekSessionId } from "@/lib/session";
 import {
   getPersonalisedRecommendations,
   getSessionActivitySummary,
 } from "@/lib/personalisation";
 import { clearMyHistory } from "@/lib/actions";
+import { getViewerSession } from "@/lib/my-kilig/session";
+import { getViewerWatchStates } from "@/lib/my-kilig/viewer-data";
 import { MoodChipBar } from "@/components/MoodChipBar";
 import { TitleRail } from "@/components/TitleRail";
+import { ContinueWatchingCard } from "@/components/ContinueWatchingCard";
+import { FeaturedTakeover } from "@/components/FeaturedTakeover";
+import { HomeMyKiligSection, type HomeKiligTab } from "@/components/HomeMyKiligSection";
 import { SiteNav } from "@/components/SiteNav";
-import { SearchBar } from "@/components/SearchBar";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export const dynamic = "force-dynamic"; // rails depend on live interaction data
 
@@ -53,67 +53,58 @@ export const metadata: Metadata = {
 };
 
 interface LandingPageProps {
-  searchParams: Promise<{ mood?: string }>;
+  searchParams: Promise<{ mood?: string; kiligTab?: string }>;
 }
 
+/**
+ * The homepage — the approved new-look mockup's order, exactly:
+ * the Featured takeover as the hero (full-bleed, artwork-led —
+ * the rotating text-heavy hero is gone) → mood marquee →
+ * Trending Now (heading, small mood pills, ranked rail) → Keep
+ * Going → My Kilig (light paper, tabs + curator feed + curators
+ * list) → the rest of the rails (most played, most viewed, hot
+ * right now, latest drops, fandom, picked for you, mood rails) →
+ * footer. The "What drama is this?" search lives in the nav search
+ * box (as in the mockup) and on /kilig — no search header block
+ * here. No How It Works block — but its "Where to watch" platforms
+ * list is kept, as the folding floating-glass strip above the
+ * footer.
+ */
 export default async function Home({ searchParams }: LandingPageProps) {
   const params = await searchParams;
   const activeValues = params.mood?.split(",").filter(Boolean) ?? [];
   const activeChips = activeValues.map(findChip).filter((c): c is NonNullable<typeof c> => Boolean(c));
   const chipsToShow = activeChips.length ? activeChips : DEFAULT_MOODS;
+  const kiligTab: HomeKiligTab =
+    params.kiligTab === "diary" || params.kiligTab === "shelves" ? params.kiligTab : "curators";
+  const preservedQs = activeValues.length ? `mood=${activeValues.join(",")}` : "";
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 pb-16">
-      <SiteNav />
+    <main className="mx-auto max-w-6xl px-4 pb-28 sm:pb-16">
+      <SiteNav overlay />
+
+      {/* The Featured takeover IS the hero — full-bleed,
+          artwork-led. The rotating HomeHero slides were text-heavy
+          and that is not the mockup's hero; the featured takeover
+          opens the page instead, and appears nowhere else below. */}
+      <Suspense fallback={null}>
+        <FeaturedTakeoverSection />
+      </Suspense>
+
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading trending...</p>}>
+        <TrendingRail />
+      </Suspense>
 
       <Suspense fallback={null}>
-        <PublicHero />
+        <ContinueWatchingRail />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <HomeMyKiligSection tab={kiligTab} preservedQs={preservedQs} />
       </Suspense>
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
         <MostPlayedRail />
-      </Suspense>
-
-      <header className="mb-10">
-        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.35em] text-[var(--text-muted)]">
-          Veereel.tv — the cable guide for micro-drama
-        </p>
-        <h1 className="mb-4 max-w-2xl break-words font-[var(--font-display)] text-[2.5rem] font-semibold uppercase leading-none text-[var(--text)] sm:text-5xl sm:leading-none">
-          What drama is this?
-        </h1>
-        <p className="mb-6 max-w-xl text-base leading-relaxed text-[var(--text-muted)]">
-          Describe the plot you half-remember — a runaway bride, a secret billionaire, a revenge arc — and
-          we&rsquo;ll match it against every title and synopsis in the guide.
-        </p>
-        <SearchBar />
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Link
-            href="/kilig"
-            className="inline-block rounded-full bg-[var(--accent-marigold)] px-7 py-3.5 text-sm font-bold tracking-wide text-[var(--bg)] transition-transform hover:scale-105"
-          >
-            Open Kilig — find your next obsession →
-          </Link>
-          <Link
-            href="/titles"
-            className="text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
-          >
-            Browse all titles →
-          </Link>
-        </div>
-      </header>
-
-      <MoodChipBar />
-
-      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
-        <PersonalisedRail />
-      </Suspense>
-
-      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
-        <NewestRail />
-      </Suspense>
-
-      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
-        <TrendingRail />
       </Suspense>
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
@@ -125,7 +116,15 @@ export default async function Home({ searchParams }: LandingPageProps) {
       </Suspense>
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
+        <NewestRail />
+      </Suspense>
+
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
         <FandomTrendingRail />
+      </Suspense>
+
+      <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
+        <PersonalisedRail />
       </Suspense>
 
       <Suspense fallback={<p className="text-[var(--text-muted)]">Loading...</p>}>
@@ -135,40 +134,14 @@ export default async function Home({ searchParams }: LandingPageProps) {
       </Suspense>
 
       <Suspense fallback={null}>
-        <HowItWorks />
+        <PlatformsStripSection />
       </Suspense>
 
-      <footer className="mt-14 border-t border-[var(--border)] pt-8">
-        <p className="mb-4 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
-          Veereel — the cable guide for vertical micro-drama
-        </p>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="Footer">
-          <Link href="/kilig" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Kilig
-          </Link>
-          <Link href="/titles" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Titles
-          </Link>
-          <Link href="/buzz" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Buzz
-          </Link>
-          <Link href="/curators" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Curators
-          </Link>
-          <Link href="/pitches" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Pitches
-          </Link>
-          <Link href="/pitch/new" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Pitch your story
-          </Link>
-          <Link href="/privacy" className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
-            Privacy — what we remember
-          </Link>
-        </nav>
+      <SiteFooter>
         <Suspense fallback={null}>
           <HistoryFooterNote />
         </Suspense>
-      </footer>
+      </SiteFooter>
     </main>
   );
 }
@@ -189,7 +162,7 @@ async function HistoryFooterNote() {
   if (summary.viewedTitles > 0)
     parts.push(`viewed ${summary.viewedTitles}`);
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--text-muted)]">
+    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-[var(--text-muted)]">
       <span>
         Picked for you is shaped by your visits here — {parts.join(", ")} — and stays on this device.
       </span>
@@ -246,60 +219,92 @@ async function TrendingRail() {
   // order, matched to the live catalogue by normalised name. No
   // rank, view count or chart presence is invented, and the rail is
   // never padded with newest titles to fill it.
+  //
+  // Mockup order: heading → small mood pills → ranked rail with the
+  // huge rank number overlays. The pills stay visible even when the
+  // chart itself is empty, so the filter never vanishes.
   const titles = await titlesInChartOrder(TRENDING_NOW);
+  if (titles.length === 0) {
+    return (
+      <section className="mb-16 sm:mb-20">
+        <MoodChipBar />
+      </section>
+    );
+  }
+
+  return (
+    <TitleRail
+      eyebrow="Trending now"
+      titles={titles}
+      badge="Trending"
+      note={TRENDING_NOW_SOURCE}
+      ranked
+      belowHeading={<MoodChipBar />}
+    />
+  );
+}
+
+async function ContinueWatchingRail() {
+  // My Kilig, on the homepage: a signed-in viewer's Continue
+  // Watching shelf sits in the mockup's Keep Going position.
+  // Renders nothing for anyone without a live session, and nothing
+  // when the viewer isn't mid-series on anything — an empty rail is
+  // a gap, not a placeholder. Same pattern as /kilig.
+  const viewer = await getViewerSession();
+  if (!viewer) return null;
+  const watching = (await getViewerWatchStates(viewer.id)).filter((w) => w.status === "WATCHING");
+  if (watching.length === 0) return null;
+
+  return (
+    <section className="mb-16 sm:mb-20">
+      <div className="mb-6">
+        <h2 className="display h-display-section text-[var(--text)]">
+          Keep going<span className="text-[var(--accent)]">*</span>
+        </h2>
+      </div>
+      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {watching.map((entry) => (
+          <ContinueWatchingCard key={entry.title.id} title={entry.title} currentEpisode={entry.currentEpisode} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const FEATURED_SELECT = {
+  id: true,
+  name: true,
+  synopsis: true,
+  coverImageUrl: true,
+  episodeCount: true,
+  moodTags: true,
+  tropeTags: true,
+} as const;
+
+async function FeaturedTakeoverSection() {
+  // The mockup's featured title, by name — The Missing Master Chef
+  // (65 episodes, settled from NetShort's own page). Never padded,
+  // never swapped for another title while the row exists. Falls back
+  // to a name-contains match, then to the Hot Right Now #1 (the
+  // /kilig takeover's pick), only if the row itself is missing.
+  const masterChef =
+    (await prisma.title.findFirst({
+      where: { name: "The Missing Master Chef", isPublished: true, curatorDraft: false },
+      select: FEATURED_SELECT,
+    })) ??
+    (await prisma.title.findFirst({
+      where: {
+        name: { contains: "Missing Master Chef", mode: "insensitive" },
+        isPublished: true,
+        curatorDraft: false,
+      },
+      select: FEATURED_SELECT,
+    }));
+  if (masterChef) return <FeaturedTakeover title={masterChef} />;
+
+  const titles = await titlesInChartOrder(HOT_RIGHT_NOW);
   if (titles.length === 0) return null;
-
-  return <TitleRail eyebrow="Trending now" titles={titles} badge="Trending" note={TRENDING_NOW_SOURCE} />;
-}
-
-async function titlesInChartOrder(
-  entries: Array<Pick<ExternalTrendEntry, "name" | "rank">>,
-  // Optional per-title tag, keyed by normalised name — the verified
-  // external figure for that card (e.g. "+3.9M views in 3 days",
-  // "789M plays"). Attached as TitleCard's matchedOn line, the same
-  // plumbing as the plot-search explanation; the Most Played and Hot
-  // Right Now rails move it into the card's pill instead (see
-  // figureAsBadge). A title with no entry in the map gets no tag: no
-  // figure is ever invented, and a card with no verified number
-  // shows no tag.
-  tagByName?: Map<string, string>,
-) {
-  // Fetch the catalogue rows for the chart titles, then restore chart
-  // order (Prisma's `in` filter doesn't guarantee it). A chart title
-  // with no published catalogue row is dropped, never invented.
-  const wanted = new Map(entries.map((e) => [normalizeTitleName(e.name), e.rank]));
-  const titles = await prisma.title.findMany({
-    include: { availability: { where: { isActive: true }, select: { platform: true } } },
-    where: { isPublished: true, curatorDraft: false },
-  });
-  const matched = titles.filter((t) => wanted.has(normalizeTitleName(t.name)));
-  matched.sort(
-    (a, b) =>
-      (wanted.get(normalizeTitleName(a.name)) ?? 999) - (wanted.get(normalizeTitleName(b.name)) ?? 999),
-  );
-  return matched.map((t): Title & { matchedOn?: string } => {
-    const tag = tagByName?.get(normalizeTitleName(t.name));
-    return tag ? { ...t, matchedOn: tag } : t;
-  });
-}
-
-/** Per-title tag map from a data file's entries: normalised name → exact card label. */
-function tagMap(entries: Array<{ name: string; tag?: string }>) {
-  return new Map(
-    entries.filter((e): e is { name: string; tag: string } => e.tag != null).map((e) => [normalizeTitleName(e.name), e.tag]),
-  );
-}
-
-/** Move each title's verified figure from the small matchedOn line
-    into the card's pill, and drop the line: the Most Played and Hot
-    Right Now rails carry their number in the tag itself, same pill
-    styling, just the figure as the text. A title with no verified
-    figure (The Heiress Strikes Back, +124M withheld — see
-    hotRightNow.ts) gets no pill at all. */
-function figureAsBadge(titles: Array<Title & { matchedOn?: string }>) {
-  return titles.map((t) =>
-    t.matchedOn ? { ...t, badge: t.matchedOn, matchedOn: undefined } : t,
-  );
+  return <FeaturedTakeover title={titles[0]} />;
 }
 
 async function MostPlayedRail() {
@@ -311,47 +316,6 @@ async function MostPlayedRail() {
   if (titles.length === 0) return null;
 
   return <TitleRail eyebrow="Most played of all time" titles={titles} note={MOST_PLAYED_SOURCE} />;
-}
-
-/** Narrow a full catalogue row to the fields the hero renders. */
-function toHeroTitle(t: Title, statLine: string): HeroTitle {
-  return {
-    id: t.id,
-    name: t.name,
-    synopsis: t.synopsis,
-    language: t.language,
-    moodTags: t.moodTags,
-    tropeTags: t.tropeTags,
-    coverImageUrl: t.coverImageUrl,
-    episodeCount: t.episodeCount,
-    pacing: t.pacing,
-    statLine,
-  };
-}
-
-async function PublicHero() {
-  // Chart-driven hero: the highest-ranked published title from each
-  // of the landing's three external charts — #1 Trending Now
-  // (Vertical 52), #1 Hot right now (3-day velocity), #1 Most played
-  // of all time. Never a static pick: the slides follow the chart
-  // data files, so they refresh whenever the daily discovery watch
-  // refreshes the charts. Taking [0] of the rank-ordered matches
-  // gives the next highest published title if a #1 is a draft or
-  // missing — nothing is ever added to the catalogue for this. A
-  // chart with no published title at all simply contributes no slide.
-  const [trending, hot, mostPlayed] = await Promise.all([
-    titlesInChartOrder(TRENDING_NOW),
-    titlesInChartOrder(HOT_RIGHT_NOW),
-    titlesInChartOrder(MOST_PLAYED_ALL_TIME, tagMap(MOST_PLAYED_ALL_TIME)),
-  ]);
-  const slides: HeroTitle[] = [];
-  if (trending[0]) slides.push(toHeroTitle(trending[0], TRENDING_SLIDE_STAT));
-  if (hot[0]) slides.push(toHeroTitle(hot[0], HOT_SLIDE_STAT));
-  const topPlayed = mostPlayed[0];
-  if (topPlayed?.matchedOn) slides.push(toHeroTitle(topPlayed, mostPlayedSlideStat(topPlayed.matchedOn)));
-  if (slides.length === 0) return null;
-
-  return <HomeHero titles={slides} ariaLabel="Featured on Veereel" />;
 }
 
 async function HotRightNowRail() {
@@ -437,17 +401,15 @@ async function MoodRail({ chip }: { chip: (typeof MOOD_CHIPS)[number] }) {
   return <TitleRail eyebrow={`Because you want ${chip.label.toLowerCase()}`} titles={titles} />;
 }
 
-async function HowItWorks() {
-  // Platform list is derived from the live catalogue, not hardcoded:
-  // distinct Availability.platform values on active availability rows
-  // for published titles, with a title count each. The seed contains
-  // no platforms (they're created by partner accounts, not seeded),
-  // and Availability.platform is a free string, not a Platform FK —
-  // so the names render as plain text, never linked to
-  // /platform/[slug], which would 404 for a name with no Platform row.
-  // Empty catalogue renders no platform line at all.
+async function PlatformsStripSection() {
+  // The "Where to watch" platforms list, kept from the old How It
+  // Works block: distinct Availability.platform values on active
+  // availability rows for published titles, with a title count each.
   // Rows are merged case-insensitively (lib/platforms.ts): "goodShort"
   // and "GoodShort" are one platform, GoodShort, with summed counts.
+  // Platform names render as plain text, never linked to
+  // /platform/[slug], which would 404 for a name with no Platform row.
+  // Empty catalogue renders nothing at all.
   const platformRows = await prisma.availability.groupBy({
     by: ["platform"],
     where: { isActive: true, title: { isPublished: true, curatorDraft: false } },
@@ -455,59 +417,7 @@ async function HowItWorks() {
     orderBy: { _count: { id: "desc" } },
   });
   const platforms = mergePlatformCounts(platformRows);
+  if (platforms.length === 0) return null;
 
-  return (
-    <section className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-8 sm:px-8">
-      <div className="mb-6 flex items-center gap-3">
-        <span aria-hidden="true" className="h-7 w-1.5 shrink-0 rounded-full bg-[var(--accent-marigold)]" />
-        <h2 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none tracking-wide text-[var(--text)] sm:text-3xl">
-          How Veereel works
-        </h2>
-      </div>
-      <ol className="grid gap-6 sm:grid-cols-3">
-        <li>
-          <p className="mb-2 font-mono text-[11px] uppercase tracking-wide text-[var(--accent-marigold)]">1 · Describe it</p>
-          <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-            Type the plot you half-remember into the search above — we match it against every title and synopsis
-            in the guide.
-          </p>
-        </li>
-        <li>
-          <p className="mb-2 font-mono text-[11px] uppercase tracking-wide text-[var(--accent-marigold)]">2 · Follow the guide</p>
-          <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-            Trending now, most viewed this week, what's hot right now, the most played of all time, the
-            latest drops, and rails for whatever mood you&rsquo;re in — or open Kilig to browse the full
-            discovery engine.
-          </p>
-        </li>
-        <li>
-          <p className="mb-2 font-mono text-[11px] uppercase tracking-wide text-[var(--accent-marigold)]">3 · Watch where it streams</p>
-          <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-            Every title tells you which platform streams it, and links you straight out to watch there. Veereel
-            is the guide, not the player.
-          </p>
-        </li>
-      </ol>
-      {platforms.length > 0 && (
-        <div className="mt-8 border-t border-[var(--border)] pt-6">
-          <h3 className="mb-3 font-[var(--font-display)] text-xl font-semibold uppercase leading-none tracking-wide text-[var(--text)]">
-            In the guide — where to watch
-          </h3>
-          <ul className="flex flex-wrap gap-2">
-            {platforms.map((p: { platform: string; count: number }) => (
-              <li
-                key={p.platform}
-                className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-sm text-[var(--text)]"
-              >
-                {p.platform}
-                <span className="ml-2 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
-                  {p.count} title{p.count === 1 ? "" : "s"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </section>
-  );
+  return <PlatformsStrip platforms={platforms} />;
 }

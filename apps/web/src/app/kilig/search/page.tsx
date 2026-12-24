@@ -166,11 +166,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               ? ` · ${AUDIO_FILTERS.find((f) => f.value === audio)?.label.toLowerCase()}`
               : ""}
           </p>
-          <div className="flex flex-wrap gap-4">
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
             {results.map((title) => (
               <TitleCard
                 key={title.id}
                 title={title}
+                fluid
                 matchedOn={usedPlotSearch ? plotById.get(title.id)?.matchedOn : undefined}
               />
             ))}

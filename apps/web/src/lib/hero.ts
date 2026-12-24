@@ -117,16 +117,38 @@ async function getNewestFallbackTitles(excludeIds: string[], take: number): Prom
  * one published title exists — same "first-open never renders a
  * blank page" guarantee page.tsx's NewestRail already provides for
  * the rails below it, applied here to the hero instead.
+ *
+ * Kipenzi, Inc. leads when it's published — it's Veereel's own show
+ * (the approved new look's hero), so it takes slide 1 and the rest
+ * of the order is unchanged, deduplicated.
  */
 export async function getHeroTitles(): Promise<HeroTitle[]> {
   const mode = await getHeroMode();
   const primary = mode === "most_collected" ? await getMostCollectedHeroTitles() : await getAdminPickedHeroTitles();
 
-  if (primary.length >= HERO_SIZE) return primary.slice(0, HERO_SIZE);
+  let titles = [...primary];
+  if (titles.length < HERO_SIZE) {
+    const fallback = await getNewestFallbackTitles(
+      titles.map((t) => t.id),
+      HERO_SIZE - titles.length
+    );
+    titles = [...titles, ...fallback];
+  }
 
-  const fallback = await getNewestFallbackTitles(
-    primary.map((t) => t.id),
-    HERO_SIZE - primary.length
-  );
-  return [...primary, ...fallback];
+  const kipenzi = await prisma.title.findFirst({
+    where: { name: "Kipenzi, Inc.", isPublished: true, curatorDraft: false },
+    select: HERO_SELECT,
+  });
+  if (kipenzi && !titles.some((t) => t.id === kipenzi.id)) {
+    titles.unshift(kipenzi);
+  } else if (kipenzi) {
+    // Already in the list — move it to the front instead of
+    // duplicating it.
+    const idx = titles.findIndex((t) => t.id === kipenzi.id);
+    if (idx > 0) {
+      titles.splice(idx, 1);
+      titles.unshift(kipenzi);
+    }
+  }
+  return titles.slice(0, HERO_SIZE);
 }
