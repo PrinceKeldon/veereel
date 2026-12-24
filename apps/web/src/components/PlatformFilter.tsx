@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { PlatformCount } from "@/lib/platforms";
@@ -27,6 +27,17 @@ export function PlatformFilter({
   moodValues: string[];
 }) {
   const [expanded, setExpanded] = useState(false);
+
+  // Picking a platform navigates to the filtered list — the filter
+  // must close on its own, so the results are what you land on, not
+  // the open list. The row links also close it on tap for instant
+  // feedback; this effect covers the navigation itself (App Router
+  // keeps client state across same-route navigations, so without
+  // it the panel would stay open over the results).
+  useEffect(() => {
+    setExpanded(false);
+  }, [selected]);
+
   if (platforms.length === 0) return null;
 
   const hrefFor = (next: string | null) => {
@@ -57,28 +68,32 @@ export function PlatformFilter({
               </span>
               Platform
             </p>
+            {/* The middle area never lets text slide under the button:
+                preview chips only render where they fit (480px+), and
+                a selected platform truncates with an ellipsis instead
+                of clipping mid-word at the button's edge. */}
             <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
               {selectedEntry ? (
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 text-[15px] font-bold text-white">
-                  {selectedEntry.platform}
-                  <span className="font-extrabold text-white/60">
+                <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 text-[15px] font-bold text-white">
+                  <span className="truncate">{selectedEntry.platform}</span>
+                  <span className="shrink-0 font-extrabold text-white/60">
                     {selectedEntry.count} title{selectedEntry.count === 1 ? "" : "s"}
                   </span>
                 </span>
               ) : (
-                preview.map((p, i) => (
-                  <span
-                    key={p.platform}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 text-[15px] font-bold text-white ${
-                      i === 2 ? "hidden min-[480px]:inline-flex" : ""
-                    }`}
-                  >
-                    {p.platform}
-                    <span className="font-extrabold text-white/60">
-                      {p.count} title{p.count === 1 ? "" : "s"}
+                <div className="hidden min-[480px]:flex items-center gap-2 overflow-hidden">
+                  {preview.map((p) => (
+                    <span
+                      key={p.platform}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 text-[15px] font-bold text-white"
+                    >
+                      {p.platform}
+                      <span className="font-extrabold text-white/60">
+                        {p.count} title{p.count === 1 ? "" : "s"}
+                      </span>
                     </span>
-                  </span>
-                ))
+                  ))}
+                </div>
               )}
             </div>
             <button
@@ -88,7 +103,8 @@ export function PlatformFilter({
               aria-controls="platform-filter-list"
               className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-4 py-2 text-[15px] font-extrabold text-white transition-colors hover:bg-[#ff557f]"
             >
-              All {platforms.length} platforms
+              <span className="hidden sm:inline">All {platforms.length} platforms</span>
+              <span className="sm:hidden">All</span>
               <ChevronDown size={18} aria-hidden="true" />
             </button>
           </div>
@@ -117,6 +133,7 @@ export function PlatformFilter({
                 <li>
                   <Link
                     href={hrefFor(null)}
+                    onClick={() => setExpanded(false)}
                     aria-current={!selected ? "true" : undefined}
                     className={`flex items-center justify-between gap-3 rounded-full px-4 py-2 text-[15px] font-bold transition-colors ${
                       !selected
@@ -134,6 +151,7 @@ export function PlatformFilter({
                     <li key={p.platform}>
                       <Link
                         href={hrefFor(p.platform)}
+                        onClick={() => setExpanded(false)}
                         aria-current={isActive ? "true" : undefined}
                         className={`flex items-center justify-between gap-3 rounded-full px-4 py-2 text-[15px] font-bold transition-colors ${
                           isActive
