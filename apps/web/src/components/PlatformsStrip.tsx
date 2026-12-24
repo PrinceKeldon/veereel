@@ -35,9 +35,6 @@ export function PlatformsStrip({ platforms }: { platforms: PlatformCount[] }) {
         {!expanded ? (
           <div className="flex items-center gap-3">
             <p className="flex shrink-0 items-center gap-2 text-[15px] font-extrabold uppercase tracking-wide text-white">
-              <span aria-hidden="true" className="text-[var(--accent)]">
-                ✳
-              </span>
               Where to watch
             </p>
             <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
@@ -70,9 +67,6 @@ export function PlatformsStrip({ platforms }: { platforms: PlatformCount[] }) {
           <div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <p className="flex items-center gap-2 text-[15px] font-extrabold uppercase tracking-wide text-white">
-                <span aria-hidden="true" className="text-[var(--accent)]">
-                  ✳
-                </span>
                 Where to watch · {platforms.length} platforms
               </p>
               <button

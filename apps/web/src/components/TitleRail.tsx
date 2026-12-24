@@ -76,7 +76,6 @@ export function TitleRail({ eyebrow, titles, badge, note, ranked = false, tone =
         <div>
           <h2 className={`display h-display-section ${headingClass}`}>
             {eyebrow}
-            <span className="text-[var(--accent)]">*</span>
           </h2>
         </div>
         {note && <p className={`max-w-[380px] text-base leading-relaxed ${noteClass}`}>{note}</p>}

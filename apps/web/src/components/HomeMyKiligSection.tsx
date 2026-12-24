@@ -114,7 +114,7 @@ export async function HomeMyKiligSection({
             everyone else gets the intro and the button, nothing more. */}
         <header className="mb-8 max-w-2xl">
           <h2 className="display h-display-section mb-2 text-[var(--paper-ink)]">
-            My Kilig<span className="text-[var(--accent)]">*</span>
+            My Kilig
           </h2>
           <p className="text-lg leading-relaxed text-[var(--paper-muted)]">
             Kilig is your private corner of Veereel — a diary of the dramas you&apos;re watching, shelves

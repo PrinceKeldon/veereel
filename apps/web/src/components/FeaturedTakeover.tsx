@@ -31,7 +31,6 @@ export function FeaturedTakeover({
       <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-16 pt-32 sm:px-6">
         <h2 className="display h-display-takeover max-w-4xl text-white">
           {title.name}
-          <span className="text-[var(--accent)]">*</span>
         </h2>
         {title.synopsis && (
           // Two lines max over the art — title plus a sentence or

@@ -40,8 +40,8 @@ export function SiteNavBar({ children, overlay = false }: { children: React.Reac
         }`}
       >
         <nav className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6" aria-label="Main">
-          <Link href="/" className="display shrink-0 text-[22px] text-[var(--text)] sm:text-[26px]" aria-label="Veereel — home">
-            Veereel<span className="text-[var(--accent)]">*</span>
+          <Link href="/" className="shrink-0 text-[22px] font-black tracking-tight text-[var(--accent-marigold)] sm:text-[26px]" aria-label="Veereel — home">
+            VEEREEL.TV
           </Link>
 
           <div className="hidden items-center gap-1 sm:flex">

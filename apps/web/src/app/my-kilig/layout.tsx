@@ -17,7 +17,7 @@ export default function MyKiligLayout({ children }: { children: React.ReactNode 
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-10 pb-28 sm:pb-16">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <Link href="/my-kilig" className="display text-[26px] text-[var(--text)]" aria-label="My Kilig — home">
-          My Kilig<span className="text-[var(--accent)]">*</span>
+          My Kilig
         </Link>
         <nav className="flex items-center gap-1" aria-label="My Kilig">
           <Link

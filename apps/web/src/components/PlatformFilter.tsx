@@ -63,9 +63,6 @@ export function PlatformFilter({
         {!expanded ? (
           <div className="flex items-center gap-3">
             <p className="flex shrink-0 items-center gap-2 text-[15px] font-extrabold uppercase tracking-wide text-white">
-              <span aria-hidden="true" className="text-[var(--accent)]">
-                ✳
-              </span>
               Platform
             </p>
             {/* The middle area never lets text slide under the button:
@@ -112,9 +109,6 @@ export function PlatformFilter({
           <div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <p className="flex items-center gap-2 text-[15px] font-extrabold uppercase tracking-wide text-white">
-                <span aria-hidden="true" className="text-[var(--accent)]">
-                  ✳
-                </span>
                 Platform · {platforms.length} platforms
               </p>
               <button

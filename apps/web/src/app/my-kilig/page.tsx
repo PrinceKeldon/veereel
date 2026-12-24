@@ -96,7 +96,7 @@ export default async function MyKiligPage({
           Signed in as {viewer.displayName ?? viewer.email}
         </p>
         <h1 className="display h-display-section mb-2 text-[var(--paper-ink)]">
-          My Kilig<span className="text-[var(--accent)]">*</span>
+          My Kilig
         </h1>
         {params.welcome === "1" ? (
           <p className="text-lg leading-relaxed text-[var(--paper-muted)]">

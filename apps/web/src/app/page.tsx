@@ -299,7 +299,7 @@ async function ContinueWatchingRail() {
     <section className="mb-16 sm:mb-20">
       <div className="mb-6">
         <h2 className="display h-display-section text-[var(--text)]">
-          Keep going<span className="text-[var(--accent)]">*</span>
+          Keep going
         </h2>
       </div>
       <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

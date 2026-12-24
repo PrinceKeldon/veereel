@@ -22,7 +22,7 @@ export async function CollectionsRail() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="display h-display-section text-[var(--text)]">
-            Collections<span className="text-[var(--accent)]">*</span>
+            Collections
           </h2>
         </div>
         <Link
