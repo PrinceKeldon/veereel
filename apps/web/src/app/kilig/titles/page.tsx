@@ -7,6 +7,7 @@ import { getSiteUrl } from "@/lib/site";
 import { findChip } from "@/lib/moodChips";
 import { canonicalPlatformName, mergePlatformCounts } from "@/lib/platforms";
 import { MoodChipBar } from "@/components/MoodChipBar";
+import { PlatformFilter } from "@/components/PlatformFilter";
 import { TitleCard } from "@/components/TitleCard";
 
 export const dynamic = "force-dynamic"; // new titles should appear without a rebuild
@@ -63,14 +64,6 @@ export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps
   });
   const platforms = mergePlatformCounts(platformRows);
 
-  const platformHref = (next: string | null) => {
-    const qs = new URLSearchParams();
-    if (activeValues.length) qs.set("mood", activeValues.join(","));
-    if (next) qs.set("platform", next);
-    const s = qs.toString();
-    return `/titles${s ? `?${s}` : ""}`;
-  };
-
   const titles = await prisma.title.findMany({
     include: { availability: { where: { isActive: true }, select: { platform: true } } },
     where,
@@ -117,43 +110,10 @@ export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps
 
       <MoodChipBar basePath="/titles" />
 
-      {/* Platform filter — single-select pills with live counts, in
-          the same style as the mood pills above. Links carry the
-          mood filter with them, and MoodChipBar preserves the
-          platform param the other way, so the two compose. */}
-      {platforms.length > 0 && (
-        <div className="mb-6 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by platform">
-          <span className="mr-1 text-[14.5px] font-extrabold text-[var(--text-muted)]">Platform:</span>
-          <Link
-            href={platformHref(null)}
-            aria-current={!platformName ? "true" : undefined}
-            className={`min-h-[34px] rounded-full px-3.5 py-1.5 text-[14.5px] font-extrabold transition-colors ${
-              !platformName
-                ? "bg-[var(--text)] text-[var(--bg)]"
-                : "border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text)] hover:text-[var(--text)]"
-            }`}
-          >
-            Any
-          </Link>
-          {platforms.map((p) => {
-            const isActive = platformName.toLowerCase() === p.platform.toLowerCase();
-            return (
-              <Link
-                key={p.platform}
-                href={platformHref(p.platform)}
-                aria-current={isActive ? "true" : undefined}
-                className={`min-h-[34px] rounded-full px-3.5 py-1.5 text-[14.5px] font-extrabold transition-colors ${
-                  isActive
-                    ? "bg-[var(--text)] text-[var(--bg)]"
-                    : "border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text)] hover:text-[var(--text)]"
-                }`}
-              >
-                {p.platform} ({p.count})
-              </Link>
-            );
-          })}
-        </div>
-      )}
+      {/* Platform filter — collapsed glass pill like the homepage
+          "Where to watch" strip, expanding to a vertical scrolling
+          list. The filter links preserve the mood filter. */}
+      <PlatformFilter platforms={platforms} selected={platformName} moodValues={activeValues} />
 
       {titles.length === 0 && (
         <p className="text-[var(--text-muted)]">
