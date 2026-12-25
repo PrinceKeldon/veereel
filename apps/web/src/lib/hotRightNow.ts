@@ -1,7 +1,7 @@
 // "Hot right now" — views gained in the last 3 days.
 //
 // Source: Vertical Dramas Official (verticaldramaofficial.com),
-// homepage "Live ranking · updated Dec 21", ranked by "the views
+// homepage "Live ranking · updated Dec 24", ranked by "the views
 // each series gained in the last three days on ReelShort, DramaBox
 // and GoodShort. The list re-ranks itself every three days.
 //
@@ -20,21 +20,25 @@
 //   (see normalizeTitleName in lib/externalTrends.ts). A list title
 //   with no published catalogue row is simply not shown — never added
 //   as a new title, never padded with newest titles to fill the rail.
-// - This file is a snapshot, checked 24 Dec 2026. It goes stale:
-//   the list re-ranks every 3 days, next refresh due ~24 Dec 2026,
+// - This file is a snapshot, checked 25 Dec 2026. It goes stale:
+//   the list re-ranks every 3 days, next refresh due ~27 Dec 2026,
 //   so the daily discovery watch should refresh it from the next
 //   ranking (same source, same 3-day window).
 //
-// The +124M outlier (see below): the source lists The Heiress Strikes
-// Back at #1 hottest with "+124M views in 3 days" — in the Dec 21
-// ranking that is roughly 56x the #2 figure (+2.2M). That looks like
+// The Dec 21 +124M outlier, kept on record: the Dec 21 ranking
+// listed The Heiress Strikes Back at #1 hottest with "+124M views
+// in 3 days" — roughly 56x the #2 figure (+2.2M). That looked like
 // a new-release spike or a counting quirk, not a steady velocity,
 // and the title's own series page on the same site publishes no
-// total view count to check it against. The #1 rank itself is real
-// and stated by the source, so the title stays in the rail in its
-// #1 slot — but the figure is WITHHELD (no tag) rather than
-// published as if it were a normal velocity. If a later ranking
-// shows a sane figure for it, the tag can be added then.
+// total view count to check it against, so the figure was WITHHELD
+// (no tag) while the #1 rank itself was kept. Keldon asked on
+// 25 Dec 2026 why the #1 card showed no views figure and said to
+// correct it. By then the list had already re-ranked (Dec 24):
+// The Heiress Strikes Back is gone from the list entirely, and the
+// new #1, Before We Break: One Last Shot, carries a normal figure
+// (+2.3M) which is shown below exactly as the source published it.
+// The +124M is recorded here so the anomaly stays visible — it was
+// never published on the site as a tag.
 
 export interface HotRightNowEntry {
   /** Exact catalogue title name (Title.name) where known. */
@@ -43,27 +47,27 @@ export interface HotRightNowEntry {
   rank: number;
   /** Platform the source attributes the title to. */
   platform: string;
-  /** Exact per-card label, e.g. "+2.2M views in 3 days". Absent when
-      the source's figure was withheld (see the +124M note above). */
+  /** Exact per-card label, e.g. "+2.2M views in 3 days". Absent only
+      when the source published no quotable figure for a title
+      (see the Dec 21 +124M note in the header). */
   tag?: string;
 }
 
-export const HOT_RIGHT_NOW_CHECKED_AT = "2026-12-24";
+export const HOT_RIGHT_NOW_CHECKED_AT = "2026-12-25";
 
 export const HOT_RIGHT_NOW_SOURCE =
-  "Views gained in the last 3 days, updated 21 Dec 2026 — Vertical Dramas Official (verticaldramaofficial.com)";
+  "Views gained in the last 3 days, updated 24 Dec 2026 — Vertical Dramas Official (verticaldramaofficial.com)";
 export const HOT_RIGHT_NOW_URL = "https://www.verticaldramaofficial.com/";
 
 export const HOT_RIGHT_NOW: HotRightNowEntry[] = [
-  // Rank 1: figure withheld — see the +124M note in the header.
-  { name: "The Heiress Strikes Back", rank: 1, platform: "ReelShort" },
-  { name: "Before We Break: One Last Shot", rank: 2, platform: "ReelShort", tag: "+2.2M views in 3 days" },
-  { name: "You've Been Replaced, First Love", rank: 3, platform: "ReelShort", tag: "+1.6M views in 3 days" },
-  { name: "The Dragon's Bride", rank: 4, platform: "ReelShort", tag: "+1.6M views in 3 days" },
-  { name: "I Accidentally Sexted My Enemy", rank: 5, platform: "ReelShort", tag: "+1.6M views in 3 days" },
-  { name: "The Moon Wolf Lord Hidden as a Janitor", rank: 6, platform: "ReelShort", tag: "+1.4M views in 3 days" },
-  { name: "My X-Ray Vision Sees Right Through You", rank: 7, platform: "ReelShort", tag: "+1.4M views in 3 days" },
-  { name: "Just One Kiss", rank: 8, platform: "ReelShort", tag: "+1.4M views in 3 days" },
-  { name: "Before We Break: Two Against One", rank: 9, platform: "ReelShort", tag: "+1.4M views in 3 days" },
-  { name: "Falling for the Prince at Dark Arts Academy", rank: 10, platform: "DramaBox", tag: "+1.2M views in 3 days" },
+  { name: "Before We Break: One Last Shot", rank: 1, platform: "ReelShort", tag: "+2.3M views in 3 days" },
+  { name: "You've Been Replaced, First Love", rank: 2, platform: "ReelShort", tag: "+1.6M views in 3 days" },
+  { name: "The Dragon's Bride", rank: 3, platform: "ReelShort", tag: "+1.6M views in 3 days" },
+  { name: "I Accidentally Sexted My Enemy", rank: 4, platform: "ReelShort", tag: "+1.6M views in 3 days" },
+  { name: "Just One Kiss", rank: 5, platform: "ReelShort", tag: "+1.4M views in 3 days" },
+  { name: "Before We Break: Two Against One", rank: 6, platform: "ReelShort", tag: "+1.4M views in 3 days" },
+  { name: "Falling for the Prince at Dark Arts Academy", rank: 7, platform: "DramaBox", tag: "+1.2M views in 3 days" },
+  { name: "Nero: Made Men", rank: 8, platform: "ReelShort", tag: "+1.1M views in 3 days" },
+  { name: "Five Years of Hate, a Lifetime of Regret", rank: 9, platform: "DramaBox", tag: "+1.1M views in 3 days" },
+  { name: "My X-Ray Vision Sees Right Through You", rank: 10, platform: "ReelShort", tag: "+1M views in 3 days" },
 ];
