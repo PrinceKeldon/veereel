@@ -326,11 +326,19 @@ async function FeaturedTakeoverSection() {
   // (lib/hotRightNow.ts, Vertical Dramas Official's live ranking,
   // re-ranked every 3 days) refreshes with a new #1, that title goes
   // to the hero automatically. No timer, no manual pick.
-  // Fallback, only if the ranking yields no published title: The
-  // Missing Master Chef (65 episodes, settled from NetShort's own
+  // Fallback, only if the ranking yields no published title: Kipenzi,
+  // Inc. — Veereel's own show — by exact name. That fallback stands
+  // until Keldon instructs otherwise. Only if Kipenzi is missing too:
+  // The Missing Master Chef (65 episodes, settled from NetShort's own
   // page), by exact name then by name-contains match.
   const titles = await titlesInChartOrder(HOT_RIGHT_NOW);
   if (titles.length > 0) return <FeaturedTakeover title={titles[0]} />;
+
+  const kipenzi = await prisma.title.findFirst({
+    where: { name: "Kipenzi, Inc.", isPublished: true, curatorDraft: false },
+    select: FEATURED_SELECT,
+  });
+  if (kipenzi) return <FeaturedTakeover title={kipenzi} />;
 
   const masterChef =
     (await prisma.title.findFirst({
