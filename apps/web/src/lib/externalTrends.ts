@@ -15,37 +15,32 @@
 //   so a chart's typography can't silently drop a title. A chart
 //   title with no catalogue match is simply not shown — never added
 //   as a new title, never padded with newest titles to fill the rail.
-// - This file is a snapshot, checked 23 Dec 2026. It goes stale:
+// - This file is a snapshot, checked 25 Dec 2026. It goes stale:
 //   the daily discovery watch should refresh it from the next
 //   weekly chart (Vertical 52 updates weekly; Owl & Co via THR
 //   weekly). Until then the rails show this week's real chart.
 //
-// Sources checked 20 Dec 2026:
-// - Vertical 52, 17 Dec 2026 update (verticalcharts.com/charts/,
-//   crawled 23 Dec 2026 05:57 UTC) — NO new chart since the 17 Dec
-//   one; the top 10 is identical. Next chart expected Thu 24 Dec
-//   2026 (Vertical 52 publishes every Thursday 9:00 AM ET). Ranked
-//   cross-platform chart, VertiScore 0–100. Top 10: all 10 are in
-//   Veereel's live catalogue (1,184 published). So the rail still
-//   shows the full top 10, in chart order.
-//   Chart #1 is listed under the catalogue's exact name "How to Tame
-//   a Silver Fox Movie Watch Online" (the "Movie Watch Online" suffix
-//   comes from the source page the title was entered from); the title
-//   page (veereel.tv/title/cd4478f0-1f39-4042-af83-d33bb6d7ec1e)
-//   confirms it is the same ReelShort show (Harper Reeves / Chris
-//   Collins, 71 eps).
+// Sources checked 25 Dec 2026:
+// - Vertical 52, 24 Dec 2026 update (verticalcharts.com/charts/,
+//   crawled 25 Dec 2026 05:57 UTC) — NEW chart, published Thu 24 Dec
+//   2026 9:00 AM ET (the 17 Dec chart was still showing at the 24 Dec
+//   05:57 UTC check). Ranked cross-platform chart, VertiScore 0–100.
+//   Top 10: 10 of 10 are in Veereel's live catalogue (1,761 published).
+//   New entries vs the 17 Dec chart: #2 "How to Dump a Hockey Star",
+//   #5 "Agent of Shadows", #6 "My Secret Lover Is His Brother".
+//   At the morning check #2 had no catalogue row, so it was excluded;
+//   it was published later on 25 Dec (61 eps, official ReelShort
+//   page, verified live), so it is included here at its chart rank.
+//   Dropped out of the top 10: "How to Tame a Silver Fox"
+//   (now #30), "The Great and Powerful Genie" (now #11), "Forbidden
+//   Fling With My Bestie's Dad" (now #13). So the rail shows 10 real
+//   matches, in chart order, keeping their chart ranks.
 // - Owl & Co Vertical Index via The Hollywood Reporter, week
 //   14–20 Dec 2026, updated 21 Dec 2026 (via verticaldrama.tv/top/,
-//   crawled 23 Dec 2026 05:57 UTC — NEW chart, the ~21 Dec update
-//   that had not landed on 22 Dec) — weekly views across all paid
-//   platforms. Top 10: 9 of 10 are in the live catalogue (verified
-//   against the DB 23 Dec 2026). New entries vs the 7–13 Dec chart:
-//   #2 "Sister, You Can Have It All", #5 "The Ugly Girl's Glow-Up
-//   Revenge", #9 "Wed to the Ice Giant" (catalogue name "WED TO THE
-//   ICE GIANT"), #10 "The Island King" — all published. Dropped off:
-//   "The Mermaid's Tear", "Apex Academy: Trapping Three Predators",
-//   "The Demon Dragon's Substitute Bride", "Never Mess with a
-//   Housewife", and "Mommy, Wolfless Daddy Is Really the King".
+//   crawled 25 Dec 2026 05:57 UTC) — NO new chart; identical to the
+//   chart already in this file. Next update expected ~28 Dec 2026.
+//   Weekly views across all paid platforms. Top 10: 9 of 10 are in
+//   the live catalogue (verified against the DB 23 Dec 2026).
 //   Excluded, with reason: #7 "Claimed by My Enemy's Twin!" —
 //   not in the catalogue at all (no published row, no draft), so it
 //   must not be shown.
@@ -59,23 +54,23 @@ export interface ExternalTrendEntry {
   platform: string;
 }
 
-export const EXTERNAL_TRENDS_CHECKED_AT = "2026-12-23";
+export const EXTERNAL_TRENDS_CHECKED_AT = "2026-12-25";
 
 export const TRENDING_NOW_SOURCE =
-  "Vertical 52 chart, 17 Dec 2026 — trending on ReelShort & DramaBox this week";
+  "Vertical 52 chart, 24 Dec 2026 — trending on ReelShort & DramaBox this week";
 export const TRENDING_NOW_URL = "https://verticalcharts.com/charts/";
 
 export const TRENDING_NOW: ExternalTrendEntry[] = [
-  { name: "How to Tame a Silver Fox Movie Watch Online", rank: 1, platform: "ReelShort" },
-  { name: "Watch Out, I'm The Lady Boss", rank: 2, platform: "DramaBox" },
+  { name: "Watch Out, I'm The Lady Boss", rank: 1, platform: "DramaBox" },
+  { name: "How to Dump a Hockey Star", rank: 2, platform: "ReelShort" },
   { name: "Think Again! I'm the Hidden Boss Mom", rank: 3, platform: "DramaBox" },
   { name: "Fortunes Unveiled: My Husband Is a Big Shot (DUBBED)", rank: 4, platform: "DramaBox" },
-  { name: "Rejecting My Five Female Mates", rank: 5, platform: "ReelShort" },
-  { name: "One Fateful Night with My Boss", rank: 6, platform: "DramaBox" },
-  { name: "Revenge Puck", rank: 7, platform: "DramaBox" },
-  { name: "Black Ties and White Lies", rank: 8, platform: "ReelShort" },
-  { name: "The Great and Powerful Genie", rank: 9, platform: "ReelShort" },
-  { name: "Forbidden Fling With My Bestie's Dad", rank: 10, platform: "DramaBox" },
+  { name: "Agent of Shadows", rank: 5, platform: "ReelShort" },
+  { name: "My Secret Lover Is His Brother", rank: 6, platform: "ReelShort" },
+  { name: "Black Ties and White Lies", rank: 7, platform: "ReelShort" },
+  { name: "One Fateful Night with My Boss", rank: 8, platform: "DramaBox" },
+  { name: "Revenge Puck", rank: 9, platform: "DramaBox" },
+  { name: "Rejecting My Five Female Mates", rank: 10, platform: "ReelShort" },
 ];
 
 export const MOST_VIEWED_SOURCE =
