@@ -14,8 +14,10 @@
 // Honesty contract:
 // - A title is listed here ONLY if it actually appeared on the cited
 //   list, in the list's own order. No rank or view figure is invented.
-// - A card shows a velocity tag ONLY where the source published a
-//   figure we can quote. A card with no verified figure shows no tag.
+// - A card shows the figure exactly as the source quoted it: what
+//   is quoted is what goes on it. A published figure is never
+//   withheld on suspicion. A card shows no tag only where the
+//   source published no figure for that title at all.
 // - Titles are matched to the live catalogue by normalised name
 //   (see normalizeTitleName in lib/externalTrends.ts). A list title
 //   with no published catalogue row is simply not shown — never added
@@ -30,15 +32,17 @@
 // in 3 days" — roughly 56x the #2 figure (+2.2M). That looked like
 // a new-release spike or a counting quirk, not a steady velocity,
 // and the title's own series page on the same site publishes no
-// total view count to check it against, so the figure was WITHHELD
-// (no tag) while the #1 rank itself was kept. Keldon asked on
-// 25 Dec 2026 why the #1 card showed no views figure and said to
-// correct it. By then the list had already re-ranked (Dec 24):
-// The Heiress Strikes Back is gone from the list entirely, and the
-// new #1, Before We Break: One Last Shot, carries a normal figure
-// (+2.3M) which is shown below exactly as the source published it.
-// The +124M is recorded here so the anomaly stays visible — it was
-// never published on the site as a tag.
+// total view count to check it against, so the figure was initially
+// withheld (no tag) while the #1 rank itself was kept. Keldon
+// corrected this on 25 Dec 2026 with the standing rule for all
+// Veereel rails: "What is quoted is what should go on it" — a rail
+// shows the figure exactly as the source quoted it, and a published
+// figure is never withheld on suspicion. By then the list had
+// already re-ranked (Dec 24): The Heiress Strikes Back is gone
+// from the list entirely, and the new #1, Before We Break: One
+// Last Shot, carries a normal figure (+2.3M) which is shown below
+// exactly as the source published it. The +124M stays recorded
+// here as context for the anomaly.
 
 export interface HotRightNowEntry {
   /** Exact catalogue title name (Title.name) where known. */
@@ -48,7 +52,7 @@ export interface HotRightNowEntry {
   /** Platform the source attributes the title to. */
   platform: string;
   /** Exact per-card label, e.g. "+2.2M views in 3 days". Absent only
-      when the source published no quotable figure for a title
+      when the source published no figure for a title
       (see the Dec 21 +124M note in the header). */
   tag?: string;
 }
