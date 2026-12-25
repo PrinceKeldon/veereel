@@ -322,11 +322,16 @@ const FEATURED_SELECT = {
 } as const;
 
 async function FeaturedTakeoverSection() {
-  // The mockup's featured title, by name — The Missing Master Chef
-  // (65 episodes, settled from NetShort's own page). Never padded,
-  // never swapped for another title while the row exists. Falls back
-  // to a name-contains match, then to the Hot Right Now #1 (the
-  // /kilig takeover's pick), only if the row itself is missing.
+  // The hero follows Hot Right Now #1: whenever the ranking snapshot
+  // (lib/hotRightNow.ts, Vertical Dramas Official's live ranking,
+  // re-ranked every 3 days) refreshes with a new #1, that title goes
+  // to the hero automatically. No timer, no manual pick.
+  // Fallback, only if the ranking yields no published title: The
+  // Missing Master Chef (65 episodes, settled from NetShort's own
+  // page), by exact name then by name-contains match.
+  const titles = await titlesInChartOrder(HOT_RIGHT_NOW);
+  if (titles.length > 0) return <FeaturedTakeover title={titles[0]} />;
+
   const masterChef =
     (await prisma.title.findFirst({
       where: { name: "The Missing Master Chef", isPublished: true, curatorDraft: false },
@@ -342,9 +347,7 @@ async function FeaturedTakeoverSection() {
     }));
   if (masterChef) return <FeaturedTakeover title={masterChef} />;
 
-  const titles = await titlesInChartOrder(HOT_RIGHT_NOW);
-  if (titles.length === 0) return null;
-  return <FeaturedTakeover title={titles[0]} />;
+  return null;
 }
 
 async function MostPlayedRail() {
