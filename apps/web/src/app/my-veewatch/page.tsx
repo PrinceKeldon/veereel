@@ -7,6 +7,7 @@ import {
   getViewerWatchStates,
   getViewerFollows,
   getViewerShelves,
+  getViewerAppProgress,
   getCuratorFeed,
   type WatchEntry,
 } from "@/lib/my-kilig/viewer-data";
@@ -50,10 +51,13 @@ export default async function MyKiligPage({
   const params = await searchParams;
   const tab: Tab = params.tab === "diary" || params.tab === "shelves" ? params.tab : "curators";
 
-  const [watchStates, follows, shelves, curatorFeed, curator] = await Promise.all([
+  const [watchStates, follows, shelves, appProgress, curatorFeed, curator] = await Promise.all([
     getViewerWatchStates(viewer.id),
     getViewerFollows(viewer.id),
     getViewerShelves(viewer.id),
+    // App playback, from the same EpisodeProgress table the app
+    // writes — read-only here, WatchState untouched.
+    getViewerAppProgress(viewer.id),
     // getCuratorFeed returns [] when the follow tables don't exist
     // yet (migration not applied) — the page never 500s on that.
     tab === "curators" ? getCuratorFeed(viewer.id) : Promise.resolve([]),
@@ -64,6 +68,8 @@ export default async function MyKiligPage({
   const queued = watchStates.filter((w) => w.status === "QUEUED");
   const finished = watchStates.filter((w) => w.status === "FINISHED");
   const dropped = watchStates.filter((w) => w.status === "DROPPED");
+  const appInProgress = appProgress.filter((p) => !p.completed && p.positionSeconds > 0);
+  const appWatched = appProgress.filter((p) => p.completed);
 
   // Kipenzi, Inc. — Veereel's first native show — is the natural
   // first follow for a new diary: it lives on Instagram and drops
@@ -198,6 +204,47 @@ export default async function MyKiligPage({
             </section>
           )}
 
+          <section className="mb-10">
+            <div className="mb-1 flex items-center gap-3">
+              <span aria-hidden="true" className="h-7 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+              <h2 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none tracking-wide text-[var(--paper-ink)] sm:text-3xl">
+                In the VeeWatch app
+              </h2>
+            </div>
+            {appProgress.length === 0 ? (
+              <p className="mt-3 pl-[18px] text-base text-[var(--paper-muted)]">
+                Nothing watched in the app yet — Episode 1 of Kipenzi, Inc. is free to start in
+                VeeWatch.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-2 pl-[18px]">
+                {appInProgress.map((entry) => (
+                  <li key={entry.episodeId} className="text-base text-[var(--paper-muted)]">
+                    <span className="font-semibold text-[var(--paper-ink)]">
+                      {entry.series} · Episode {entry.episodeNumber} — {entry.title}
+                    </span>{" "}
+                    · {formatClock(entry.positionSeconds)} of {formatClock(entry.durationSeconds)}{" "}
+                    ·{" "}
+                    <a
+                      href={`veewatch://watch/${entry.episodeId}`}
+                      className="font-semibold text-[var(--accent)] underline underline-offset-2"
+                    >
+                      Continue in the app →
+                    </a>
+                  </li>
+                ))}
+                {appWatched.map((entry) => (
+                  <li key={entry.episodeId} className="text-base text-[var(--paper-muted)]">
+                    <span className="font-semibold text-[var(--paper-ink)]">
+                      {entry.series} · Episode {entry.episodeNumber} — {entry.title}
+                    </span>{" "}
+                    · Watched ✓
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
           <Suspense fallback={null}>
             {watching.length > 0 && (
               <TitleRail
@@ -305,6 +352,13 @@ export default async function MyKiligPage({
       </div>
     </div>
   );
+}
+
+/** "0:42" — the app's formatDuration, for the web's app-progress lines. */
+function formatClock(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
 /** "Ep 23 of 71 · about $26.35 to finish · Free on ReelShort" — progress first, then the cost edge. */
