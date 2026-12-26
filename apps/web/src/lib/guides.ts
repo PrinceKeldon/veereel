@@ -85,11 +85,51 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
     ],
   },
-  // Day 3 — bedtime guide ("Sleep can wait. He still doesn't know.")
-  // NOT built in this batch: no title list was specified for it in
-  // the queue, the data pack, the repo or the Vera conversation, and
-  // a guide with invented picks would break the no-invention rule.
-  // Add its record here once Vera / Keldon name the titles.
+  // SEO Batch 1, day 3 (approved 26 Dec 2026). Titles ordered by how
+  // much you can watch free before sleep wins — most free first.
+  // All four verified live 26 Dec 2026 (episode counts, platforms,
+  // cost figures, all ReelShort, all cost-checked 21 Dec 2026).
+  // "Fiancée's Betrayal, Dante's Inferno" is ONE title, not two:
+  // the comma is in its name (DB row + live title page + ReelShort
+  // deep-link slug all agree; no separate "Dante's Inferno" row
+  // exists). The 11-free tie is broken by cost to finish, cheaper
+  // first (My Stolen Billionaire Life $38.32 before Sweet Baby
+  // $41.32).
+  {
+    slug: "bedtime-micro-dramas",
+    h1: "Sleep can wait. He still doesn't know.",
+    intro:
+      "One more episode before lights out. These are the short dramas made for the last hour of the day — betrayals, secret lovers and stolen lives, each one ending on a reason to stay up — ordered by how much you can watch free before sleep wins. Brightness down, volume low; the cliffhanger is the point.",
+    titleIds: [
+      "6c98646b-3e24-46b4-abf2-14793af8d1b1", // My Secret Lover Is His Brother — 13 free
+      "4e1adde2-666d-4e83-b333-d8151e3612e4", // Fiancée's Betrayal, Dante's Inferno — 12 free
+      "977b1eab-5653-4f28-9c20-b9da484515fe", // My Stolen Billionaire Life — 11 free
+      "2d1d3582-156a-4a49-9c3f-129014bd87bb", // Sweet Baby, Sweeter Love — 11 free
+    ],
+    publishDate: "2026-12-29",
+    faq: [
+      {
+        question: "How much of My Secret Lover Is His Brother is free?",
+        answer:
+          "13 of its 74 episodes are free, with episode 14 the first locked one. About $36.53 finishes the rest on ReelShort (cost last checked 21 Dec 2026); the weekly VIP pass is cheaper.",
+      },
+      {
+        question: "How many episodes of Fiancée's Betrayal, Dante's Inferno are free?",
+        answer:
+          "12 of its 68 episodes are free — episode 13 is the first locked one. About $33.53 finishes the rest on ReelShort (cost last checked 21 Dec 2026); the weekly VIP pass is cheaper.",
+      },
+      {
+        question: "How much of My Stolen Billionaire Life can I watch free?",
+        answer:
+          "11 of its 75 episodes are free, with episode 12 the first locked one. About $38.32 finishes it on ReelShort (cost last checked 21 Dec 2026); the weekly VIP pass is cheaper.",
+      },
+      {
+        question: "How much of Sweet Baby, Sweeter Love is free?",
+        answer:
+          "11 of its 80 episodes are free, with episode 12 the first locked one. About $41.32 finishes it on ReelShort (cost last checked 21 Dec 2026); the weekly VIP pass is cheaper.",
+      },
+    ],
+  },
 ];
 
 export function getGuidePage(slug: string): GuidePage | null {
