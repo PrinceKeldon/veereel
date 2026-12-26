@@ -222,6 +222,7 @@ model Viewer {
   shelves             ViewerShelf[]
   curatorFollows      ViewerCuratorFollow[]
   collectionItemLikes ViewerCollectionItemLike[]
+  episodeProgresses   EpisodeProgress[]
 
   @@map("viewers")
 }
@@ -286,6 +287,76 @@ model WatchState {
   @@unique([viewerId, titleId])
   @@index([viewerId])
   @@map("watch_states")
+}
+
+enum EpisodeKind {
+  EPISODE
+  TRAILER
+}
+
+enum EpisodeStatus {
+  PUBLISHED
+  DRAFT
+}
+
+// A playable episode — VeeWatch v1 (M1, Dec 2026). The web schema
+// had no Episode model: Title carries episodeCount /
+// avgEpisodeSeconds / trailerUrl, and WatchState tracks only which
+// episode you're on (currentEpisode), never where in it. Episode is
+// the unit the player plays: videoObjectPath is the storage object
+// path in the veewatch-media bucket — never a public URL; playback
+// goes through a short-lived signed URL minted by /api/playback.
+// series is the show name ("Kipenzi, Inc." for partner zero);
+// titleId links the episode to its catalogue Title row when one
+// exists (Kipenzi's is 238a577b-48fc-463c-b850-3104da59932c).
+// episodeNumber is 1-based for episodes, 0 for the trailer.
+// coverPath is the storage object path of the episode poster, null
+// when there is none (the trailer uses the series cover instead).
+model Episode {
+  id               String        @id @default(uuid())
+  series           String
+  titleId          String?       @map("title_id")
+  catalogueTitle   Title?        @relation(fields: [titleId], references: [id], onDelete: SetNull)
+  episodeNumber    Int           @map("episode_number")
+  kind             EpisodeKind   @default(EPISODE)
+  title            String
+  coverPath        String?       @map("cover_path")
+  videoObjectPath  String        @map("video_object_path")
+  durationSeconds  Int           @map("duration_seconds")
+  status           EpisodeStatus @default(PUBLISHED)
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  progressRows EpisodeProgress[]
+
+  @@unique([series, episodeNumber, kind])
+  @@index([titleId])
+  @@index([series])
+  @@map("episodes")
+}
+
+// True continue-watching — one row per viewer per episode.
+// positionSeconds is where the viewer stopped, 0..duration;
+// completed is derived server-side (within 2s of the end), never
+// trusted from the client. WatchState keeps working untouched as
+// the diary's "which episode" pointer; this table adds the "where
+// in it". Unique on (viewerId, episodeId) — one resume point per
+// episode, upserted by POST /api/progress.
+model EpisodeProgress {
+  id              String   @id @default(uuid())
+  viewerId        String   @map("viewer_id")
+  viewer          Viewer   @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  episodeId       String   @map("episode_id")
+  episode         Episode  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  positionSeconds Int      @default(0) @map("position_seconds")
+  completed       Boolean  @default(false)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@unique([viewerId, episodeId])
+  @@index([viewerId])
+  @@index([episodeId])
+  @@map("episode_progress")
 }
 
 // "Tell me when this one updates." notifyEmail is the viewer's
@@ -608,6 +679,7 @@ model Title {
   watchStates       WatchState[]
   follows           TitleFollow[]
   shelfItems        ViewerShelfItem[]
+  episodes          Episode[]
 
   @@index([language])
   @@index([pacing])
