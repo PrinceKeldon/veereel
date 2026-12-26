@@ -70,7 +70,7 @@ export function PlatformSubmitTitleForm() {
         Publish a title
       </p>
       <p className="mb-4 text-xs text-[var(--text-muted)]">
-        Goes live on Kilig immediately — no approval queue.
+        Goes live on Veereel immediately — no approval queue.
       </p>
 
       <div className="mb-4 flex gap-2">
@@ -210,7 +210,7 @@ export function PlatformSubmitTitleForm() {
                   href={`/title/${state.duplicateOf.id}`}
                   className="mt-1.5 inline-block text-sm text-[var(--accent-marigold)] hover:underline"
                 >
-                  This already exists on Kilig — see &ldquo;{state.duplicateOf.name}&rdquo; →
+                  This already exists on Veereel — see &ldquo;{state.duplicateOf.name}&rdquo; →
                 </Link>
               )}
             </div>

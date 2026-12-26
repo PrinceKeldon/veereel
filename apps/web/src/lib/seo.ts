@@ -8,8 +8,8 @@ import { isLiveOn } from "@/lib/publishDate";
 
 /**
  * Shared sitemap / robots builders, used by both the root
- * (src/app/sitemap.ts, /sitemap.xml) and kilig
- * (src/app/kilig/sitemap.ts, /kilig/sitemap.xml) metadata routes —
+ * (src/app/sitemap.ts, /sitemap.xml) and discover
+ * (src/app/discover/sitemap.ts, /discover/sitemap.xml) metadata routes —
  * the two files are thin wrappers so the URL list can't drift between
  * them. Only publicly browsable URLs are listed: published,
  * non-draft titles; curators in the /curators directory; curator-owned
@@ -81,7 +81,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: siteUrl, changeFrequency: "daily", priority: 1 },
-    { url: `${siteUrl}/kilig`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${siteUrl}/discover`, changeFrequency: "daily", priority: 0.9 },
     { url: `${siteUrl}/titles`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${siteUrl}/language`, changeFrequency: "weekly", priority: 0.7 },
     ...languageCounts.languages.map((lang) => ({
@@ -152,8 +152,8 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
 
 /**
  * Crawlers may index everything except the admin surface, which
- * lives at both /admin/* (the pretty URL, rewritten to /kilig/admin/*)
- * and /kilig/admin/* (the real route). Both prefixes are disallowed
+ * lives at both /admin/* (the pretty URL, rewritten to /discover/admin/*)
+ * and /discover/admin/* (the real route). Both prefixes are disallowed
  * so the block holds whichever URL a crawler reaches.
  */
 export function buildRobots(): MetadataRoute.Robots {
@@ -161,7 +161,7 @@ export function buildRobots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/admin/", "/kilig/admin", "/kilig/admin/"],
+      disallow: ["/admin", "/admin/", "/discover/admin", "/discover/admin/"],
     },
     sitemap: `${getSiteUrl()}/sitemap.xml`,
   };

@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import type { WatchStatus } from "@/generated/prisma/client";
 
 /**
- * The My Kilig controls on a title page: diary status, episode
+ * The My VeeWatch controls on a title page: diary status, episode
  * check-in, follow, and add-to-shelf. All four talk to the same
- * /api/my-kilig routes the future VeeWatch app will call — the
+ * /api/my-veewatch routes the future VeeWatch app will call — the
  * page is a client of the API, not a parallel implementation.
  *
  * The check-in is the viewer's own word ("I'm on ep 23") — no
@@ -63,7 +63,7 @@ export function MyKiligTitleControls({
   async function setWatch(next: { status?: WatchStatus; currentEpisode?: number }) {
     setBusy(true);
     setMessage(null);
-    const data = await callApi("/api/my-kilig/watch", {
+    const data = await callApi("/api/my-veewatch/watch", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ titleId, ...next }),
@@ -85,13 +85,13 @@ export function MyKiligTitleControls({
     setBusy(true);
     setMessage(null);
     if (followed) {
-      const data = await callApi(`/api/my-kilig/follows?titleId=${encodeURIComponent(titleId)}`, { method: "DELETE" });
+      const data = await callApi(`/api/my-veewatch/follows?titleId=${encodeURIComponent(titleId)}`, { method: "DELETE" });
       setBusy(false);
       if (data.error) return setMessage(data.error);
       setFollowed(false);
       setNotifyEmail(false);
     } else {
-      const data = await callApi("/api/my-kilig/follows", {
+      const data = await callApi("/api/my-veewatch/follows", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ titleId, notifyEmail }),
@@ -106,7 +106,7 @@ export function MyKiligTitleControls({
   async function toggleNotifyEmail(next: boolean) {
     setNotifyEmail(next);
     if (!followed) return;
-    const data = await callApi("/api/my-kilig/follows", {
+    const data = await callApi("/api/my-veewatch/follows", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ titleId, notifyEmail: next }),
@@ -119,7 +119,7 @@ export function MyKiligTitleControls({
     if (!shelfId) return;
     setBusy(true);
     setMessage(null);
-    const data = await callApi(`/api/my-kilig/shelves/${encodeURIComponent(shelfId)}/items`, {
+    const data = await callApi(`/api/my-veewatch/shelves/${encodeURIComponent(shelfId)}/items`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ titleId, note }),
@@ -135,7 +135,7 @@ export function MyKiligTitleControls({
 
   return (
     <section className="mb-7 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-      <p className="mb-3 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">My Kilig</p>
+      <p className="mb-3 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">My VeeWatch</p>
 
       <div className="mb-4 flex flex-wrap gap-2">
         {STATUSES.map((s) => (
@@ -167,11 +167,11 @@ export function MyKiligTitleControls({
           setWatch({ currentEpisode: episodeNumber });
         }}
       >
-        <label htmlFor="my-kilig-episode" className="text-sm text-[var(--text-muted)]">
+        <label htmlFor="my-veewatch-episode" className="text-sm text-[var(--text-muted)]">
           I&apos;m on episode
         </label>
         <input
-          id="my-kilig-episode"
+          id="my-veewatch-episode"
           type="number"
           min={0}
           max={episodeCount ?? undefined}

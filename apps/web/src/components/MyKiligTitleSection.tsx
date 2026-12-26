@@ -4,7 +4,7 @@ import { getViewerSession } from "@/lib/my-kilig/session";
 import { MyKiligTitleControls } from "@/components/MyKiligTitleControls";
 
 /**
- * The My Kilig block on a title page — diary status, episode
+ * The My VeeWatch block on a title page — diary status, episode
  * check-in, follow and add-to-shelf. Server-rendered so the
  * current state is read straight from the database; the controls
  * themselves are the client component. Signed-out visitors get a
@@ -21,11 +21,11 @@ export async function MyKiligTitleSection({
   if (!viewer) {
     return (
       <section className="mb-7 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <p className="mb-1 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">My Kilig</p>
+        <p className="mb-1 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">My VeeWatch</p>
         <p className="text-sm text-[var(--text-muted)]">
           Keep your place in this one — check in episodes, shelve it, and get told when new
           episodes land.{" "}
-          <Link href="/my-kilig/signin" className="text-[var(--accent-marigold)] underline underline-offset-2">
+          <Link href="/my-veewatch/signin" className="text-[var(--accent-marigold)] underline underline-offset-2">
             Sign in with just your email
           </Link>{" "}
           — no password, and your shelf stays private.

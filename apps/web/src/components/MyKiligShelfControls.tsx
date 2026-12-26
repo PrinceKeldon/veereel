@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 /**
  * The owner controls on a shelf page: rename, delete, share-by-link
  * and per-item note editing / removal. Share creates an unguessable
- * link (/my-kilig/shelf/[token]); revoking it kills the old link
+ * link (/my-veewatch/shelf/[token]); revoking it kills the old link
  * immediately. Nothing here ever reveals the owner's identity to a
  * link visitor — the public shelf page shows the shelf, not the
  * viewer.
@@ -40,7 +40,7 @@ export function MyKiligShelfControls({
   async function rename() {
     if (!name.trim() || name.trim() === shelfName) return;
     setBusy(true);
-    const data = await callApi(`/api/my-kilig/shelves/${encodeURIComponent(shelfId)}`, {
+    const data = await callApi(`/api/my-veewatch/shelves/${encodeURIComponent(shelfId)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: name.trim() }),
@@ -53,7 +53,7 @@ export function MyKiligShelfControls({
 
   async function toggleShare(enabled: boolean) {
     setBusy(true);
-    const data = await callApi(`/api/my-kilig/shelves/${encodeURIComponent(shelfId)}/share`, {
+    const data = await callApi(`/api/my-veewatch/shelves/${encodeURIComponent(shelfId)}/share`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ enabled }),
@@ -68,8 +68,8 @@ export function MyKiligShelfControls({
 
   async function removeShelf() {
     setBusy(true);
-    await callApi(`/api/my-kilig/shelves/${encodeURIComponent(shelfId)}`, { method: "DELETE" });
-    router.push("/my-kilig");
+    await callApi(`/api/my-veewatch/shelves/${encodeURIComponent(shelfId)}`, { method: "DELETE" });
+    router.push("/my-veewatch");
   }
 
   return (
@@ -137,7 +137,7 @@ export function MyKiligShelfControls({
           </button>
         ) : (
           <span className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-[var(--text-muted)]">Delete this shelf and its notes? The titles stay on Kilig.</span>
+            <span className="text-[var(--text-muted)]">Delete this shelf and its notes? The titles stay on Veereel.</span>
             <button
               type="button"
               disabled={busy}
@@ -175,7 +175,7 @@ export function MyKiligShelfItemControls({
 
   async function saveNote() {
     setBusy(true);
-    const res = await fetch(`/api/my-kilig/shelves/${encodeURIComponent(shelfId)}/items`, {
+    const res = await fetch(`/api/my-veewatch/shelves/${encodeURIComponent(shelfId)}/items`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ titleId, note: note.trim() }),
@@ -189,7 +189,7 @@ export function MyKiligShelfItemControls({
 
   async function removeItem() {
     setBusy(true);
-    await fetch(`/api/my-kilig/shelves/${encodeURIComponent(shelfId)}/items?titleId=${encodeURIComponent(titleId)}`, {
+    await fetch(`/api/my-veewatch/shelves/${encodeURIComponent(shelfId)}/items?titleId=${encodeURIComponent(titleId)}`, {
       method: "DELETE",
     }).catch(() => undefined);
     router.refresh();

@@ -4,7 +4,7 @@ import { getSiteUrl } from "@/lib/site";
 import { sendMagicLinkEmail } from "@/lib/my-kilig/mailer";
 
 /**
- * Magic-link sign-in for My Kilig viewers — no passwords, ever.
+ * Magic-link sign-in for My VeeWatch viewers — no passwords, ever.
  * Mirrors lib/reset-actions.ts's PasswordResetToken flow exactly
  * (single-use, expiring, sha256-stored; one outstanding token per
  * account) because it is the same shape of grant, only the purpose
@@ -68,7 +68,7 @@ export async function requestMagicLink(rawEmail: string): Promise<RequestMagicLi
     },
   });
 
-  const magicLinkUrl = `${getSiteUrl()}/api/my-kilig/auth/verify?token=${rawToken}`;
+  const magicLinkUrl = `${getSiteUrl()}/api/my-veewatch/auth/verify?token=${rawToken}`;
   const sendResult = await sendMagicLinkEmail(email, magicLinkUrl);
   return { ok: true, emailSent: sendResult.sent };
 }

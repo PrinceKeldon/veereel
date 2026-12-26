@@ -11,7 +11,7 @@ import { SiteNavBar } from "@/components/SiteNavBar";
  * lives in SiteNavBar and receives the identity link as children.
  *
  * `overlay` is for pages whose first section is a full-bleed hero
- * (the landing, /kilig): the fixed nav sits on top of the hero art,
+ * (the landing, /discover): the fixed nav sits on top of the hero art,
  * so no spacer is rendered and the hero starts at the very top.
  */
 export function SiteNav({ overlay = false }: { overlay?: boolean }) {

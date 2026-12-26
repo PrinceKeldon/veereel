@@ -24,7 +24,7 @@ export interface SubmitPlatformTitleState {
 
 /**
  * A verified partner (ReelShort, DramaBox, ShortMax…) publishing one of
- * its own titles directly into Kilig — the core of the partner
+ * its own titles directly into Veereel — the core of the partner
  * self-service flow (see PARTNER_PUBLISHING_PLAN.md). Mirrors the
  * curator path's submitTitleFromLink() shape with two deliberate
  * differences:
@@ -63,7 +63,7 @@ export async function submitTitleFromPlatform(
   const duplicate = await checkDuplicate(name);
   if (duplicate.isDuplicate && duplicate.existingTitleId && duplicate.existingTitleName) {
     return {
-      error: "This looks like it's already on Kilig.",
+      error: "This looks like it's already on Veereel.",
       duplicateOf: { id: duplicate.existingTitleId, name: duplicate.existingTitleName },
     };
   }

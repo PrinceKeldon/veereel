@@ -11,7 +11,7 @@ import { MobileTabBar, isTabActive } from "@/components/MobileTabBar";
  * The interactive shell of SiteNav: fixed to the top with a
  * transparent gradient that gains a blur and a bottom border once
  * you scroll; the VEEREEL* wordmark on the left, pill links in the
- * centre (Discover / My Kilig / Curators), search and the curator
+ * centre (Discover / My VeeWatch / Curators), search and the curator
  * identity (children, from the server) on the right. On phones the
  * centre links hide and the edge-anchored MobileTabBar below takes over.
  *
@@ -45,14 +45,14 @@ export function SiteNavBar({ children, overlay = false }: { children: React.Reac
           </Link>
 
           <div className="hidden items-center gap-1 sm:flex">
-            <NavLink href="/kilig" active={isTabActive(pathname, "/kilig")}>
+            <NavLink href="/discover" active={isTabActive(pathname, "/discover")}>
               Discover
             </NavLink>
-            <NavLink href="/titles" active={pathname === "/titles" || pathname.startsWith("/kilig/titles")}>
+            <NavLink href="/titles" active={pathname === "/titles" || pathname.startsWith("/discover/titles")}>
               All titles
             </NavLink>
-            <NavLink href="/my-kilig" active={isTabActive(pathname, "/my-kilig")}>
-              My Kilig
+            <NavLink href="/my-veewatch" active={isTabActive(pathname, "/my-veewatch")}>
+              My VeeWatch
             </NavLink>
             <NavLink href="/curators" active={isTabActive(pathname, "/curators")}>
               Curators

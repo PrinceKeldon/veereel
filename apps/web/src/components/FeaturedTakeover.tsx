@@ -45,13 +45,13 @@ export function FeaturedTakeover({
           >
             ▶ Watch
           </Link>
-          {/* The real save lives on the title page (its My Kilig
-              controls); this is the way into your Kilig. */}
+          {/* The real save lives on the title page (its My VeeWatch
+              controls); this is the way into your Veereel. */}
           <Link
-            href="/my-kilig"
+            href="/my-veewatch"
             className="rounded-full border border-white/40 bg-black/30 px-7 py-4 text-base font-extrabold text-white backdrop-blur transition-colors hover:border-white hover:bg-black/50"
           >
-            + My Kilig
+            + My VeeWatch
           </Link>
         </div>
       </div>

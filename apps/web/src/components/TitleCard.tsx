@@ -34,7 +34,7 @@ interface TitleCardProps {
   // Rails never pass this, so their scrolling cards are untouched.
   fluid?: boolean;
   // The surface the card sits on. "dark" is the discovery side;
-  // "paper" is My Kilig's light dashboard, where the caption below
+  // "paper" is My VeeWatch's light dashboard, where the caption below
   // the poster must read in paper ink instead of near-white.
   // TitleRail passes its own tone through.
   tone?: "dark" | "paper";

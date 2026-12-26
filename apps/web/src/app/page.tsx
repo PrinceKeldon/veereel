@@ -33,9 +33,9 @@ import { SiteFooter } from "@/components/SiteFooter";
 export const dynamic = "force-dynamic"; // rails depend on live interaction data
 
 export const metadata: Metadata = {
-  // Absolute title: the root layout's "%s · Kilig" template must not
-  // brand the Veereel landing as a Kilig page — this is the cable
-  // guide, Kilig is the discovery engine one tap away.
+  // Absolute title: the root layout's "%s · Veereel" template would
+  // append "· Veereel" to the landing title — the landing is the
+  // cable guide itself, so it takes its own absolute title instead.
   title: { absolute: "Veereel — the cable guide for vertical micro-drama" },
   description:
     "What drama is this? Describe the plot you half-remember and find the vertical micro-drama — revenge arcs, secret billionaires, fake marriages — plus what's trending now, most viewed this week, what's hot right now, the most played of all time, and the latest drops.",
@@ -62,11 +62,11 @@ interface LandingPageProps {
  * the Featured takeover as the hero (full-bleed, artwork-led —
  * the rotating text-heavy hero is gone) → mood marquee →
  * Trending Now (heading, small mood pills, ranked rail) → Keep
- * Going → My Kilig (light paper, tabs + curator feed + curators
+ * Going → My VeeWatch (light paper, tabs + curator feed + curators
  * list) → the rest of the rails (most played, most viewed, hot
  * right now, latest drops, fandom, picked for you, mood rails) →
  * footer. The "What drama is this?" search lives in the nav search
- * box (as in the mockup) and on /kilig — no search header block
+ * box (as in the mockup) and on /discover — no search header block
  * here. No How It Works block — but its "Where to watch" platforms
  * list is kept, as the folding floating-glass strip above the
  * footer.
@@ -218,7 +218,7 @@ async function newestPublished(take = 10) {
 
 async function CatalogueCountLine() {
   // The live published-title count belongs here, on the homepage —
-  // not on Kilig (see the /kilig hero rework, which dropped the
+  // not on Veereel (see the /discover hero rework, which dropped the
   // stats row). Both figures are counted live from the catalogue,
   // never typed in; the platform count merges case variants the
   // same way the platforms strip does.
@@ -285,11 +285,11 @@ async function TrendingRail() {
 }
 
 async function ContinueWatchingRail() {
-  // My Kilig, on the homepage: a signed-in viewer's Continue
+  // My VeeWatch, on the homepage: a signed-in viewer's Continue
   // Watching shelf sits in the mockup's Keep Going position.
   // Renders nothing for anyone without a live session, and nothing
   // when the viewer isn't mid-series on anything — an empty rail is
-  // a gap, not a placeholder. Same pattern as /kilig.
+  // a gap, not a placeholder. Same pattern as /discover.
   const viewer = await getViewerSession();
   if (!viewer) return null;
   const watching = (await getViewerWatchStates(viewer.id)).filter((w) => w.status === "WATCHING");
@@ -396,7 +396,7 @@ async function MostViewedRail() {
 }
 
 async function FandomTrendingRail() {
-  // Same query as Kilig's FandomTrendingRail: reaction volume
+  // Same query as Veereel's FandomTrendingRail: reaction volume
   // (reacted), 48h window, 5-reaction floor — the "what's getting an
   // emotional reaction right now" signal, distinct from both clicks
   // and views above. Empty renders nothing.
@@ -428,7 +428,7 @@ async function FandomTrendingRail() {
 }
 
 async function NewestRail() {
-  // Same query as Kilig's NewestRail: latest published titles. This
+  // Same query as Veereel's NewestRail: latest published titles. This
   // is the rail that guarantees first-open never renders a blank page
   // below the header — it needs no interaction volume at all.
   const titles = await newestPublished();

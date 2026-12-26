@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-/** Display-name form on My Kilig settings — optional, 80 chars max, empty clears it. */
+/** Display-name form on My VeeWatch settings — optional, 80 chars max, empty clears it. */
 export function MyKiligDisplayNameForm({ initialDisplayName }: { initialDisplayName: string | null }) {
   const router = useRouter();
   const [displayName, setDisplayName] = useState(initialDisplayName ?? "");
@@ -15,7 +15,7 @@ export function MyKiligDisplayNameForm({ initialDisplayName }: { initialDisplayN
     setBusy(true);
     setMessage(null);
     try {
-      const res = await fetch("/api/my-kilig/account", {
+      const res = await fetch("/api/my-veewatch/account", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ displayName: displayName.trim() }),
@@ -67,8 +67,8 @@ export function MyKiligLogoutButton() {
       disabled={busy}
       onClick={async () => {
         setBusy(true);
-        await fetch("/api/my-kilig/auth/logout", { method: "POST" }).catch(() => undefined);
-        router.push("/my-kilig/signin");
+        await fetch("/api/my-veewatch/auth/logout", { method: "POST" }).catch(() => undefined);
+        router.push("/my-veewatch/signin");
         router.refresh();
       }}
       className="rounded-xl border border-[var(--border)] px-4 py-2 text-base font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent-marigold)] disabled:opacity-50"
@@ -112,13 +112,13 @@ export function MyKiligDeleteAccountForm() {
         disabled={busy}
         onClick={async () => {
           setBusy(true);
-          const res = await fetch("/api/my-kilig/account", { method: "DELETE" }).catch(() => null);
+          const res = await fetch("/api/my-veewatch/account", { method: "DELETE" }).catch(() => null);
           if (!res || !res.ok) {
             setBusy(false);
             setError("Something went wrong — try again.");
             return;
           }
-          router.push("/my-kilig/signin");
+          router.push("/my-veewatch/signin");
           router.refresh();
         }}
         className="rounded-xl bg-[var(--accent-rose)] px-3 py-1.5 text-base font-semibold text-white disabled:opacity-50"

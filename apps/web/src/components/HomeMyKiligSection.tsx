@@ -37,9 +37,9 @@ function costLine(entry: WatchEntry): string {
 }
 
 /**
- * My Kilig on the homepage — the mockup's light-paper section, in
+ * My VeeWatch on the homepage — the mockup's light-paper section, in
  * the mockup's position (after the Featured takeover, before the
- * rest of the rails). It reads as an introduction first: what Kilig
+ * rest of the rails). It reads as an introduction first: what Veereel
  * is (your private diary and shelves, plus curators you follow)
  * with one call to action. A signed-in viewer who already has
  * something saved also gets their Diary / Shelves / Curators I
@@ -48,10 +48,10 @@ function costLine(entry: WatchEntry): string {
  * gets the intro and the button only. The full curators directory
  * does NOT live here — it has its own page at /curators, reached
  * from the "Browse curators" link below the feed. All real data —
- * the same reads as the My Kilig page itself.
+ * the same reads as the My VeeWatch page itself.
  *
  * A signed-out visitor still sees the section: the intro and the
- * "Start your Kilig" button point at sign-in. Nothing here is
+ * "Start your VeeWatch" button point at sign-in. Nothing here is
  * invented: an empty feed, an empty diary or no curators each
  * render an honest empty line, never a placeholder pick.
  *
@@ -75,7 +75,7 @@ export async function HomeMyKiligSection({
     viewer ? getCuratorFeed(viewer.id) : Promise.resolve([]),
     getCurrentCurator(),
     // Kipenzi, Inc. — Veereel's first native show — is the natural
-    // first follow for a new diary (same as the My Kilig page): it
+    // first follow for a new diary (same as the My VeeWatch page): it
     // lives on Instagram and drops episodes there. Only fetched
     // while the diary is empty, so it never nags someone who
     // already has a shelf going.
@@ -92,32 +92,32 @@ export async function HomeMyKiligSection({
   // A signed-in viewer with anything saved — diary entries, shelves
   // or followed curators — gets their tabs below the intro. Everyone
   // else gets the introduction and the one call to action, nothing
-  // more: the section must read as "what Kilig is" first, not as a
+  // more: the section must read as "what Veereel is" first, not as a
   // dashboard for people who already know.
   const hasContent = watchStates.length > 0 || shelves.length > 0 || curatorFeed.length > 0;
 
   const tabHref = (value: HomeKiligTab) =>
-    `/?kiligTab=${value}${preservedQs ? `&${preservedQs}` : ""}#my-kilig`;
+    `/?kiligTab=${value}${preservedQs ? `&${preservedQs}` : ""}#my-veewatch`;
 
   return (
     <section
-      id="my-kilig"
+      id="my-veewatch"
       className="mb-16 w-screen max-w-none rounded-[36px] bg-[var(--paper)] px-4 pb-16 pt-10 text-[var(--paper-ink)] sm:mb-20 sm:px-6"
       style={{ marginLeft: "calc(50% - 50vw)" }}
     >
       <div className="mx-auto max-w-6xl">
         {/* The introduction first: most visitors have never heard of
-            Kilig, so the section says what it is in plain words —
+            Veereel, so the section says what it is in plain words —
             your private diary and shelves, plus curators you follow —
             with one call to action. The tabs and feed below are only
             for signed-in viewers who already have something saved;
             everyone else gets the intro and the button, nothing more. */}
         <header className="mb-8 max-w-2xl">
           <h2 className="display h-display-section mb-2 text-[var(--paper-ink)]">
-            My Kilig
+            My VeeWatch
           </h2>
           <p className="text-lg leading-relaxed text-[var(--paper-muted)]">
-            Kilig is your private corner of Veereel — a diary of the dramas you&apos;re watching, shelves
+            My VeeWatch is your private corner of Veereel — a diary of the dramas you&apos;re watching, shelves
             to keep the ones you love, and curators whose taste you trust. Private to you, unless you
             share a shelf by link.
           </p>
@@ -137,10 +137,10 @@ export async function HomeMyKiligSection({
           </div>
           <div className="mt-6">
             <Link
-              href={viewer ? "/my-kilig" : "/my-kilig/signin"}
+              href={viewer ? "/my-veewatch" : "/my-veewatch/signin"}
               className="inline-block rounded-full bg-[var(--accent)] px-7 py-4 text-base font-extrabold text-white transition-colors hover:bg-[#ff557f]"
             >
-              {viewer ? "Open My Kilig →" : "Start your Kilig →"}
+              {viewer ? "Open My VeeWatch →" : "Start your VeeWatch →"}
             </Link>
           </div>
           {!curator && (
@@ -157,7 +157,7 @@ export async function HomeMyKiligSection({
 
         {viewer && hasContent && (
           <>
-            <nav aria-label="My Kilig sections" className="mb-10 flex flex-wrap gap-2">
+            <nav aria-label="My VeeWatch sections" className="mb-10 flex flex-wrap gap-2">
           {TABS.map((t) => (
             <Link
               key={t.value}
@@ -187,7 +187,7 @@ export async function HomeMyKiligSection({
                 <p className="text-base leading-relaxed text-[var(--paper-muted)]">
                   Curators are the people whose taste you trust — follow one and their recommendations
                   show up here, in their own words.{" "}
-                  <Link href="/kilig/curators" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+                  <Link href="/discover/curators" className="font-semibold text-[var(--accent)] underline underline-offset-2">
                     Browse the curators
                   </Link>{" "}
                   to find someone whose taste matches yours.
@@ -200,7 +200,7 @@ export async function HomeMyKiligSection({
                 ))}
                 <p className="mb-10 text-lg leading-relaxed text-[var(--paper-muted)]">
                   Looking for more taste to follow?{" "}
-                  <Link href="/kilig/curators" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+                  <Link href="/discover/curators" className="font-semibold text-[var(--accent)] underline underline-offset-2">
                     Browse all curators
                   </Link>
                   .
@@ -219,7 +219,7 @@ export async function HomeMyKiligSection({
                 <p className="mb-3 text-base leading-relaxed text-[var(--paper-muted)]">
                   Open any title and tap Watching or Queued, check in the episode you&apos;re on, or
                   follow it to hear when new episodes land.{" "}
-                  <Link href="/kilig" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+                  <Link href="/discover" className="font-semibold text-[var(--accent)] underline underline-offset-2">
                     Browse the catalogue
                   </Link>{" "}
                   to start.
@@ -279,7 +279,7 @@ export async function HomeMyKiligSection({
                 {shelves.map((shelf) => (
                   <li key={shelf.id} className="text-base text-[var(--paper-muted)]">
                     <Link
-                      href={`/my-kilig/shelves/${shelf.id}`}
+                      href={`/my-veewatch/shelves/${shelf.id}`}
                       className="font-semibold text-[var(--paper-ink)] underline decoration-[var(--paper-line)] underline-offset-2 hover:text-[var(--accent)]"
                     >
                       {shelf.name}

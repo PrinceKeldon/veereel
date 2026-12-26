@@ -9,7 +9,7 @@ import type { WatchStatus } from "@/generated/prisma/client";
 import { Prisma } from "@/generated/prisma/client";
 
 /**
- * Shared reads for My Kilig — one place that knows what a saved
+ * Shared reads for My VeeWatch — one place that knows what a saved
  * title looks like to its viewer, so the API routes (for the future
  * VeeWatch app) and the web pages never drift apart. Every saved
  * title carries its cost to finish and cheapest platform (the
@@ -182,7 +182,7 @@ export interface CuratorFollowEntry {
  * 20261223220000_add_viewer_curator_follows, which may not be
  * applied yet when this code first runs on a preview deployment.
  * Prisma raises P2021 ("table does not exist") then — the feed
- * functions below return [] instead of throwing, so the My Kilig
+ * functions below return [] instead of throwing, so the My VeeWatch
  * page never 500s on a missing table; the sections simply read
  * empty until the migration lands.
  */

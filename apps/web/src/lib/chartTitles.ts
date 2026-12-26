@@ -3,8 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { normalizeTitleName, type ExternalTrendEntry } from "@/lib/externalTrends";
 
 /**
- * Chart matching, shared by the landing and /kilig. Moved verbatim
- * from the landing page (src/app/page.tsx) when /kilig grew its own
+ * Chart matching, shared by the landing and /discover. Moved verbatim
+ * from the landing page (src/app/page.tsx) when /discover grew its own
  * Hot Right Now rail and featured takeover — same matcher, same
  * honesty rules, one copy.
  *
