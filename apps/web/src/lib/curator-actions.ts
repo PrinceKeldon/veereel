@@ -472,7 +472,7 @@ export async function getMyCollections() {
 }
 
 /**
- * "Add a title not on Kilig" — the curator-facing counterpart to
+ * "Add a title not on Veereel" — the curator-facing counterpart to
  * createTitleAction() in adminForms.ts, deliberately simpler and
  * stricter in different ways:
  *
@@ -525,7 +525,7 @@ export async function submitTitleFromLink(
   const duplicate = await checkDuplicate(name);
   if (duplicate.isDuplicate && duplicate.existingTitleId && duplicate.existingTitleName) {
     return {
-      error: "This looks like it's already on Kilig.",
+      error: "This looks like it's already on Veereel.",
       duplicateOf: { id: duplicate.existingTitleId, name: duplicate.existingTitleName },
     };
   }
@@ -558,7 +558,7 @@ export async function submitTitleFromLink(
       // (visible only to that curator and in their collection card on
       // their profile), but don't appear on the homepage or public search
       // until an admin approves (curatorDraft: false). This decouples
-      // "in a curator's collection" from "officially on Kilig" and lets
+      // "in a curator's collection" from "officially on Veereel" and lets
       // curators see their work in context without friction while still
       // requiring admin review before broad discoverability.
       isPublished: true,
@@ -578,7 +578,7 @@ export async function submitTitleFromLink(
     data: {
       collectionId,
       titleId: title.id,
-      note: note || "Added by me — pending review before it's fully live on Kilig.",
+      note: note || "Added by me — pending review before it's fully live on Veereel.",
     },
   });
   // Same updatedAt touch as addToCollection — adding a title is the
@@ -917,7 +917,7 @@ export async function getCollectionItemLikeStates(
 /** Recently-updated Collections for the homepage rail — the primary "make curation visible" surface. */
 /**
  * Only the most recently-updated items count, and only published
- * ones — a pending "Add a title not on Kilig" submission (see
+ * ones — a pending "Add a title not on Veereel" submission (see
  * submitTitleFromLink()) must never be the cover art a totally
  * anonymous homepage visitor sees. A Collection whose only items are
  * still pending review just shows no cover art, same graceful

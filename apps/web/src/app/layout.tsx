@@ -26,7 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-const SITE_NAME = "Kilig";
+const SITE_NAME = "Veereel";
 const SITE_DESCRIPTION = "Vertical micro-drama, curated for the in-between moments — the commute, the queue, the five minutes you've got.";
 
 export const metadata: Metadata = {
@@ -36,8 +36,8 @@ export const metadata: Metadata = {
   // in Vercel; the fallback is a safety net, not the configuration.
   metadataBase: getSiteUrl(),
   title: {
-    default: "Kilig — find your next obsession",
-    template: "%s · Kilig",
+    default: "Veereel — find your next obsession",
+    template: "%s · Veereel",
   },
   description: SITE_DESCRIPTION,
   openGraph: {

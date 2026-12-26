@@ -68,7 +68,7 @@ function decodeEntities(text: string): string {
 // Strips a leading "Episode 1 - " / "EP12: " / "Ep. 3 –" style prefix
 // that platforms often bake into a page's <title>/og:title — the page
 // this metadata comes from is usually one specific episode, but the
-// title Kilig wants is the series name, not "Episode 1 - <series name>".
+// title Veereel wants is the series name, not "Episode 1 - <series name>".
 function stripEpisodePrefix(text: string): string {
   return text.replace(/^\s*(?:episode|ep\.?)\s*\d+\s*[-:–—]\s*/i, "").trim();
 }
@@ -259,7 +259,7 @@ function detectPlatformFromUrl(url: URL, html: string): string | null {
  * offer — the same mechanism link-preview bots (Slack, Twitter,
  * iMessage) use to build a card, not an LLM. Deliberately not
  * exhaustive: a synopsis pulled from og:description is written for
- * SEO/marketing, not necessarily Kilig's voice or length, and there's
+ * SEO/marketing, not necessarily Veereel's voice or length, and there's
  * no meta tag for trope/mood tags at all — those still need real
  * editorial judgment. Treat every field this returns as a first draft
  * to review, not a final answer. See admin/titles/new for how the
@@ -288,7 +288,7 @@ export async function fetchTitleMetadata(rawUrl: string): Promise<TitleMetadataR
  * Curator-facing equivalent of fetchTitleMetadata() above — same core
  * fetch/parse logic, different authorization (any claimed Curator,
  * not just admin) and deliberately no distinction beyond that: a
- * curator's "Add a title not on Kilig" preview gets exactly the same
+ * curator's "Add a title not on Veereel" preview gets exactly the same
  * fields, same reliability tiers, same honesty about what's a
  * structured-data hit vs. a text-pattern guess. See
  * submitTitleFromLink() in curator-actions.ts for what happens after

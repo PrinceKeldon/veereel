@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const FOOTER_LINKS = [
-  { href: "/kilig", label: "Kilig" },
+  { href: "/discover", label: "Discover" },
   { href: "/titles", label: "Titles" },
   { href: "/buzz", label: "Buzz" },
   { href: "/curators", label: "Curators" },

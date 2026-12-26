@@ -6,8 +6,8 @@ import { Heart } from "lucide-react";
 
 /**
  * Like / unlike one curator's pick (a CollectionItem) as a My
- * Kilig viewer. Optimistic toggle against
- * /api/my-kilig/collection-item-likes; the count shown is the real
+ * Veereel viewer. Optimistic toggle against
+ * /api/my-veewatch/collection-item-likes; the count shown is the real
  * summed count (curator likes + viewer likes) from the feed, so
  * the optimistic step just moves it by one. A 401 (session
  * expired) sends the viewer to sign in again, and any other
@@ -35,8 +35,8 @@ export function ViewerCollectionItemLikeButton({
     setBusy(true);
     const res = await fetch(
       next
-        ? "/api/my-kilig/collection-item-likes"
-        : `/api/my-kilig/collection-item-likes?collectionItemId=${encodeURIComponent(collectionItemId)}`,
+        ? "/api/my-veewatch/collection-item-likes"
+        : `/api/my-veewatch/collection-item-likes?collectionItemId=${encodeURIComponent(collectionItemId)}`,
       next
         ? {
             method: "POST",
@@ -47,7 +47,7 @@ export function ViewerCollectionItemLikeButton({
     );
     setBusy(false);
     if (res.status === 401) {
-      router.push("/my-kilig/signin");
+      router.push("/my-veewatch/signin");
       return;
     }
     if (!res.ok) {

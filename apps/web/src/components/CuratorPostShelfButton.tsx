@@ -7,7 +7,7 @@ import Link from "next/link";
 /**
  * "+ Shelf" on a curator post — save the post's title to one of
  * the viewer's own shelves via the existing
- * POST /api/my-kilig/shelves/[id]/items (same call
+ * POST /api/my-veewatch/shelves/[id]/items (same call
  * MyKiligTitleControls makes). The note is the viewer's own line
  * for the title, optional, capped at 140 characters like the
  * shelf API enforces. A 401 (session expired) sends the viewer
@@ -31,14 +31,14 @@ export function CuratorPostShelfButton({
     if (!shelfId || busy) return;
     setBusy(true);
     setMessage(null);
-    const res = await fetch(`/api/my-kilig/shelves/${encodeURIComponent(shelfId)}/items`, {
+    const res = await fetch(`/api/my-veewatch/shelves/${encodeURIComponent(shelfId)}/items`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ titleId, note: note.trim() }),
     });
     setBusy(false);
     if (res.status === 401) {
-      router.push("/my-kilig/signin");
+      router.push("/my-veewatch/signin");
       return;
     }
     let data: { error?: string } = {};
@@ -60,7 +60,7 @@ export function CuratorPostShelfButton({
     return (
       <p className="text-base text-[var(--paper-muted)]">
         No shelves yet —{" "}
-        <Link href="/my-kilig?tab=shelves" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+        <Link href="/my-veewatch?tab=shelves" className="font-semibold text-[var(--accent)] underline underline-offset-2">
           create one on the Shelves tab
         </Link>
         .

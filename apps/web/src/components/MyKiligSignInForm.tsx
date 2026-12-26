@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 /**
- * My Kilig sign-in — magic link by email, no password. Posts to
+ * My VeeWatch sign-in — magic link by email, no password. Posts to
  * the API route (the same route the future VeeWatch app calls), so
  * the web form is a thin client of the API, not a second auth
  * implementation. The response never reveals whether the email was
@@ -23,7 +23,7 @@ export function MyKiligSignInForm() {
     setState("sending");
     setMessage(null);
     try {
-      const res = await fetch("/api/my-kilig/auth/request-link", {
+      const res = await fetch("/api/my-veewatch/auth/request-link", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
@@ -67,11 +67,11 @@ export function MyKiligSignInForm() {
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       <div>
-        <label htmlFor="my-kilig-email" className="mb-1.5 block text-base text-[var(--text)]">
+        <label htmlFor="my-veewatch-email" className="mb-1.5 block text-base text-[var(--text)]">
           Email
         </label>
         <input
-          id="my-kilig-email"
+          id="my-veewatch-email"
           name="email"
           type="email"
           required

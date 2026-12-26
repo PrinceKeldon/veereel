@@ -34,14 +34,14 @@ export const CONTENT_FORMATS: ContentFormat[] = [
     name: "What are you watching?",
     cadence: "3x/week — Mon, Wed, Fri",
     description:
-      "Comment-bait opener. Doesn't reference the selected title — comments become research; reply \"Just added this to Kilig\" once a real title comes up.",
+      "Comment-bait opener. Doesn't reference the selected title — comments become research; reply \"Just added this to Veereel\" once a real title comes up.",
     requiresRealData: false,
   },
   {
     id: "if_you_liked",
     name: "If you liked X...",
     cadence: "2x/week — Tue, Thu",
-    description: "Points at real similar titles on Kilig (lib/matching.ts), not a vague unbacked \"3 picks\" promise.",
+    description: "Points at real similar titles on Veereel (lib/matching.ts), not a vague unbacked \"3 picks\" promise.",
     requiresRealData: true,
   },
   {

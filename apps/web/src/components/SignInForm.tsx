@@ -48,7 +48,7 @@ export function SignInForm() {
         {isPending ? "Signing in…" : "Sign in"}
       </button>
       <p className="text-sm text-[var(--text-muted)]">
-        Forgot your password? Ask the Kilig admin to send a reset link.
+        Forgot your password? Ask the Veereel admin to send a reset link.
       </p>
     </form>
   );

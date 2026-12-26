@@ -55,19 +55,19 @@ export async function generateCaption(formatId: ContentFormatId, title: TitleFor
       }
       const names = similar.map((s) => `"${s.title.name}"`);
       if (names.length === 1) {
-        return { caption: `If you liked "${title.name}", you'll want ${names[0]} next. Watch on Kilig — link in bio.` };
+        return { caption: `If you liked "${title.name}", you'll want ${names[0]} next. Watch on Veereel — link in bio.` };
       }
       const last = names[names.length - 1];
       const rest = names.slice(0, -1).join(", ");
-      return { caption: `If you liked "${title.name}", watch ${rest} and ${last} next. All on Kilig — link in bio.` };
+      return { caption: `If you liked "${title.name}", watch ${rest} and ${last} next. All on Veereel — link in bio.` };
     }
 
     case "unhinged": {
       const tag = title.moodTags[0] ?? title.tropeTags[0];
       if (!tag) {
-        return { caption: `"${title.name.toUpperCase()}" — I am NOT emotionally prepared. 😭 On Kilig now.` };
+        return { caption: `"${title.name.toUpperCase()}" — I am NOT emotionally prepared. 😭 On Veereel now.` };
       }
-      return { caption: `"${title.name.toUpperCase()}" — ${humanizeTag(tag).toUpperCase()} and I'm NOT okay. 😭 On Kilig now.` };
+      return { caption: `"${title.name.toUpperCase()}" — ${humanizeTag(tag).toUpperCase()} and I'm NOT okay. 😭 On Veereel now.` };
     }
 
     case "one_sentence_review": {
@@ -78,6 +78,6 @@ export async function generateCaption(formatId: ContentFormatId, title: TitleFor
     }
 
     case "find_this_drama":
-      return { caption: `Find "${title.name}" on Kilig. Comment SEND and I'll drop the link.` };
+      return { caption: `Find "${title.name}" on Veereel. Comment SEND and I'll drop the link.` };
   }
 }

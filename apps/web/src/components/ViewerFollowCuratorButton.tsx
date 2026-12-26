@@ -4,9 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 /**
- * Follow / unfollow a curator from My Kilig — the viewer-side
+ * Follow / unfollow a curator from My VeeWatch — the viewer-side
  * counterpart to the curator-to-curator FollowButton. Optimistic
- * toggle against /api/my-kilig/curator-follows; a 401 (session
+ * toggle against /api/my-veewatch/curator-follows; a 401 (session
  * expired) sends the viewer to sign in again, and any other
  * failure reverts the toggle.
  */
@@ -17,7 +17,7 @@ export function ViewerFollowCuratorButton({
 }: {
   curatorId: string;
   initialFollowing: boolean;
-  // The surface the button sits on: "paper" is My Kilig's light
+  // The surface the button sits on: "paper" is My VeeWatch's light
   // dashboard; "dark" is the curators directory. Only the
   // Following state's fill changes — the Follow state is solid
   // accent on both.
@@ -34,8 +34,8 @@ export function ViewerFollowCuratorButton({
     setBusy(true);
     const res = await fetch(
       next
-        ? "/api/my-kilig/curator-follows"
-        : `/api/my-kilig/curator-follows?curatorId=${encodeURIComponent(curatorId)}`,
+        ? "/api/my-veewatch/curator-follows"
+        : `/api/my-veewatch/curator-follows?curatorId=${encodeURIComponent(curatorId)}`,
       next
         ? {
             method: "POST",
@@ -46,7 +46,7 @@ export function ViewerFollowCuratorButton({
     );
     setBusy(false);
     if (res.status === 401) {
-      router.push("/my-kilig/signin");
+      router.push("/my-veewatch/signin");
       return;
     }
     if (!res.ok) {

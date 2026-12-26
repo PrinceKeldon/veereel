@@ -3,11 +3,13 @@ import { prisma } from "@/lib/prisma";
 import { getSiteUrl } from "@/lib/site";
 import { getPublishedLanguageCounts } from "@/lib/languages";
 import { WHAT_DRAMA_PAGES } from "@/lib/whatDrama";
+import { GUIDE_PAGES } from "@/lib/guides";
+import { isLiveOn } from "@/lib/publishDate";
 
 /**
  * Shared sitemap / robots builders, used by both the root
- * (src/app/sitemap.ts, /sitemap.xml) and kilig
- * (src/app/kilig/sitemap.ts, /kilig/sitemap.xml) metadata routes —
+ * (src/app/sitemap.ts, /sitemap.xml) and discover
+ * (src/app/discover/sitemap.ts, /discover/sitemap.xml) metadata routes —
  * the two files are thin wrappers so the URL list can't drift between
  * them. Only publicly browsable URLs are listed: published,
  * non-draft titles; curators in the /curators directory; curator-owned
@@ -20,7 +22,9 @@ import { WHAT_DRAMA_PAGES } from "@/lib/whatDrama";
  * getPublishedLanguageCounts, the same source the browse index uses,
  * so the sitemap can't drift from what the page shows). The
  * "What drama is this?" answer pages are listed the same way, from
- * the registry in lib/whatDrama.ts.
+ * the registry in lib/whatDrama.ts, as are the moment-led guide pages
+ * (lib/guides.ts) — both gated by their publish dates, so a future
+ * page gets no sitemap entry until its date arrives.
  */
 export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
@@ -77,7 +81,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: siteUrl, changeFrequency: "daily", priority: 1 },
-    { url: `${siteUrl}/kilig`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${siteUrl}/discover`, changeFrequency: "daily", priority: 0.9 },
     { url: `${siteUrl}/titles`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${siteUrl}/language`, changeFrequency: "weekly", priority: 0.7 },
     ...languageCounts.languages.map((lang) => ({
@@ -87,11 +91,19 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     { url: `${siteUrl}/search`, changeFrequency: "weekly", priority: 0.5 },
-    // "What drama is this?" answer pages — one entry per page in the
-    // registry (lib/whatDrama.ts), so the sitemap can't drift from
-    // the pages that actually exist.
-    ...WHAT_DRAMA_PAGES.map((p) => ({
+    // "What drama is this?" answer pages — one entry per live page in
+    // the registry (lib/whatDrama.ts), so the sitemap can't drift from
+    // the pages that actually exist. Future-dated pages are omitted
+    // until their publish date arrives (lib/publishDate.ts).
+    ...WHAT_DRAMA_PAGES.filter((p) => isLiveOn(p.publishDate)).map((p) => ({
       url: `${siteUrl}/what-drama-is-this/${p.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+    // Moment-led guide pages — one entry per live guide in the
+    // registry (lib/guides.ts), same publish-date gating.
+    ...GUIDE_PAGES.filter((g) => isLiveOn(g.publishDate)).map((g) => ({
+      url: `${siteUrl}/guides/${g.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
@@ -140,8 +152,8 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
 
 /**
  * Crawlers may index everything except the admin surface, which
- * lives at both /admin/* (the pretty URL, rewritten to /kilig/admin/*)
- * and /kilig/admin/* (the real route). Both prefixes are disallowed
+ * lives at both /admin/* (the pretty URL, rewritten to /discover/admin/*)
+ * and /discover/admin/* (the real route). Both prefixes are disallowed
  * so the block holds whichever URL a crawler reaches.
  */
 export function buildRobots(): MetadataRoute.Robots {
@@ -149,7 +161,7 @@ export function buildRobots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/admin/", "/kilig/admin", "/kilig/admin/"],
+      disallow: ["/admin", "/admin/", "/discover/admin", "/discover/admin/"],
     },
     sitemap: `${getSiteUrl()}/sitemap.xml`,
   };

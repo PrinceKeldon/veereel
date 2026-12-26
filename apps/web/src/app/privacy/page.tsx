@@ -6,7 +6,7 @@ import { clearMyHistory } from "@/lib/actions";
 export const metadata: Metadata = {
   title: "Privacy — what we remember",
   description:
-    "Veereel remembers what you viewed and reacted to on this device, only to shape the Picked for you rail. My Kilig accounts hold only your email, an optional display name, and your diary, follows and shelves — private by default, exportable and deletable in one tap. No third-party trackers.",
+    "Veereel remembers what you viewed and reacted to on this device, only to shape the Picked for you rail. My VeeWatch accounts hold only your email, an optional display name, and your diary, follows and shelves — private by default, exportable and deletable in one tap. No third-party trackers.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -26,8 +26,8 @@ export default function PrivacyPage() {
           Short version: Veereel remembers what you watched and liked <em>on this device</em>, only so
           it can pick better dramas for you. There is no account, no name, no email — and nothing is
           shared with anyone. That&apos;s still true if you never sign in. If you do sign in to{" "}
-          <Link href="/my-kilig" className="underline underline-offset-2">
-            My Kilig
+          <Link href="/my-veewatch" className="underline underline-offset-2">
+            My VeeWatch
           </Link>
           , the account section below is what changes.
         </p>
@@ -66,10 +66,10 @@ export default function PrivacyPage() {
         </p>
 
         <h2 className="pt-4 font-[var(--font-display)] text-xl font-semibold uppercase tracking-wide">
-          My Kilig accounts
+          My VeeWatch accounts
         </h2>
         <p className="text-[var(--text-muted)]">
-          My Kilig is the personal half of Veereel: your diary (what you&apos;re watching, where you
+          My VeeWatch is the personal half of Veereel: your diary (what you&apos;re watching, where you
           left off), your shelves, and the titles you follow for new episodes. It needs an account
           so your shelf follows you from phone to laptop — and an account means personal data, so
           here it is plainly:
@@ -103,7 +103,7 @@ export default function PrivacyPage() {
           <li>
             <strong className="text-[var(--text)]">Your call, self-serve:</strong> download
             everything your account holds (JSON or CSV) and delete your account and all its
-            history in one tap, from My Kilig settings. Deleting the account deletes the history
+            history in one tap, from My VeeWatch settings. Deleting the account deletes the history
             with it.
           </li>
           <li>
@@ -112,7 +112,7 @@ export default function PrivacyPage() {
             third parties, and there are no advertising SDKs or third-party trackers on the site.
           </li>
           <li>
-            <strong className="text-[var(--text)]">Age:</strong> My Kilig is for viewers aged 16
+            <strong className="text-[var(--text)]">Age:</strong> My VeeWatch is for viewers aged 16
             and over. We don&apos;t collect birth dates to enforce that.
           </li>
         </ul>
@@ -141,7 +141,7 @@ export default function PrivacyPage() {
         </form>
 
         <p className="pt-4 text-sm text-[var(--text-muted)]">
-          Questions? <Link href="/kilig" className="underline underline-offset-2">Open Kilig</Link> or
+          Questions? <Link href="/discover" className="underline underline-offset-2">Open Veereel</Link> or
           head back to the <Link href="/" className="underline underline-offset-2">home page</Link>.
         </p>
       </section>

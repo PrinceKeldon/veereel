@@ -27,7 +27,7 @@ const OVERLAY_FADE_OUT_MS = 500;
  * VEEREEL.TV itself, as Frank asked). Default body font, as before —
  * the old title did not use the Oswald display font. One deliberate
  * change from the old style: the title is gold
- * (var(--accent-marigold), #E8A33D — the same gold as the "Open Kilig"
+ * (var(--accent-marigold), #E8A33D — the same gold as the "Open Veereel"
  * CTA and the rail heading bars), per Frank's request; the tagline
  * stays muted (#8B8D98) as before.
  */

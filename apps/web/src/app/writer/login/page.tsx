@@ -11,7 +11,7 @@ export const metadata = { title: "Writer Login" };
  * the whole page a Client Component with no Suspense wrapper at all,
  * which failed the build ("useSearchParams() should be wrapped in a
  * suspense boundary at page /writer/login"). Same fix, same reasoning
- * as /kilig/signin/page.tsx and /kilig/reclaim/page.tsx already use.
+ * as /discover/signin/page.tsx and /discover/reclaim/page.tsx already use.
  */
 export default function WriterLoginPage() {
   return (

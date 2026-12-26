@@ -57,10 +57,10 @@ export function SubmitTitleForm({ collectionId }: SubmitTitleFormProps) {
   return (
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <p className="mb-1 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">
-        Add a title not on Kilig
+        Add a title not on Veereel
       </p>
       <p className="mb-4 text-xs text-[var(--text-muted)]">
-        It&apos;ll appear here as pending until it&apos;s reviewed and fully live on Kilig.
+        It&apos;ll appear here as pending until it&apos;s reviewed and fully live on Veereel.
       </p>
 
       <div className="mb-4 flex gap-2">

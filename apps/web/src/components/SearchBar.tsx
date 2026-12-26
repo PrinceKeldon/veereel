@@ -21,7 +21,7 @@ export function SearchBar({
   className?: string;
   // Inline nav-bar treatment (see SiteNav.tsx) — narrower, no separate
   // submit button, icon doubles as the submit target. Same GET form
-  // underneath, just sized to sit next to the Kilig wordmark instead
+  // underneath, just sized to sit next to the Veereel wordmark instead
   // of standing alone in a page header.
   compact?: boolean;
   lang?: string | null;

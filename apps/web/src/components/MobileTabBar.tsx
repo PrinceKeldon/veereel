@@ -12,7 +12,7 @@ import { Compass, Heart, Search, Users } from "lucide-react";
  * bar's own background extends into the iPhone safe-area inset so
  * it touches the edge, while the bottom padding keeps the tab
  * labels clear of the home indicator. Rendered by SiteNav (and
- * the My Kilig layout) so every main surface has it on small
+ * the My VeeWatch layout) so every main surface has it on small
  * screens. Pages that show it keep extra bottom padding on mobile
  * (pb-28) so page content never slides underneath it.
  */
@@ -24,8 +24,8 @@ export interface NavTab {
 }
 
 export const NAV_TABS: NavTab[] = [
-  { href: "/kilig", label: "Discover", icon: Compass },
-  { href: "/my-kilig", label: "My Kilig", icon: Heart },
+  { href: "/discover", label: "Discover", icon: Compass },
+  { href: "/my-veewatch", label: "My VeeWatch", icon: Heart },
   { href: "/curators", label: "Curators", icon: Users },
   { href: "/search", label: "Search", icon: Search },
 ];
@@ -34,26 +34,26 @@ export const NAV_TABS: NavTab[] = [
  * Which tab is active for the visible URL. Rewrites mean the
  * address bar shows the pretty path (/curators, /search), and
  * usePathname reflects that — so match on the pretty paths, not the
- * /kilig/* destinations underneath.
+ * /discover/* destinations underneath.
  */
 export function isTabActive(pathname: string, href: string): boolean {
-  if (href === "/kilig") {
-    if (pathname === "/" || pathname === "/kilig") return true;
+  if (href === "/discover") {
+    if (pathname === "/" || pathname === "/discover") return true;
     return (
-      pathname.startsWith("/kilig/") &&
-      !pathname.startsWith("/kilig/curator") &&
-      !pathname.startsWith("/kilig/search")
+      pathname.startsWith("/discover/") &&
+      !pathname.startsWith("/discover/curator") &&
+      !pathname.startsWith("/discover/search")
     );
   }
-  if (href === "/my-kilig") return pathname.startsWith("/my-kilig");
+  if (href === "/my-veewatch") return pathname.startsWith("/my-veewatch");
   if (href === "/curators") {
     return (
       pathname === "/curators" ||
       pathname.startsWith("/curator/") ||
-      pathname.startsWith("/kilig/curator")
+      pathname.startsWith("/discover/curator")
     );
   }
-  if (href === "/search") return pathname === "/search" || pathname.startsWith("/kilig/search");
+  if (href === "/search") return pathname === "/search" || pathname.startsWith("/discover/search");
   return false;
 }
 

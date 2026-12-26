@@ -50,7 +50,7 @@ interface TitleRailProps {
   // rail's "Browse all titles →" link.
   footer?: ReactNode;
   // The surface the rail sits on. "dark" is the discovery side;
-  // "paper" is My Kilig's light dashboard, where the header text
+  // "paper" is My VeeWatch's light dashboard, where the header text
   // must read in paper ink instead of near-white. The poster art is
   // identical on both; the caption below each poster (title, meta)
   // adapts to the tone via TitleCard's tone prop.

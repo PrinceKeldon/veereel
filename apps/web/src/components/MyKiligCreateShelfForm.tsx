@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-/** "New shelf" form on the My Kilig dashboard. Posts to the shelves API; on success it navigates to the new shelf. */
+/** "New shelf" form on the My VeeWatch dashboard. Posts to the shelves API; on success it navigates to the new shelf. */
 export function MyKiligCreateShelfForm() {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -16,7 +16,7 @@ export function MyKiligCreateShelfForm() {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/my-kilig/shelves", {
+      const res = await fetch("/api/my-veewatch/shelves", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: name.trim() }),
@@ -27,7 +27,7 @@ export function MyKiligCreateShelfForm() {
         setError(data.error ?? "Something went wrong — try again.");
         return;
       }
-      router.push(`/my-kilig/shelves/${data.shelf.id}`);
+      router.push(`/my-veewatch/shelves/${data.shelf.id}`);
     } catch {
       setBusy(false);
       setError("Something went wrong — try again.");
