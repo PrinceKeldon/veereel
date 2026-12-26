@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       "/collection/:path*",
       "/curator/:path*",
       "/curators",
+      "/guides/:path*",
       "/language/:path*",
       "/platform/:path*",
       "/reclaim",

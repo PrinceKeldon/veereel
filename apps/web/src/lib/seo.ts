@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getSiteUrl } from "@/lib/site";
 import { getPublishedLanguageCounts } from "@/lib/languages";
 import { WHAT_DRAMA_PAGES } from "@/lib/whatDrama";
+import { GUIDE_PAGES } from "@/lib/guides";
+import { isLiveOn } from "@/lib/publishDate";
 
 /**
  * Shared sitemap / robots builders, used by both the root
@@ -20,7 +22,9 @@ import { WHAT_DRAMA_PAGES } from "@/lib/whatDrama";
  * getPublishedLanguageCounts, the same source the browse index uses,
  * so the sitemap can't drift from what the page shows). The
  * "What drama is this?" answer pages are listed the same way, from
- * the registry in lib/whatDrama.ts.
+ * the registry in lib/whatDrama.ts, as are the moment-led guide pages
+ * (lib/guides.ts) — both gated by their publish dates, so a future
+ * page gets no sitemap entry until its date arrives.
  */
 export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
@@ -87,11 +91,19 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     { url: `${siteUrl}/search`, changeFrequency: "weekly", priority: 0.5 },
-    // "What drama is this?" answer pages — one entry per page in the
-    // registry (lib/whatDrama.ts), so the sitemap can't drift from
-    // the pages that actually exist.
-    ...WHAT_DRAMA_PAGES.map((p) => ({
+    // "What drama is this?" answer pages — one entry per live page in
+    // the registry (lib/whatDrama.ts), so the sitemap can't drift from
+    // the pages that actually exist. Future-dated pages are omitted
+    // until their publish date arrives (lib/publishDate.ts).
+    ...WHAT_DRAMA_PAGES.filter((p) => isLiveOn(p.publishDate)).map((p) => ({
       url: `${siteUrl}/what-drama-is-this/${p.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+    // Moment-led guide pages — one entry per live guide in the
+    // registry (lib/guides.ts), same publish-date gating.
+    ...GUIDE_PAGES.filter((g) => isLiveOn(g.publishDate)).map((g) => ({
+      url: `${siteUrl}/guides/${g.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
