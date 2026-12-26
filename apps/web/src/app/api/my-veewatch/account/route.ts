@@ -5,6 +5,8 @@ import { clearAllViewerSessions, clearViewerSession } from "@/lib/my-kilig/sessi
 
 /**
  * /api/my-veewatch/account — the viewer's own account.
+ * GET returns the signed-in viewer — the VeeWatch app calls this
+ * on launch to restore who is signed in from a stored session token.
  * PATCH renames the viewer ({ displayName }) — display name is
  * optional and can be cleared by sending an empty string.
  * DELETE erases the account and everything it holds (GDPR Art. 17):
@@ -12,6 +14,12 @@ import { clearAllViewerSessions, clearViewerSession } from "@/lib/my-kilig/sessi
  * session on every device. Titles in the catalogue are untouched —
  * a viewer never owns catalogue rows. This can't be undone.
  */
+export async function GET() {
+  const auth = await getViewerOr401();
+  if ("response" in auth) return auth.response;
+  return NextResponse.json({ viewer: auth.viewer });
+}
+
 export async function PATCH(request: Request) {
   const auth = await getViewerOr401();
   if ("response" in auth) return auth.response;

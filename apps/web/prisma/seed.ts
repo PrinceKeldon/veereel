@@ -46,6 +46,21 @@ const TAG_DEFINITIONS: Array<{ category: "trope" | "mood" | "cast_type" | "monet
   { category: "monetization_type", value: "subscription", label: "Subscription" },
 ];
 
+// VeeWatch v1 (M1, Dec 2026) — Kipenzi, Inc. episodes. Fixed ids
+// match the rows seeded in production on 26 Dec 2026, so a fresh
+// `db seed` reproduces them exactly (upsert: re-seeding is a no-op
+// unless a title/duration was corrected). Durations are the measured
+// ffprobe values, rounded to whole seconds. videoObjectPath is the
+// object path in the veewatch-media bucket, never a public URL.
+const KIPENZI_TITLE_ID = "238a577b-48fc-463c-b850-3104da59932c";
+const KIPENZI_EPISODES = [
+  { id: "8deb79c7-a758-4811-96c7-183848d9df60", episodeNumber: 1, kind: "EPISODE" as const, title: "The 9-Second Bride", coverPath: "kipenzi/covers/ep1.jpg", videoObjectPath: "kipenzi/ep1.mp4", durationSeconds: 101 },
+  { id: "b1ae7250-eb92-4c6b-a315-286dbc2e68ff", episodeNumber: 2, kind: "EPISODE" as const, title: "Kanairo Streets — Not for the weak", coverPath: "kipenzi/covers/ep2.jpg", videoObjectPath: "kipenzi/ep2.mp4", durationSeconds: 76 },
+  { id: "540b71ad-1def-46ec-9710-a006cd4cd2ac", episodeNumber: 3, kind: "EPISODE" as const, title: "The Past Comes Calling", coverPath: "kipenzi/covers/ep3.jpg", videoObjectPath: "kipenzi/ep3.mp4", durationSeconds: 106 },
+  { id: "1bc26b2e-f140-4c3a-8ab1-108cf5c4c23b", episodeNumber: 4, kind: "EPISODE" as const, title: "The Dossier Arrives", coverPath: "kipenzi/covers/ep4.jpg", videoObjectPath: "kipenzi/ep4.mp4", durationSeconds: 117 },
+  { id: "ecc40996-735a-4807-95ae-1fb87b076d97", episodeNumber: 0, kind: "TRAILER" as const, title: "Kipenzi, Inc. — Trailer", coverPath: null, videoObjectPath: "kipenzi/trailer.mp4", durationSeconds: 15 },
+];
+
 async function main() {
   console.log("Seeding tag definitions...");
   for (const tag of TAG_DEFINITIONS) {
@@ -56,6 +71,37 @@ async function main() {
     });
   }
   console.log(`Seeded ${TAG_DEFINITIONS.length} tag definitions. No mock titles seeded — add real ones via /admin.`);
+
+  console.log("Seeding Kipenzi, Inc. episodes...");
+  for (const ep of KIPENZI_EPISODES) {
+    await prisma.episode.upsert({
+      where: { id: ep.id },
+      update: {
+        series: "Kipenzi, Inc.",
+        titleId: KIPENZI_TITLE_ID,
+        episodeNumber: ep.episodeNumber,
+        kind: ep.kind,
+        title: ep.title,
+        coverPath: ep.coverPath,
+        videoObjectPath: ep.videoObjectPath,
+        durationSeconds: ep.durationSeconds,
+        status: "PUBLISHED",
+      },
+      create: {
+        id: ep.id,
+        series: "Kipenzi, Inc.",
+        titleId: KIPENZI_TITLE_ID,
+        episodeNumber: ep.episodeNumber,
+        kind: ep.kind,
+        title: ep.title,
+        coverPath: ep.coverPath,
+        videoObjectPath: ep.videoObjectPath,
+        durationSeconds: ep.durationSeconds,
+        status: "PUBLISHED",
+      },
+    });
+  }
+  console.log(`Seeded ${KIPENZI_EPISODES.length} Kipenzi episodes.`);
 }
 
 main()

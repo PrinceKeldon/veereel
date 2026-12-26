@@ -34,6 +34,15 @@ export interface RequestMagicLinkResult {
 }
 
 /**
+ * Who the link is for. "web" (default) is the existing browser
+ * flow. "app" is the VeeWatch app: the emailed link points at the
+ * verify route with ?client=app, and the verify route redirects
+ * into the app (veewatch://auth/verified?session=…) instead of
+ * setting a cookie and redirecting to /my-veewatch.
+ */
+export type MagicLinkClient = "web" | "app";
+
+/**
  * Mints a magic link for the email (creating the Viewer on first
  * use) and sends it. Always returns ok: true for a well-formed
  * email — even when the address has no account — so the endpoint
@@ -41,7 +50,10 @@ export interface RequestMagicLinkResult {
  * any prior outstanding link for the viewer first, so the newest
  * link is the only live one.
  */
-export async function requestMagicLink(rawEmail: string): Promise<RequestMagicLinkResult> {
+export async function requestMagicLink(
+  rawEmail: string,
+  opts?: { client?: MagicLinkClient },
+): Promise<RequestMagicLinkResult> {
   const email = rawEmail.trim().toLowerCase();
   if (!isValidEmail(email)) {
     return { ok: false, emailSent: false, error: "That doesn't look like an email address." };
@@ -68,8 +80,14 @@ export async function requestMagicLink(rawEmail: string): Promise<RequestMagicLi
     },
   });
 
-  const magicLinkUrl = `${getSiteUrl()}/api/my-veewatch/auth/verify?token=${rawToken}`;
-  const sendResult = await sendMagicLinkEmail(email, magicLinkUrl);
+  const client = opts?.client === "app" ? "app" : "web";
+  const magicLinkUrl =
+    client === "app"
+      ? `${getSiteUrl()}/api/my-veewatch/auth/verify?token=${rawToken}&client=app`
+      : `${getSiteUrl()}/api/my-veewatch/auth/verify?token=${rawToken}`;
+  const sendResult = await sendMagicLinkEmail(email, magicLinkUrl, {
+    app: client === "app",
+  });
   return { ok: true, emailSent: sendResult.sent };
 }
 
