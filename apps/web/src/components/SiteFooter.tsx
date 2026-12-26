@@ -24,7 +24,7 @@ export function SiteFooter({ children }: { children?: React.ReactNode }) {
         VEEREEL.TV
       </p>
       <p className="mb-4 text-base font-semibold text-[var(--text-muted)]">
-        Veereel — the cable guide for vertical micro-drama. Feel it in ninety seconds.
+        Veereel — the cable guide for vertical micro-drama.
       </p>
       <nav className="flex flex-wrap gap-x-6 gap-y-2 text-base" aria-label="Footer">
         {FOOTER_LINKS.map((link) => (
