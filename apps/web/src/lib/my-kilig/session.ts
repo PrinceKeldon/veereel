@@ -23,12 +23,18 @@ function hashToken(token: string): string {
 
 export type ViewerSessionInfo = Pick<Viewer, "id" | "email" | "displayName" | "emailVerifiedAt">;
 
-/** Creates a ViewerSession row and sets the cookie. Call only from a Route Handler or Server Action. */
-export async function createViewerSession(viewerId: string): Promise<void> {
+/** Creates a ViewerSession row and returns the raw token (hashed in the DB, never stored raw). */
+async function mintViewerSessionToken(viewerId: string): Promise<string> {
   const rawToken = randomBytes(SESSION_TOKEN_BYTES).toString("base64url");
   await prisma.viewerSession.create({
     data: { viewerId, tokenHash: hashToken(rawToken) },
   });
+  return rawToken;
+}
+
+/** Creates a ViewerSession row and sets the cookie. Call only from a Route Handler or Server Action. */
+export async function createViewerSession(viewerId: string): Promise<void> {
+  const rawToken = await mintViewerSessionToken(viewerId);
   const cookieStore = await cookies();
   cookieStore.set(VIEWER_SESSION_COOKIE, rawToken, {
     httpOnly: true,
@@ -37,6 +43,19 @@ export async function createViewerSession(viewerId: string): Promise<void> {
     maxAge: SESSION_COOKIE_MAX_AGE,
     path: "/",
   });
+}
+
+/**
+ * Creates a ViewerSession row and returns the raw token WITHOUT
+ * setting a cookie — for the VeeWatch app, which has no cookie jar.
+ * The app stores the token in its own secure storage and sends it
+ * back as a `Cookie: my_kilig_viewer_session=<token>` header, which
+ * getViewerSession reads exactly like the web's cookie. The token
+ * travels once, inside the app deep link the sign-in email
+ * redirects to; it is never logged and never returned anywhere else.
+ */
+export async function createViewerSessionToken(viewerId: string): Promise<string> {
+  return mintViewerSessionToken(viewerId);
 }
 
 /**

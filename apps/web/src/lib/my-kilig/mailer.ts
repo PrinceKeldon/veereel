@@ -38,7 +38,8 @@ export interface SendResult {
 
 export async function sendMagicLinkEmail(
   to: string,
-  magicLinkUrl: string
+  magicLinkUrl: string,
+  opts?: { app?: boolean },
 ): Promise<SendResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) {
@@ -62,13 +63,17 @@ export async function sendMagicLinkEmail(
         to,
         subject: "Your My VeeWatch sign-in link",
         html: [
-          `<p>Hi — here's your sign-in link for My VeeWatch:</p>`,
+          opts?.app
+            ? `<p>Hi — here's your sign-in link for the VeeWatch app. Tap it on the phone with VeeWatch installed and it signs you straight in:</p>`
+            : `<p>Hi — here's your sign-in link for My VeeWatch:</p>`,
           `<p><a href="${magicLinkUrl}">Sign in to My VeeWatch</a></p>`,
           `<p>This link works once and expires in 30 minutes. If you didn't ask for it, you can ignore this email — nothing changes on your account.</p>`,
           `<p>Once you're in, you stay signed in until you hit logout.</p>`,
         ].join("\n"),
         text: [
-          `Hi — here's your sign-in link for My VeeWatch:`,
+          opts?.app
+            ? `Hi — here's your sign-in link for the VeeWatch app. Tap it on the phone with VeeWatch installed and it signs you straight in:`
+            : `Hi — here's your sign-in link for My VeeWatch:`,
           ``,
           magicLinkUrl,
           ``,
