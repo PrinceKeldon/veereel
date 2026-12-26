@@ -140,6 +140,56 @@ export async function getViewerWatchStates(viewerId: string): Promise<WatchEntry
   }));
 }
 
+/**
+ * App watch progress — one row per episode the viewer started in
+ * the VeeWatch app, from the same EpisodeProgress table the app
+ * writes (M1). The trailer is not a chapter, so it never appears
+ * here. Most-recent-first. This is a read-only view of app
+ * playback — it deliberately does NOT touch WatchState (the diary's
+ * own "which episode" pointer stays the viewer's word).
+ */
+export interface AppProgressEntry {
+  episodeId: string;
+  series: string;
+  episodeNumber: number;
+  title: string;
+  durationSeconds: number;
+  positionSeconds: number;
+  completed: boolean;
+  updatedAt: Date;
+}
+
+export async function getViewerAppProgress(viewerId: string): Promise<AppProgressEntry[]> {
+  const rows = await prisma.episodeProgress.findMany({
+    where: { viewerId, episode: { kind: "EPISODE" } },
+    orderBy: { updatedAt: "desc" },
+    select: {
+      episodeId: true,
+      positionSeconds: true,
+      completed: true,
+      updatedAt: true,
+      episode: {
+        select: {
+          series: true,
+          episodeNumber: true,
+          title: true,
+          durationSeconds: true,
+        },
+      },
+    },
+  });
+  return rows.map((row) => ({
+    episodeId: row.episodeId,
+    series: row.episode.series,
+    episodeNumber: row.episode.episodeNumber,
+    title: row.episode.title,
+    durationSeconds: row.episode.durationSeconds,
+    positionSeconds: row.positionSeconds,
+    completed: row.completed,
+    updatedAt: row.updatedAt,
+  }));
+}
+
 export interface FollowEntry {
   title: SavedTitle;
   notifyEmail: boolean;
