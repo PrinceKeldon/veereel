@@ -188,11 +188,14 @@ export const WHAT_DRAMA_PAGES: WhatDramaPage[] = [
     },
   },
   // Day 10 — Q8. Re-rank confirmed 26 Dec 2026, re-verified at build
-  // time: The Real Daughter Is Back, and the Whole Family Regrets It
-  // (DramaBox, 51 eps) still #1 at 9.722 — tied with My Stolen
-  // Billionaire Life, winning only on the raw-score tie-break (8 vs
-  // 6), so re-verify again if the catalogue changes before the page
-  // goes live. No verified cost.
+  // time and again after the 247-title publish (2,007-title
+  // catalogue): The Real Daughter Is Back, and the Whole Family
+  // Regrets It (DramaBox, 51 eps) still #1 at 9.603. The tie is
+  // broken — My Stolen Billionaire Life is out of the top 6 entirely
+  // (raw rank #22); new #2 is Baby's Inner Voice Crowned Me The
+  // Mafia's First Lady at 9.052, so the crown now leads by 0.551 on
+  // distinctive alone. Re-verify again if the catalogue changes
+  // before the page goes live (5 Jan 2027). No verified cost.
   {
     slug: "switched-at-birth-heiress",
     query: "switched at birth heiress",
