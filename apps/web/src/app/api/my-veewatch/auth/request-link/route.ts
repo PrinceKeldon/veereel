@@ -11,9 +11,9 @@ import { jsonError } from "@/lib/my-kilig/route-auth";
  * emailSent is false and the response says so plainly.
  */
 export async function POST(request: Request) {
-  let body: { email?: unknown; client?: unknown };
+  let body: { email?: unknown; client?: unknown; returnTo?: unknown };
   try {
-    body = (await request.json()) as { email?: unknown; client?: unknown };
+    body = (await request.json()) as { email?: unknown; client?: unknown; returnTo?: unknown };
   } catch {
     return jsonError("Send a JSON body with an email address.");
   }
@@ -24,7 +24,10 @@ export async function POST(request: Request) {
   // "app" asks for the VeeWatch app's deep-link flow; anything else
   // is the existing web flow.
   const client = body.client === "app" ? "app" : "web";
-  const result = await requestMagicLink(body.email, { client });
+  // returnTo rides along into the emailed link (validated again in
+  // requestMagicLink) so the viewer lands back where they came from.
+  const returnTo = typeof body.returnTo === "string" ? body.returnTo : undefined;
+  const result = await requestMagicLink(body.email, { client, returnTo });
   if (!result.ok) {
     return jsonError(result.error ?? "That email address doesn't look right.");
   }

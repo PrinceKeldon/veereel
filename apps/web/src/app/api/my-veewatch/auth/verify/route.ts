@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { verifyMagicLink } from "@/lib/my-kilig/magic-link";
+import { isSafeReturnTo, verifyMagicLink } from "@/lib/my-kilig/magic-link";
 import { createViewerSession, createViewerSessionToken } from "@/lib/my-kilig/session";
 
 /**
@@ -21,10 +21,15 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const token = params.get("token") ?? "";
   const client = params.get("client") === "app" ? "app" : "web";
+  // returnTo is a same-site path only (isSafeReturnTo) — a locked
+  // watch page passes /watch/kipenzi/<n> so the viewer lands back
+  // on the episode after signing in. An unsafe value is ignored.
+  const returnTo = params.get("returnTo");
   const result = await verifyMagicLink(token);
   if (!result.ok || !result.viewerId) {
     const url = new URL("/my-veewatch/signin", request.url);
     url.searchParams.set("error", result.error ?? "That sign-in link didn't work.");
+    if (isSafeReturnTo(returnTo)) url.searchParams.set("returnTo", returnTo);
     return NextResponse.redirect(url);
   }
 
@@ -36,7 +41,7 @@ export async function GET(request: Request) {
   }
 
   await createViewerSession(result.viewerId);
-  const url = new URL("/my-veewatch", request.url);
-  url.searchParams.set("welcome", "1");
+  const url = new URL(isSafeReturnTo(returnTo) ? returnTo : "/my-veewatch", request.url);
+  if (!isSafeReturnTo(returnTo)) url.searchParams.set("welcome", "1");
   return NextResponse.redirect(url);
 }
