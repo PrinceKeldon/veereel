@@ -214,7 +214,14 @@ export default async function MyKiligPage({
             {appProgress.length === 0 ? (
               <p className="mt-3 pl-[18px] text-base text-[var(--paper-muted)]">
                 Nothing watched in the app yet — Episode 1 of Kipenzi, Inc. is free to start in
-                VeeWatch.
+                VeeWatch, and you can also{" "}
+                <Link
+                  href="/watch/kipenzi/1"
+                  className="font-semibold text-[var(--accent)] underline underline-offset-2"
+                >
+                  watch it right here in your browser
+                </Link>
+                .
               </p>
             ) : (
               <ul className="mt-3 space-y-2 pl-[18px]">
@@ -230,7 +237,14 @@ export default async function MyKiligPage({
                       className="font-semibold text-[var(--accent)] underline underline-offset-2"
                     >
                       Continue in the app →
-                    </a>
+                    </a>{" "}
+                    ·{" "}
+                    <Link
+                      href={`/watch/kipenzi/${entry.episodeNumber}`}
+                      className="font-semibold text-[var(--accent)] underline underline-offset-2"
+                    >
+                      Continue here →
+                    </Link>
                   </li>
                 ))}
                 {appWatched.map((entry) => (

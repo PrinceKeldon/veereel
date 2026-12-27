@@ -141,6 +141,19 @@ export default async function TitleDetailPage({ params }: TitleDetailPageProps) 
     : null;
   const hookVoteSummary = await getHookVoteSummary(title.id);
 
+  // VeeWatch web player: this title has watchable episodes in the
+  // browser when a published Episode row points at it — either by
+  // titleId (M1 seeded it) or by series name matching the title
+  // (the catalogue title and the series share a name). One row is
+  // enough to show the "Watch in your browser" button.
+  const hasWebEpisodes = !!(await prisma.episode.findFirst({
+    where: {
+      status: "PUBLISHED",
+      OR: [{ titleId: title.id }, { series: title.name }],
+    },
+    select: { id: true },
+  }));
+
   // "Season" here means a distinct, independently-linked Title row —
   // see schema.prisma's comment on Title.seasonOfId for why. Root is
   // this title itself if it has no seasonOfId, or whatever it points
@@ -315,6 +328,21 @@ export default async function TitleDetailPage({ params }: TitleDetailPageProps) 
                 <Play size={14} className="mr-2" aria-hidden="true" />
                 Watch Trailer
               </a>
+            </div>
+          )}
+
+          {/* VeeWatch web player — this title has episodes watchable
+              right here in the browser (Kipenzi first). The watch
+              page itself enforces the guest gate. */}
+          {hasWebEpisodes && (
+            <div className="mb-7">
+              <Link
+                href="/watch/kipenzi"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-[var(--accent-marigold)] px-4 py-3 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
+              >
+                <Play size={14} className="mr-2" aria-hidden="true" />
+                Watch in your browser
+              </Link>
             </div>
           )}
 

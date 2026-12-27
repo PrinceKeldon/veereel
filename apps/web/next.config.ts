@@ -35,6 +35,7 @@ const nextConfig: NextConfig = {
       "/signin",
       "/title/:path*",
       "/titles",
+      "/watch/:path*",
     ];
 
     // Every route above keeps its name under /discover, so the map just

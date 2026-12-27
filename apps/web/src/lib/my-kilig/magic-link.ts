@@ -34,6 +34,18 @@ export interface RequestMagicLinkResult {
 }
 
 /**
+ * A return-to target is only ever a path on this site — never a
+ * full URL, never protocol-relative — so a magic link can never be
+ * used to bounce a viewer somewhere else. The watch pages pass
+ * /watch/kipenzi/<n> through it so a viewer who signs in to unlock
+ * an episode lands back on that episode. The verify route and the
+ * sign-in form both use this same check.
+ */
+export function isSafeReturnTo(value: string | null | undefined): value is string {
+  return !!value && value.startsWith("/") && !value.startsWith("//");
+}
+
+/**
  * Who the link is for. "web" (default) is the existing browser
  * flow. "app" is the VeeWatch app: the emailed link points at the
  * verify route with ?client=app, and the verify route redirects
@@ -52,7 +64,7 @@ export type MagicLinkClient = "web" | "app";
  */
 export async function requestMagicLink(
   rawEmail: string,
-  opts?: { client?: MagicLinkClient },
+  opts?: { client?: MagicLinkClient; returnTo?: string },
 ): Promise<RequestMagicLinkResult> {
   const email = rawEmail.trim().toLowerCase();
   if (!isValidEmail(email)) {
@@ -81,10 +93,17 @@ export async function requestMagicLink(
   });
 
   const client = opts?.client === "app" ? "app" : "web";
+  // returnTo rides along in the emailed link so the verify route can
+  // send the viewer back where they came from (e.g. a locked watch
+  // page). An unsafe value is dropped silently — the link still
+  // works, it just lands on /my-veewatch as before.
+  const returnTo = isSafeReturnTo(opts?.returnTo) ? opts.returnTo : null;
   const magicLinkUrl =
     client === "app"
       ? `${getSiteUrl()}/api/my-veewatch/auth/verify?token=${rawToken}&client=app`
-      : `${getSiteUrl()}/api/my-veewatch/auth/verify?token=${rawToken}`;
+      : returnTo
+        ? `${getSiteUrl()}/api/my-veewatch/auth/verify?token=${rawToken}&returnTo=${encodeURIComponent(returnTo)}`
+        : `${getSiteUrl()}/api/my-veewatch/auth/verify?token=${rawToken}`;
   const sendResult = await sendMagicLinkEmail(email, magicLinkUrl, {
     app: client === "app",
   });

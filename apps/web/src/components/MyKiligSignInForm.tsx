@@ -13,6 +13,10 @@ import { useSearchParams } from "next/navigation";
 export function MyKiligSignInForm() {
   const searchParams = useSearchParams();
   const urlError = searchParams.get("error");
+  // returnTo comes from a locked watch page (?returnTo=/watch/…)
+  // and rides along into the emailed link so the viewer lands back
+  // on the episode after signing in.
+  const returnTo = searchParams.get("returnTo");
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState<string | null>(urlError);
@@ -26,7 +30,7 @@ export function MyKiligSignInForm() {
       const res = await fetch("/api/my-veewatch/auth/request-link", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, returnTo: returnTo ?? undefined }),
       });
       const data = (await res.json()) as { ok?: boolean; emailSent?: boolean; message?: string; error?: string };
       if (!res.ok || !data.ok) {
@@ -94,6 +98,7 @@ export function MyKiligSignInForm() {
       <p className="text-base text-[var(--text-muted)]">
         No password to remember. The link works once and expires in 30 minutes — and once
         you&apos;re in, you stay signed in until you hit logout.
+        {returnTo && " You'll land back on the episode after signing in."}
       </p>
     </form>
   );
