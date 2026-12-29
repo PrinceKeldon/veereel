@@ -44,7 +44,7 @@ export default async function BrowseByLanguagePage() {
       </Link>
 
       <p className="mb-2 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">Veereel</p>
-      <h1 className="mb-3 max-w-xl break-words font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)] sm:text-4xl">
+      <h1 className="mb-3 max-w-xl break-words font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)] sm:text-3xl">
         Browse by language
       </h1>
       <p className="mb-8 max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">
@@ -76,7 +76,7 @@ export default async function BrowseByLanguagePage() {
             href={`/language/${lang.code}`}
             className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent-marigold)]"
           >
-            <p className="font-[var(--font-display)] text-xl font-semibold uppercase text-[var(--text)]">
+            <p className="font-[var(--font-display)] text-lg font-semibold uppercase text-[var(--text)]">
               {languageLabel(lang.code)}
             </p>
             <p className="mt-1 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
@@ -90,7 +90,7 @@ export default async function BrowseByLanguagePage() {
             href="/language/unknown"
             className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent-marigold)]"
           >
-            <p className="font-[var(--font-display)] text-xl font-semibold uppercase text-[var(--text)]">
+            <p className="font-[var(--font-display)] text-lg font-semibold uppercase text-[var(--text)]">
               Language unknown
             </p>
             <p className="mt-1 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">

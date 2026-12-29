@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.35em] text-[var(--text-muted)]">
           Veereel.tv
         </p>
-        <h1 className="mb-4 font-[var(--font-display)] text-3xl font-semibold uppercase leading-none text-[var(--text)] sm:text-4xl">
+        <h1 className="mb-4 font-[var(--font-display)] text-2xl font-semibold uppercase leading-none text-[var(--text)] sm:text-3xl">
           Privacy — what we remember
         </h1>
         <p className="text-base leading-relaxed text-[var(--text-muted)]">
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
       </header>
 
       <section className="mb-8 max-w-2xl space-y-4 text-base leading-relaxed text-[var(--text)]">
-        <h2 className="font-[var(--font-display)] text-xl font-semibold uppercase tracking-wide">
+        <h2 className="font-[var(--font-display)] text-lg font-semibold uppercase tracking-wide">
           What is remembered
         </h2>
         <ul className="list-disc space-y-2 pl-5 text-[var(--text-muted)]">
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
 
-        <h2 className="pt-4 font-[var(--font-display)] text-xl font-semibold uppercase tracking-wide">
+        <h2 className="pt-4 font-[var(--font-display)] text-lg font-semibold uppercase tracking-wide">
           How it is stored
         </h2>
         <p className="text-[var(--text-muted)]">
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
           cannot be tied to you, and it does not follow you to another device or browser.
         </p>
 
-        <h2 className="pt-4 font-[var(--font-display)] text-xl font-semibold uppercase tracking-wide">
+        <h2 className="pt-4 font-[var(--font-display)] text-lg font-semibold uppercase tracking-wide">
           What it is used for
         </h2>
         <p className="text-[var(--text-muted)]">
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
           simply does not appear and you see the same trending and latest rails as everyone else.
         </p>
 
-        <h2 className="pt-4 font-[var(--font-display)] text-xl font-semibold uppercase tracking-wide">
+        <h2 className="pt-4 font-[var(--font-display)] text-lg font-semibold uppercase tracking-wide">
           My VeeWatch accounts
         </h2>
         <p className="text-[var(--text-muted)]">
@@ -117,7 +117,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
 
-        <h2 className="pt-4 font-[var(--font-display)] text-xl font-semibold uppercase tracking-wide">
+        <h2 className="pt-4 font-[var(--font-display)] text-lg font-semibold uppercase tracking-wide">
           Clearing it
         </h2>
         <p className="text-[var(--text-muted)]">

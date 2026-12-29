@@ -82,7 +82,7 @@ export function PitchForm({ verticalDramaPlatforms = [] }: PitchFormProps) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <div className="mb-8">
-        <h1 className="font-[var(--font-display)] text-4xl font-semibold uppercase text-[var(--text)]">
+        <h1 className="font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)]">
           Submit Your Pitch
         </h1>
         <p className="mt-2 text-[var(--text-muted)]">
@@ -304,7 +304,7 @@ export function PitchForm({ verticalDramaPlatforms = [] }: PitchFormProps) {
       {showPreview && (
         <div className="mt-12 space-y-6 border-t border-[var(--border)] pt-8">
           <div>
-            <h2 className="font-[var(--font-display)] text-2xl font-semibold text-[var(--text)]">
+            <h2 className="font-[var(--font-display)] text-xl font-semibold text-[var(--text)]">
               {title || "Your Pitch Title"}
             </h2>
             <p className="mt-2 text-lg text-[var(--text-muted)]">

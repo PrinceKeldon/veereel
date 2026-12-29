@@ -226,12 +226,12 @@ export default async function WhatDramaPage({ params }: WhatDramaDetailPageProps
       <p className="mb-2 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">
         What drama is this?
       </p>
-      <h1 className="mb-4 max-w-3xl text-3xl font-bold leading-tight sm:text-4xl">{page.question}</h1>
+      <h1 className="mb-4 max-w-3xl text-2xl font-bold leading-tight sm:text-3xl">{page.question}</h1>
       <p className="mb-10 max-w-3xl text-[var(--text-muted)]">{page.intro}</p>
 
       {!top ? (
         <section className="mb-10 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h2 className="mb-2 text-xl font-bold">No confident match yet</h2>
+          <h2 className="mb-2 text-lg font-bold">No confident match yet</h2>
           <p className="text-[var(--text-muted)]">
             Nothing in Veereel&apos;s catalogue matches this plot closely enough to name it. That
             usually means the drama isn&apos;t in the catalogue yet, or it is listed under a
@@ -257,7 +257,7 @@ export default async function WhatDramaPage({ params }: WhatDramaDetailPageProps
               const rows = availabilityByTitle.get(title.id) ?? [];
               return (
                 <article className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-                  <h2 className="mb-1 text-2xl font-bold">
+                  <h2 className="mb-1 text-xl font-bold">
                     <Link href={`/title/${title.id}`} className="hover:text-[var(--accent-marigold)]">
                       {title.name}
                     </Link>
@@ -291,7 +291,7 @@ export default async function WhatDramaPage({ params }: WhatDramaDetailPageProps
                   <p className="mb-2 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">
                     The title everyone guesses — and why it isn&apos;t the one
                   </p>
-                  <h2 className="mb-2 text-xl font-bold">
+                  <h2 className="mb-2 text-lg font-bold">
                     {guessed ? (
                       <Link
                         href={`/title/${guessed.title.id}`}
@@ -310,7 +310,7 @@ export default async function WhatDramaPage({ params }: WhatDramaDetailPageProps
 
           {rest.length > 0 && (
             <section className="mb-10">
-              <h2 className="mb-4 text-xl font-bold">Other dramas that match this plot</h2>
+              <h2 className="mb-4 text-lg font-bold">Other dramas that match this plot</h2>
               <ol className="space-y-4">
                 {rest.map((r) => {
                   const title = fullById.get(r.title.id);
@@ -321,7 +321,7 @@ export default async function WhatDramaPage({ params }: WhatDramaDetailPageProps
                       key={title.id}
                       className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
                     >
-                      <h3 className="mb-1 text-lg font-bold">
+                      <h3 className="mb-1 text-base font-bold">
                         <Link
                           href={`/title/${title.id}`}
                           className="hover:text-[var(--accent-marigold)]"
@@ -348,7 +348,7 @@ export default async function WhatDramaPage({ params }: WhatDramaDetailPageProps
       )}
 
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-        <h2 className="mb-2 text-xl font-bold">Still not the one?</h2>
+        <h2 className="mb-2 text-lg font-bold">Still not the one?</h2>
         <p className="mb-4 text-[var(--text-muted)]">
           Plots get retitled and re-dubbed across platforms, so the drama you remember may be
           listed under a different name. Describe it in your own words and the plot search will

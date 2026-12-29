@@ -29,7 +29,7 @@ export default async function SettingsPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-6 py-14">
       <p className="mb-1 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">Veereel</p>
-      <h1 className="mb-8 font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)]">
+      <h1 className="mb-8 font-[var(--font-display)] text-xl font-semibold uppercase text-[var(--text)]">
         Settings
       </h1>
 

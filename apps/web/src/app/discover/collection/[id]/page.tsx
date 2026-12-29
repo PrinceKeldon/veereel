@@ -135,7 +135,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
               Pending review
             </span>
           )}
-          <h2 className="font-[var(--font-display)] text-xl text-[var(--text)] md:text-2xl">{item.title.name}</h2>
+          <h2 className="font-[var(--font-display)] text-lg text-[var(--text)] md:text-xl">{item.title.name}</h2>
           <p className="mt-3 inline-block rounded-lg bg-[#E8DCC4] px-3 py-2 text-sm leading-relaxed text-[#1A1A1A] font-medium">&ldquo;{item.note}&rdquo;</p>
           {!pending && item.title.availability.length > 0 && (
             <div className="mt-5 flex w-full max-w-xs flex-col gap-2">
@@ -162,11 +162,11 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
     return (
       <div className="min-w-0 flex-1">
         {pending ? (
-          <p className="font-[var(--font-display)] text-base text-[var(--text)]">{item.title.name}</p>
+          <p className="font-[var(--font-display)] text-sm text-[var(--text)]">{item.title.name}</p>
         ) : (
           <Link
             href={`/title/${item.title.id}`}
-            className="font-[var(--font-display)] text-base text-[var(--text)] hover:text-[var(--accent-marigold)]"
+            className="font-[var(--font-display)] text-sm text-[var(--text)] hover:text-[var(--accent-marigold)]"
           >
             {item.title.name}
           </Link>

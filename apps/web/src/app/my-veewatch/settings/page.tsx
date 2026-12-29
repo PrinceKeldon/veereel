@@ -23,7 +23,7 @@ export default async function MyKiligSettingsPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <p className="mb-1 label text-[var(--text-muted)]">My VeeWatch</p>
-      <h1 className="mb-8 display text-4xl text-[var(--text)]">
+      <h1 className="mb-8 display text-3xl text-[var(--text)]">
         Settings
       </h1>
 

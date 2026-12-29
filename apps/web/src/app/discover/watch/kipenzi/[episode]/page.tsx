@@ -74,7 +74,7 @@ export default async function WatchEpisodePage({ params }: WatchEpisodePageProps
         <p className="mb-1 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">
           Kipenzi, Inc. · {episodeLabel(current.episodeNumber, current.kind)}
         </p>
-        <h1 className="mb-6 font-[var(--font-display)] text-3xl font-semibold uppercase leading-tight tracking-wide sm:text-4xl">
+        <h1 className="mb-6 font-[var(--font-display)] text-2xl font-semibold uppercase leading-tight tracking-wide sm:text-3xl">
           {current.title}
         </h1>
 
@@ -118,7 +118,7 @@ export default async function WatchEpisodePage({ params }: WatchEpisodePageProps
         )}
 
         <section>
-          <h2 className="mb-3 font-[var(--font-display)] text-xl font-semibold uppercase tracking-wide">
+          <h2 className="mb-3 font-[var(--font-display)] text-lg font-semibold uppercase tracking-wide">
             Episodes
           </h2>
           <ul className="space-y-2">

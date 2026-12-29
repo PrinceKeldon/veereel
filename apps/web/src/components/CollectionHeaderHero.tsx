@@ -52,7 +52,7 @@ export function CollectionHeaderHero({
         </p>
       </div>
 
-      <h1 className="break-words font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)] md:text-4xl">
+      <h1 className="break-words font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)] md:text-3xl">
         {collectionName}
       </h1>
 

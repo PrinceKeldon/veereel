@@ -68,7 +68,7 @@ export default async function MessagesPage() {
   return (
     <main className="min-h-screen bg-[var(--bg)]">
       <div className="mx-auto max-w-4xl px-4 py-12">
-        <h1 className="font-[var(--font-display)] text-3xl font-semibold text-[var(--text)]">
+        <h1 className="font-[var(--font-display)] text-2xl font-semibold text-[var(--text)]">
           Messages
         </h1>
 

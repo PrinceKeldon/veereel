@@ -105,7 +105,7 @@ export default async function ActorPage({ params }: ActorPageProps) {
 
       <header className="mb-10">
         <p className="mb-1 font-mono text-[11px] uppercase tracking-wide text-[var(--text-muted)]">Actor</p>
-        <h1 className="font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)] sm:text-3xl">
+        <h1 className="font-[var(--font-display)] text-xl font-semibold uppercase text-[var(--text)] sm:text-2xl">
           {actor.name}
         </h1>
         <p className="mt-2 text-sm text-[var(--text-muted)]">

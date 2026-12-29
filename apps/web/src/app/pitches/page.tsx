@@ -84,7 +84,7 @@ export default function BrowsePitchesPage() {
       <div className="mx-auto max-w-7xl px-4 py-12">
         {/* Header */}
         <div className="mb-12">
-          <h1 className="font-[var(--font-display)] text-4xl font-semibold uppercase text-[var(--text)]">
+          <h1 className="font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)]">
             Discover Pitches
           </h1>
           <p className="mt-2 text-[var(--text-muted)]">

@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center px-6 text-center">
       <p className="mb-2 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">Veereel</p>
-      <h1 className="mb-4 font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)]">
+      <h1 className="mb-4 font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)]">
         Not here
       </h1>
       <p className="mb-7 leading-relaxed text-[var(--text-muted)]">

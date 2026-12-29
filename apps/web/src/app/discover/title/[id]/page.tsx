@@ -208,7 +208,7 @@ export default async function TitleDetailPage({ params }: TitleDetailPageProps) 
       <div className="grid grid-cols-1 gap-9 sm:grid-cols-[220px_1fr]">
         <div>
           <div className="aspect-[9/16] overflow-hidden rounded-2xl bg-black">
-            <TitleCoverArt title={title} titleTextClassName="text-3xl" showTitleOverlay={false} />
+            <TitleCoverArt title={title} titleTextClassName="text-2xl" showTitleOverlay={false} />
           </div>
           <ReactionTap titleId={title.id} initialReactedEmoji={initialReactedEmoji} />
         </div>
@@ -259,7 +259,7 @@ export default async function TitleDetailPage({ params }: TitleDetailPageProps) 
               </p>
             );
           })()}
-          <h1 className="mb-4 break-words font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)]">
+          <h1 className="mb-4 break-words font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)]">
             {title.name}
           </h1>
 

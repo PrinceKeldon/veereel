@@ -64,15 +64,15 @@ body {
 }
 
 .h-display-hero {
-  font-size: clamp(64px, 11.5vw, 168px);
+  font-size: clamp(52px, 9.2vw, 134px);
 }
 
 .h-display-section {
-  font-size: clamp(44px, 7.5vw, 96px);
+  font-size: clamp(36px, 6vw, 76px);
 }
 
 .h-display-takeover {
-  font-size: clamp(52px, 9.5vw, 138px);
+  font-size: clamp(42px, 7.6vw, 110px);
 }
 
 .label {

@@ -19,7 +19,7 @@ export default async function BuzzPage() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-14 pb-20">
       <p className="mb-1 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">Veereel</p>
-      <h1 className="mb-2 font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)]">
+      <h1 className="mb-2 font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)]">
         Buzz
       </h1>
       <p className="mb-8 text-sm text-[var(--text-muted)]">
@@ -37,7 +37,7 @@ export default async function BuzzPage() {
                   href={post.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-[var(--font-display)] text-lg text-[var(--text)] hover:text-[var(--accent-marigold)]"
+                  className="font-[var(--font-display)] text-base text-[var(--text)] hover:text-[var(--accent-marigold)]"
                 >
                   {post.title}
                 </a>

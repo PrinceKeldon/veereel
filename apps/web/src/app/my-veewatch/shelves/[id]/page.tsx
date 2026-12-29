@@ -39,7 +39,7 @@ export default async function MyKiligShelfPage({ params }: ShelfPageProps) {
         </Link>{" "}
         / Shelf
       </p>
-      <h1 className="mb-6 break-words display text-4xl text-[var(--text)]">
+      <h1 className="mb-6 break-words display text-3xl text-[var(--text)]">
         {shelf.name}
       </h1>
 

@@ -17,7 +17,7 @@ export default async function NewCollectionPage() {
         Back
       </Link>
       <p className="mb-1 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">New Collection</p>
-      <h1 className="mb-6 font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)]">
+      <h1 className="mb-6 font-[var(--font-display)] text-xl font-semibold uppercase text-[var(--text)]">
         What does it answer?
       </h1>
       <CreateCollectionForm />

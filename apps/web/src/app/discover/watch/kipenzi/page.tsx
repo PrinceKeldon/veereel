@@ -63,7 +63,7 @@ export default async function WatchKipenziPage() {
         <p className="mb-1 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">
           VeeWatch · Watch in your browser
         </p>
-        <h1 className="mb-2 font-[var(--font-display)] text-4xl font-semibold uppercase leading-none tracking-wide sm:text-5xl">
+        <h1 className="mb-2 font-[var(--font-display)] text-3xl font-semibold uppercase leading-none tracking-wide sm:text-4xl">
           Kipenzi, Inc.
         </h1>
         <p className="mb-8 text-base leading-relaxed text-[var(--text-muted)]">

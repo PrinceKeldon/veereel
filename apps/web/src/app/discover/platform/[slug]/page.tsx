@@ -102,14 +102,14 @@ export default async function PlatformPage({ params }: PlatformPageProps) {
             // eslint-disable-next-line @next/next/no-img-element -- platform-provided logo (data URI or URL), masthead only
             <img src={platform.logoUrl} alt={`${platform.name} logo`} className="max-h-full max-w-full object-contain p-2" />
           ) : (
-            <span className="px-3 text-center font-[var(--font-display)] text-lg uppercase text-[var(--text-muted)]">
+            <span className="px-3 text-center font-[var(--font-display)] text-base uppercase text-[var(--text-muted)]">
               {platform.name}
             </span>
           )}
         </div>
         <div>
           <div className="mb-1 flex items-center gap-2">
-            <h1 className="font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)] sm:text-3xl">
+            <h1 className="font-[var(--font-display)] text-xl font-semibold uppercase text-[var(--text)] sm:text-2xl">
               {platform.name}
             </h1>
             {platform.isVerified && (
@@ -146,7 +146,7 @@ export default async function PlatformPage({ params }: PlatformPageProps) {
           <ul className="flex flex-col gap-3">
             {announcements.map((a) => (
               <li key={a.id} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-                <h2 className="font-[var(--font-display)] text-lg text-[var(--text)]">{a.headline}</h2>
+                <h2 className="font-[var(--font-display)] text-base text-[var(--text)]">{a.headline}</h2>
                 <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">{a.body}</p>
                 <p className="mt-2 font-mono text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
                   {a.createdAt.toLocaleDateString()}

@@ -22,7 +22,7 @@ export function WriterLoginForm() {
   return (
     <div className="w-full max-w-md">
       <div className="mb-8 text-center">
-        <h1 className="font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)]">
+        <h1 className="font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)]">
           Writer Login
         </h1>
         <p className="mt-2 text-[var(--text-muted)]">Sign in to submit and manage your pitches</p>

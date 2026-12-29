@@ -14,7 +14,7 @@ export default function MyKiligSignInPage() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-sm flex-col justify-center px-2 py-14">
       <p className="mb-1 label text-[var(--text-muted)]">My VeeWatch</p>
-      <h1 className="mb-2 display text-4xl text-[var(--text)]">
+      <h1 className="mb-2 display text-3xl text-[var(--text)]">
         Sign in
       </h1>
       <p className="mb-6 text-base text-[var(--text-muted)]">

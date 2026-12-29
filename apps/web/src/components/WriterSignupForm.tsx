@@ -15,7 +15,7 @@ export function WriterSignupForm() {
   return (
     <div className="w-full max-w-md">
       <div className="mb-8 text-center">
-        <h1 className="font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)]">
+        <h1 className="font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)]">
           Join Veereel
         </h1>
         <p className="mt-2 text-[var(--text-muted)]">Create your writer profile and start pitching</p>
