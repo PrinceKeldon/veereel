@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -10,10 +11,12 @@ import { MobileTabBar, isTabActive } from "@/components/MobileTabBar";
 /**
  * The interactive shell of SiteNav: fixed to the top with a
  * transparent gradient that gains a blur and a bottom border once
- * you scroll; the VEEREEL* wordmark on the left, pill links in the
- * centre (Discover / My VeeWatch / Curators), search and the curator
- * identity (children, from the server) on the right. On phones the
- * centre links hide and the edge-anchored MobileTabBar below takes over.
+ * you scroll; the VeeWatch gold V mark + VEEREEL.TV wordmark on the
+ * left (brand alignment, Dec 2026 — the mark is the VeeWatch logo
+ * mark, the name stays Veereel), pill links in the centre (Discover
+ * / My VeeWatch / Curators), search and the curator identity
+ * (children, from the server) on the right. On phones the centre
+ * links hide and the edge-anchored MobileTabBar below takes over.
  *
  * Fixed positioning means the bar leaves the flow, so a spacer of
  * the same height keeps the page from jumping underneath it.
@@ -40,8 +43,16 @@ export function SiteNavBar({ children, overlay = false }: { children: React.Reac
         }`}
       >
         <nav className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6" aria-label="Main">
-          <Link href="/" className="shrink-0 text-[22px] font-black tracking-tight text-[var(--accent-marigold)] sm:text-[26px]" aria-label="Veereel — home">
-            VEEREEL.TV
+          <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Veereel — home">
+            <Image
+              src="/v-mark.png"
+              alt=""
+              width={66}
+              height={60}
+              className="h-[30px] w-auto"
+              priority
+            />
+            <span className="text-[22px] font-black tracking-tight text-[var(--gold)] sm:text-[26px]">VEEREEL.TV</span>
           </Link>
 
           <div className="hidden items-center gap-1 sm:flex">

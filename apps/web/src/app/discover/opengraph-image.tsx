@@ -18,7 +18,7 @@ export default function Image() {
           backgroundImage: "linear-gradient(135deg, #12131A 0%, #2a1c30 50%, #3a1a24 100%)",
         }}
       >
-        <div style={{ display: "flex", fontSize: 24, letterSpacing: 6, textTransform: "uppercase", color: "#E8A33D" }}>
+        <div style={{ display: "flex", fontSize: 24, letterSpacing: 6, textTransform: "uppercase", color: "#F2B33D" }}>
           VEEREEL
         </div>
         <div

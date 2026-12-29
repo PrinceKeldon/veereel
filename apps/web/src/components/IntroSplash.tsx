@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useLayoutEffect, useState } from "react";
 
 const SESSION_KEY = "veereel-intro-shown";
@@ -27,9 +28,10 @@ const OVERLAY_FADE_OUT_MS = 500;
  * VEEREEL.TV itself, as Frank asked). Default body font, as before —
  * the old title did not use the Oswald display font. One deliberate
  * change from the old style: the title is gold
- * (var(--accent-marigold), #E8A33D — the same gold as the "Open Veereel"
- * CTA and the rail heading bars), per Frank's request; the tagline
- * stays muted (#8B8D98) as before.
+ * (var(--gold), #F2B33D — the VeeWatch gold, per the Dec 2026 brand
+ * alignment), per Frank's request; the tagline stays muted (#8B8D98)
+ * as before. The VeeWatch gold V mark sits above the title, mirroring
+ * the VeeWatch app splash.
  */
 export function IntroSplash() {
   const [visible, setVisible] = useState(true);
@@ -84,8 +86,17 @@ export function IntroSplash() {
       onClick={() => setVisible(false)}
     >
       <div className="px-6 text-center">
+        <Image
+          src="/v-mark.png"
+          alt=""
+          width={96}
+          height={88}
+          className={`mx-auto mb-6 h-[88px] w-auto transition-opacity duration-300 ${
+            textVisible ? "opacity-100" : "opacity-0"
+          }`}
+        />
         <h1
-          className={`text-5xl font-black tracking-tight text-[var(--accent-marigold)] transition-opacity duration-300 sm:text-7xl lg:text-8xl ${
+          className={`text-5xl font-black tracking-tight text-[var(--gold)] transition-opacity duration-300 sm:text-7xl lg:text-8xl ${
             textVisible ? "opacity-100" : "opacity-0"
           }`}
         >
