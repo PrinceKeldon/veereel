@@ -28,7 +28,7 @@ export function SiteFooter({ children }: { children?: React.ReactNode }) {
         height={66}
         className="mx-auto mb-6 h-[64px] w-auto"
       />
-      <p aria-hidden="true" className="mb-8 text-center text-[clamp(56px,13vw,200px)] font-black leading-none tracking-tight text-[var(--gold)]">
+      <p aria-hidden="true" className="mb-8 text-center text-[clamp(28px,5vw,64px)] font-black leading-none tracking-tight text-[var(--gold)]">
         VEEREEL.TV
       </p>
       <p className="mb-4 text-base font-semibold text-[var(--text-muted)]">

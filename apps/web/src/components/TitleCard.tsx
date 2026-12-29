@@ -38,6 +38,10 @@ interface TitleCardProps {
   // the poster must read in paper ink instead of near-white.
   // TitleRail passes its own tone through.
   tone?: "dark" | "paper";
+  // Above-the-fold art loads eagerly — TitleRail passes this through
+  // from the page's first rail; every other rail stays lazy (see
+  // TitleCoverArt).
+  priority?: boolean;
 }
 
 /**
@@ -58,7 +62,7 @@ interface TitleCardProps {
  * it like all the others — the coverless poster itself carries no
  * title text (showTitleOverlay={false}), so the name prints once.
  */
-export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = false, tone = "dark" }: TitleCardProps) {
+export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = false, tone = "dark", priority = false }: TitleCardProps) {
   // Platforms from the title's own active availability rows, in
   // first-seen order, deduplicated — a title can hold several deep
   // links on the same platform.
@@ -81,7 +85,7 @@ export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = f
     <Link
       href={`/title/${title.id}`}
       className={`group block transition-transform duration-300 hover:-translate-y-1.5 ${
-        fluid ? "w-full" : "w-[clamp(190px,23vw,272px)] shrink-0 snap-start"
+        fluid ? "w-full" : "w-[clamp(140px,17vw,200px)] shrink-0 snap-start"
       }`}
     >
       <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-[20px]">
@@ -94,20 +98,21 @@ export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = f
             tropeTags={title.tropeTags}
             episodeCount={title.episodeCount}
             language={title.language}
+            priority={priority}
           />
         </span>
 
         {!title.coverImageUrl && (
           <span
             aria-hidden="true"
-            className="display pointer-events-none absolute inset-0 flex items-center justify-center text-[190px] leading-none text-white opacity-[0.22]"
+            className="display pointer-events-none absolute inset-0 flex items-center justify-center text-[140px] leading-none text-white opacity-[0.22]"
           >
             {title.name.charAt(0)}
           </span>
         )}
 
         {rank != null && (
-          <span aria-hidden="true" className="display text-outline absolute left-4 top-2 text-[74px] leading-none">
+          <span aria-hidden="true" className="display text-outline absolute left-4 top-2 text-[56px] leading-none">
             {rank}
           </span>
         )}
@@ -132,8 +137,8 @@ export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = f
           site — never overlaid on the art, which already carries
           the title. */}
       <span className="mt-3 block px-0.5">
-        <span className={`block text-[17px] font-extrabold leading-[1.3] tracking-[0.01em] ${titleClass}`}>{title.name}</span>
-        <span className={`mt-1 flex flex-wrap items-center gap-x-2 text-[15px] font-bold ${metaClass}`}>
+        <span className={`block text-[15px] font-extrabold leading-[1.3] tracking-[0.01em] line-clamp-2 ${titleClass}`}>{title.name}</span>
+        <span className={`mt-1 flex flex-wrap items-center gap-x-2 text-[13px] font-bold ${metaClass}`}>
           {title.episodeCount != null && (
             <span className={`font-extrabold ${epsClass}`}>{title.episodeCount} eps</span>
           )}
@@ -141,7 +146,7 @@ export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = f
           {moodText && <span>{moodText}</span>}
         </span>
         {matchedOn && (
-          <span className={`mt-1 block text-[15px] font-semibold leading-snug ${metaClass}`}>{matchedOn}</span>
+          <span className={`mt-1 block text-[13px] font-semibold leading-snug ${metaClass}`}>{matchedOn}</span>
         )}
       </span>
     </Link>

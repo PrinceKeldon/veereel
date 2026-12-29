@@ -40,6 +40,12 @@ interface TitleCoverArtProps {
   tropeTags?: string[];
   episodeCount?: number | null;
   language?: string;
+  // Above-the-fold art (hero, first rail) loads eagerly at high
+  // priority; everything else lazy-loads. Covers are raw <img>s from
+  // producer CDNs (see the eslint-disable note) — no optimizer in
+  // the path — so lazy loading is what keeps a ten-rail page from
+  // downloading ~100 full-size posters before first paint.
+  priority?: boolean;
 }
 
 export function TitleCoverArt({
@@ -50,10 +56,20 @@ export function TitleCoverArt({
   tropeTags = [],
   episodeCount,
   language,
+  priority = false,
 }: TitleCoverArtProps) {
   if (title.coverImageUrl) {
     // eslint-disable-next-line @next/next/no-img-element -- external, unoptimized source URLs from producers
-    return <img src={title.coverImageUrl} alt={title.name} className="h-full w-full object-cover" />;
+    return (
+      <img
+        src={title.coverImageUrl}
+        alt={title.name}
+        className="h-full w-full object-cover"
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={priority ? "high" : "low"}
+      />
+    );
   }
 
   if (!showTitleOverlay) {

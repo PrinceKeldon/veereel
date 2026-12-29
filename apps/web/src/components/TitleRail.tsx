@@ -55,6 +55,9 @@ interface TitleRailProps {
   // identical on both; the caption below each poster (title, meta)
   // adapts to the tone via TitleCard's tone prop.
   tone?: "dark" | "paper";
+  // Above-the-fold rail (the page's first) — its covers load eagerly
+  // at high priority; every other rail lazy-loads (see TitleCoverArt).
+  priority?: boolean;
 }
 
 /**
@@ -64,7 +67,7 @@ interface TitleRailProps {
  * anywhere — the covers do the work. The heading stands alone: no
  * small eyebrow label above it.
  */
-export function TitleRail({ eyebrow, titles, badge, note, ranked = false, tone = "dark", belowHeading, footer }: TitleRailProps) {
+export function TitleRail({ eyebrow, titles, badge, note, ranked = false, tone = "dark", belowHeading, footer, priority = false }: TitleRailProps) {
   if (titles.length === 0) return null;
 
   const headingClass = tone === "paper" ? "text-[var(--paper-ink)]" : "text-[var(--text)]";
@@ -81,7 +84,7 @@ export function TitleRail({ eyebrow, titles, badge, note, ranked = false, tone =
         {note && <p className={`max-w-[380px] text-base leading-relaxed ${noteClass}`}>{note}</p>}
       </div>
       {belowHeading}
-      <div className="flex snap-x snap-mandatory items-start gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex snap-x snap-mandatory items-start gap-3 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {titles.map((title, i) => (
           <TitleCard
             key={title.id}
@@ -91,6 +94,7 @@ export function TitleRail({ eyebrow, titles, badge, note, ranked = false, tone =
             matchedOn={title.matchedOn}
             rank={ranked ? i + 1 : undefined}
             tone={tone}
+            priority={priority}
           />
         ))}
       </div>

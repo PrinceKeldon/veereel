@@ -283,6 +283,7 @@ async function TrendingRail() {
       badge="Trending"
       note={TRENDING_NOW_SOURCE}
       ranked
+      priority
       belowHeading={<MoodChipBar />}
       footer={
         <p className="mt-4 text-lg">
