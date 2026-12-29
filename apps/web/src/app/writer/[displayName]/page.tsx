@@ -49,7 +49,7 @@ export default async function WriterProfilePage({ params }: WriterProfilePagePro
             </div>
 
             <div className="flex-1">
-              <h1 className="font-[var(--font-display)] text-4xl font-semibold text-[var(--text)]">
+              <h1 className="font-[var(--font-display)] text-3xl font-semibold text-[var(--text)]">
                 {writer.displayName}
               </h1>
 
@@ -102,7 +102,7 @@ export default async function WriterProfilePage({ params }: WriterProfilePagePro
 
         {/* Pitches */}
         <section>
-          <h2 className="mb-6 font-[var(--font-display)] text-2xl font-semibold text-[var(--text)]">
+          <h2 className="mb-6 font-[var(--font-display)] text-xl font-semibold text-[var(--text)]">
             Pitches ({pitches.length})
           </h2>
 

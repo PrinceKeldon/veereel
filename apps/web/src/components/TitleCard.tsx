@@ -93,7 +93,7 @@ export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = f
           <TitleCoverArt
             title={title}
             showTitleOverlay={false}
-            titleTextClassName="text-[26px]"
+            titleTextClassName="text-[21px]"
             platforms={platforms}
             tropeTags={title.tropeTags}
             episodeCount={title.episodeCount}
@@ -137,7 +137,7 @@ export function TitleCard({ title, matchScore, badge, matchedOn, rank, fluid = f
           site — never overlaid on the art, which already carries
           the title. */}
       <span className="mt-3 block px-0.5">
-        <span className={`block text-[15px] font-extrabold leading-[1.3] tracking-[0.01em] line-clamp-2 ${titleClass}`}>{title.name}</span>
+        <span className={`block text-[13px] font-extrabold leading-[1.3] tracking-[0.01em] line-clamp-2 ${titleClass}`}>{title.name}</span>
         <span className={`mt-1 flex flex-wrap items-center gap-x-2 text-[13px] font-bold ${metaClass}`}>
           {title.episodeCount != null && (
             <span className={`font-extrabold ${epsClass}`}>{title.episodeCount} eps</span>

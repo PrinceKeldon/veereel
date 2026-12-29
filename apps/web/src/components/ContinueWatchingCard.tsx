@@ -37,7 +37,7 @@ export function ContinueWatchingCard({
         <Play size={28} fill="currentColor" aria-hidden="true" />
       </span>
       <span className="absolute inset-x-0 bottom-0 block px-5 pb-4">
-        <span className="display block text-2xl leading-tight text-white">{title.name}</span>
+        <span className="display block text-xl leading-tight text-white">{title.name}</span>
         <span className="mt-1 block text-[15.5px] font-bold text-white/85">
           Ep. {currentEpisode}
           {title.episodeCount != null ? ` of ${title.episodeCount}` : ""}

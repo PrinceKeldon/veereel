@@ -45,7 +45,7 @@ export async function CollectionsRail() {
                 {coverTitle && <TitleCoverArt title={coverTitle} showTitleOverlay={false} />}
               </span>
               <span className="absolute inset-x-0 bottom-0 block bg-gradient-to-t from-black/85 via-black/40 to-transparent px-4 pb-4 pt-16">
-                <span className="display block text-[26px] leading-[1.02] text-white">{collection.name}</span>
+                <span className="display block text-[21px] leading-[1.02] text-white">{collection.name}</span>
                 <span className="mt-1 block text-[15px] font-bold text-white/85">
                   {collection.curator.displayName} · {collection._count.items} title
                   {collection._count.items === 1 ? "" : "s"}

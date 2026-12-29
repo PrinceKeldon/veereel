@@ -178,7 +178,7 @@ export default async function GuidePage({ params }: GuideDetailPageProps) {
       <p className="mb-2 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">
         Veereel guides
       </p>
-      <h1 className="mb-4 max-w-3xl text-3xl font-bold leading-tight sm:text-4xl">{guide.h1}</h1>
+      <h1 className="mb-4 max-w-3xl text-2xl font-bold leading-tight sm:text-3xl">{guide.h1}</h1>
       <p className="mb-10 max-w-3xl text-[var(--text-muted)]">{guide.intro}</p>
 
       <ol className="mb-10 space-y-4">
@@ -192,7 +192,7 @@ export default async function GuidePage({ params }: GuideDetailPageProps) {
               <p className="mb-1 font-mono text-xs uppercase tracking-wide text-[var(--accent-marigold)]">
                 Pick {i + 1}
               </p>
-              <h2 className="mb-1 text-lg font-bold">
+              <h2 className="mb-1 text-base font-bold">
                 <Link href={`/title/${title.id}`} className="hover:text-[var(--accent-marigold)]">
                   {title.name}
                 </Link>
@@ -219,7 +219,7 @@ export default async function GuidePage({ params }: GuideDetailPageProps) {
 
       {guide.faq && guide.faq.length > 0 && (
         <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h2 className="mb-4 text-xl font-bold">How much can I watch free?</h2>
+          <h2 className="mb-4 text-lg font-bold">How much can I watch free?</h2>
           <dl className="space-y-4">
             {guide.faq.map((f) => (
               <div key={f.question}>

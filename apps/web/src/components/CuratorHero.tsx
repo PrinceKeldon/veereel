@@ -42,7 +42,7 @@ export function CuratorHero({
     <header className="mb-14 flex flex-col items-center text-center">
       <CuratorAvatar displayName={displayName} avatarUrl={avatarUrl} />
 
-      <h1 className="mt-5 break-words font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)] md:text-4xl">
+      <h1 className="mt-5 break-words font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)] md:text-3xl">
         {displayName}
       </h1>
 

@@ -57,7 +57,7 @@ export default async function CuratorsPage() {
                     href={`/curator/${curator.displayName}`}
                     className="group inline-block transition-colors hover:text-[var(--accent)]"
                   >
-                    <h2 className="display text-[clamp(38px,6.5vw,76px)] leading-none text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                    <h2 className="display text-[clamp(30px,5.2vw,60px)] leading-none text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
                       {curator.displayName.split(" ")[0]}
                     </h2>
                   </Link>

@@ -26,7 +26,7 @@ export function CuratorFeedSection({
         </Link>
         <div className="min-w-0 flex-1">
           <p className="mb-1 font-mono text-[13px] uppercase tracking-wide text-[var(--paper-muted)]">Curator</p>
-          <h2 className="font-[var(--font-display)] text-3xl font-semibold uppercase leading-none text-[var(--paper-ink)] sm:text-4xl">
+          <h2 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none text-[var(--paper-ink)] sm:text-3xl">
             <Link
               href={`/curator/${encodeURIComponent(curator.displayName)}`}
               className="hover:text-[var(--accent)]"

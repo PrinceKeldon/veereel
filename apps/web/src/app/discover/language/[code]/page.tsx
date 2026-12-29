@@ -144,7 +144,7 @@ export default async function LanguagePage({ params, searchParams }: LanguagePag
       <p className="mb-2 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">
         Language
       </p>
-      <h1 className="mb-3 max-w-xl break-words font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)] sm:text-4xl">
+      <h1 className="mb-3 max-w-xl break-words font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)] sm:text-3xl">
         {label} short dramas
       </h1>
       <p className="mb-6 max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">

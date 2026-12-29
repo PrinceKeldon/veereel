@@ -40,7 +40,7 @@ export default async function PitchDetailPage({ params }: PitchDetailPageProps) 
             ← Back to pitches
           </Link>
 
-          <h1 className="mt-6 font-[var(--font-display)] text-5xl font-semibold text-[var(--text)]">
+          <h1 className="mt-6 font-[var(--font-display)] text-4xl font-semibold text-[var(--text)]">
             {pitch.title}
           </h1>
 

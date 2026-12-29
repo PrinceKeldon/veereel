@@ -25,7 +25,7 @@ export default async function SharedShelfPage({ params }: SharedShelfPageProps) 
       <p className="mb-1 label text-[var(--text-muted)]">
         Shared shelf · My VeeWatch
       </p>
-      <h1 className="mb-2 break-words display text-4xl text-[var(--text)]">
+      <h1 className="mb-2 break-words display text-3xl text-[var(--text)]">
         {shelf.name}
       </h1>
       <p className="mb-8 max-w-2xl text-base leading-relaxed text-[var(--text-muted)]">

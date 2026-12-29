@@ -270,7 +270,7 @@ export async function HomeMyKiligSection({
           <section className="mb-10">
             <div className="mb-1 flex items-center gap-3">
               <span aria-hidden="true" className="h-7 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
-              <h3 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-none tracking-wide text-[var(--paper-ink)] sm:text-3xl">
+              <h3 className="font-[var(--font-display)] text-xl font-semibold uppercase leading-none tracking-wide text-[var(--paper-ink)] sm:text-2xl">
                 My shelves
               </h3>
             </div>

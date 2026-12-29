@@ -104,7 +104,7 @@ export default async function BrowseAllPage({ searchParams }: BrowseAllPageProps
       <p className="mb-2 font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">
         Veereel
       </p>
-      <h1 className="mb-7 max-w-xl break-words font-[var(--font-display)] text-3xl font-semibold uppercase text-[var(--text)] sm:text-4xl">
+      <h1 className="mb-7 max-w-xl break-words font-[var(--font-display)] text-2xl font-semibold uppercase text-[var(--text)] sm:text-3xl">
         Browse all titles
       </h1>
 

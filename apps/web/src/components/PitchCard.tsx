@@ -25,7 +25,7 @@ export function PitchCard({ pitch }: PitchCardProps) {
       <div className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-all hover:border-[var(--accent-marigold)] hover:shadow-lg">
         {/* Title & Logline */}
         <div className="mb-4">
-          <h3 className="font-[var(--font-display)] text-lg font-semibold text-[var(--text)] group-hover:text-[var(--accent-marigold)]">
+          <h3 className="font-[var(--font-display)] text-base font-semibold text-[var(--text)] group-hover:text-[var(--accent-marigold)]">
             {pitch.title}
           </h3>
           <p className="mt-2 line-clamp-2 text-sm text-[var(--text-muted)]">

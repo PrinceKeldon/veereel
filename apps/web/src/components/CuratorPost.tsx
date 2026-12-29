@@ -41,7 +41,7 @@ export function CuratorPost({
             language={post.title.language}
           />
         </div>
-        <h3 className="font-[var(--font-display)] text-2xl font-semibold uppercase leading-tight text-[var(--paper-ink)] group-hover:text-[var(--accent)]">
+        <h3 className="font-[var(--font-display)] text-xl font-semibold uppercase leading-tight text-[var(--paper-ink)] group-hover:text-[var(--accent)]">
           {post.title.name}
         </h3>
       </Link>

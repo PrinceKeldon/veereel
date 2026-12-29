@@ -45,7 +45,7 @@ export function CuratorCollectionCard({ items, name, description, itemCount, hre
         })}
       </div>
 
-      <p className="mt-4 font-[var(--font-display)] text-lg leading-snug text-[var(--text)] transition-colors group-hover:text-[var(--accent-marigold)]">
+      <p className="mt-4 font-[var(--font-display)] text-base leading-snug text-[var(--text)] transition-colors group-hover:text-[var(--accent-marigold)]">
         {name}
       </p>
 
