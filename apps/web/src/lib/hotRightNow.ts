@@ -1,7 +1,7 @@
 // "Hot right now" — views gained in the last 3 days.
 //
 // Source: Vertical Dramas Official (verticaldramaofficial.com),
-// homepage "Live ranking · updated Dec 24", ranked by "the views
+// homepage "Live ranking · updated Dec 27", ranked by "the views
 // each series gained in the last three days on ReelShort, DramaBox
 // and GoodShort. The list re-ranks itself every three days.
 //
@@ -22,10 +22,24 @@
 //   (see normalizeTitleName in lib/externalTrends.ts). A list title
 //   with no published catalogue row is simply not shown — never added
 //   as a new title, never padded with newest titles to fill the rail.
-// - This file is a snapshot, checked 25 Dec 2026. It goes stale:
-//   the list re-ranks every 3 days, next refresh due ~27 Dec 2026,
+// - This file is a snapshot, checked 28 Dec 2026. It goes stale:
+//   the list re-ranks every 3 days, next refresh due ~30 Dec 2026,
 //   so the daily discovery watch should refresh it from the next
 //   ranking (same source, same 3-day window).
+//
+// The Dec 27 re-rank (checked 28 Dec 2026): new #1 "Bound by Honor"
+// at +658.4M views in 3 days — roughly 270x the #2 figure (+2.4M),
+// in the same character as the Dec 21 +124M outlier. Per Keldon's
+// standing rule ("What is quoted is what should go on it") the
+// figure is shown below exactly as the source published it, not
+// withheld on suspicion. Dropped out of the top 10 vs Dec 24:
+// "Before We Break: Two Against One", "Falling for the Prince at
+// Dark Arts Academy", "Nero: Made Men", "Five Years of Hate, a
+// Lifetime of Regret", "My X-Ray Vision Sees Right Through You".
+// New entries: "Bound by Honor" (#1), "Blind Side" (#2), "Black
+// Ties and White Lies" (#4), "Dante: Chicago Ruthless" (#5),
+// "7 True Loves for Christmas" (#8). All 10 verified against the
+// live catalogue 28 Dec 2026 — 10 of 10 published.
 //
 // The Dec 21 +124M outlier, kept on record: the Dec 21 ranking
 // listed The Heiress Strikes Back at #1 hottest with "+124M views
@@ -57,21 +71,21 @@ export interface HotRightNowEntry {
   tag?: string;
 }
 
-export const HOT_RIGHT_NOW_CHECKED_AT = "2026-12-25";
+export const HOT_RIGHT_NOW_CHECKED_AT = "2026-12-28";
 
 export const HOT_RIGHT_NOW_SOURCE =
-  "Views gained in the last 3 days, updated 24 Dec 2026 — Vertical Dramas Official (verticaldramaofficial.com)";
+  "Views gained in the last 3 days, updated 27 Dec 2026 — Vertical Dramas Official (verticaldramaofficial.com)";
 export const HOT_RIGHT_NOW_URL = "https://www.verticaldramaofficial.com/";
 
 export const HOT_RIGHT_NOW: HotRightNowEntry[] = [
-  { name: "Before We Break: One Last Shot", rank: 1, platform: "ReelShort", tag: "+2.3M views in 3 days" },
-  { name: "You've Been Replaced, First Love", rank: 2, platform: "ReelShort", tag: "+1.6M views in 3 days" },
-  { name: "The Dragon's Bride", rank: 3, platform: "ReelShort", tag: "+1.6M views in 3 days" },
-  { name: "I Accidentally Sexted My Enemy", rank: 4, platform: "ReelShort", tag: "+1.6M views in 3 days" },
-  { name: "Just One Kiss", rank: 5, platform: "ReelShort", tag: "+1.4M views in 3 days" },
-  { name: "Before We Break: Two Against One", rank: 6, platform: "ReelShort", tag: "+1.4M views in 3 days" },
-  { name: "Falling for the Prince at Dark Arts Academy", rank: 7, platform: "DramaBox", tag: "+1.2M views in 3 days" },
-  { name: "Nero: Made Men", rank: 8, platform: "ReelShort", tag: "+1.1M views in 3 days" },
-  { name: "Five Years of Hate, a Lifetime of Regret", rank: 9, platform: "DramaBox", tag: "+1.1M views in 3 days" },
-  { name: "My X-Ray Vision Sees Right Through You", rank: 10, platform: "ReelShort", tag: "+1M views in 3 days" },
+  { name: "Bound by Honor", rank: 1, platform: "ReelShort", tag: "+658.4M views in 3 days" },
+  { name: "Blind Side", rank: 2, platform: "ReelShort", tag: "+2.4M views in 3 days" },
+  { name: "Before We Break: One Last Shot", rank: 3, platform: "ReelShort", tag: "+2.3M views in 3 days" },
+  { name: "Black Ties and White Lies", rank: 4, platform: "ReelShort", tag: "+2.3M views in 3 days" },
+  { name: "Dante: Chicago Ruthless", rank: 5, platform: "ReelShort", tag: "+1.8M views in 3 days" },
+  { name: "The Dragon's Bride", rank: 6, platform: "ReelShort", tag: "+1.6M views in 3 days" },
+  { name: "I Accidentally Sexted My Enemy", rank: 7, platform: "ReelShort", tag: "+1.6M views in 3 days" },
+  { name: "7 True Loves for Christmas", rank: 8, platform: "ReelShort", tag: "+1.5M views in 3 days" },
+  { name: "You've Been Replaced, First Love", rank: 9, platform: "ReelShort", tag: "+1.5M views in 3 days" },
+  { name: "Just One Kiss", rank: 10, platform: "ReelShort", tag: "+1.4M views in 3 days" },
 ];

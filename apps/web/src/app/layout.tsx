@@ -40,12 +40,29 @@ export const metadata: Metadata = {
     template: "%s · Veereel",
   },
   description: SITE_DESCRIPTION,
+  // Brand: the VeeWatch gold V mark is the favicon (src/app/favicon.ico)
+  // and the Apple touch icon; /og.png is the default share image
+  // (gold V + VEEREEL.TV on the site's near-black), added in the Dec
+  // 2026 VeeWatch brand alignment.
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: {
     siteName: SITE_NAME,
     type: "website",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Veereel — the cable guide for vertical micro-drama",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: ["/og.png"],
   },
 };
 

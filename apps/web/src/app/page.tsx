@@ -47,9 +47,20 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "Veereel",
     type: "website",
+    // Default share image (gold V + VEEREEL.TV) — the page defines
+    // its own openGraph, so it does not inherit the root layout's.
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Veereel — the cable guide for vertical micro-drama",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: ["/og.png"],
   },
 };
 
@@ -272,6 +283,7 @@ async function TrendingRail() {
       badge="Trending"
       note={TRENDING_NOW_SOURCE}
       ranked
+      priority
       belowHeading={<MoodChipBar />}
       footer={
         <p className="mt-4 text-lg">

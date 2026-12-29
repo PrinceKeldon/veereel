@@ -160,7 +160,7 @@ async function HotRightNowRail() {
   const titles = figureAsBadge(await titlesInChartOrder(HOT_RIGHT_NOW, tagMap(HOT_RIGHT_NOW)));
   if (titles.length === 0) return null;
 
-  return <TitleRail eyebrow="Hot right now" titles={titles} note={HOT_RIGHT_NOW_SOURCE} />;
+  return <TitleRail eyebrow="Hot right now" titles={titles} note={HOT_RIGHT_NOW_SOURCE} priority />;
 }
 
 async function NewestRail() {

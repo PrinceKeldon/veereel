@@ -25,7 +25,7 @@ export function FeaturedTakeover({
       style={{ marginLeft: "calc(50% - 50vw)" }}
     >
       <div className="absolute inset-0" aria-hidden="true">
-        <TitleCoverArt title={title} showTitleOverlay={false} />
+        <TitleCoverArt title={title} showTitleOverlay={false} priority />
       </div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,15,0.15)_0%,rgba(10,10,15,0.55)_55%,rgba(10,10,15,0.94)_100%)]" />
       <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-16 pt-32 sm:px-6">

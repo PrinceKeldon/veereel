@@ -10,10 +10,10 @@ export const alt = "Veereel";
 // ImageResponse renders via Satori, not a real browser — no Tailwind
 // classes here, only inline styles / literal CSS strings.
 const FALLBACK_GRADIENTS = [
-  "linear-gradient(135deg, #12131A 0%, #3a2a1f 55%, #E8A33D 100%)",
+  "linear-gradient(135deg, #12131A 0%, #3a2a1f 55%, #F2B33D 100%)",
   "linear-gradient(135deg, #12131A 0%, #3a1a24 55%, #D65F7A 100%)",
   "linear-gradient(135deg, #12131A 0%, #2a1c30 55%, #D65F7A 100%)",
-  "linear-gradient(135deg, #12131A 0%, #332417 55%, #E8A33D 100%)",
+  "linear-gradient(135deg, #12131A 0%, #332417 55%, #F2B33D 100%)",
 ];
 
 function pickGradient(id: string): string {

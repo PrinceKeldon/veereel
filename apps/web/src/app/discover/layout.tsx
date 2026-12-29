@@ -50,12 +50,28 @@ export const metadata: Metadata = {
     template: "%s · Veereel",
   },
   description: SITE_DESCRIPTION,
+  // Default share image (gold V + VEEREEL.TV, /og.png) — this layout
+  // is a second, duplicate root for the /discover subtree, so it
+  // needs its own copy rather than inheriting the root's.
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: {
     siteName: SITE_NAME,
     type: "website",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Veereel — the cable guide for vertical micro-drama",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: ["/og.png"],
   },
 };
 
