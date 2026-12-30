@@ -15,35 +15,32 @@
 //   so a chart's typography can't silently drop a title. A chart
 //   title with no catalogue match is simply not shown — never added
 //   as a new title, never padded with newest titles to fill the rail.
-// - This file is a snapshot, checked 25 Dec 2026. It goes stale:
+// - This file is a snapshot, checked 30 Dec 2026. It goes stale:
 //   the daily discovery watch should refresh it from the next
 //   weekly chart (Vertical 52 updates weekly; Owl & Co via THR
 //   weekly). Until then the rails show this week's real chart.
 //
-// Sources checked 25 Dec 2026:
+// Sources checked 30 Dec 2026:
 // - Vertical 52, 24 Dec 2026 update (verticalcharts.com/charts/,
-//   crawled 25 Dec 2026 05:57 UTC) — NEW chart, published Thu 24 Dec
-//   2026 9:00 AM ET (the 17 Dec chart was still showing at the 24 Dec
-//   05:57 UTC check). Ranked cross-platform chart, VertiScore 0–100.
-//   Top 10: 10 of 10 are in Veereel's live catalogue (1,761 published).
-//   New entries vs the 17 Dec chart: #2 "How to Dump a Hockey Star",
-//   #5 "Agent of Shadows", #6 "My Secret Lover Is His Brother".
-//   At the morning check #2 had no catalogue row, so it was excluded;
-//   it was published later on 25 Dec (61 eps, official ReelShort
-//   page, verified live), so it is included here at its chart rank.
-//   Dropped out of the top 10: "How to Tame a Silver Fox"
-//   (now #30), "The Great and Powerful Genie" (now #11), "Forbidden
-//   Fling With My Bestie's Dad" (now #13). So the rail shows 10 real
-//   matches, in chart order, keeping their chart ranks.
+//   crawled 30 Dec 2026 05:57 UTC) — NO new chart; top 10 identical
+//   to the chart already in this file. Next chart expected Thu
+//   31 Dec 2026 (weekly, Thursdays 9:00 AM ET).
 // - Owl & Co Vertical Index via The Hollywood Reporter, week
-//   14–20 Dec 2026, updated 21 Dec 2026 (via verticaldrama.tv/top/,
-//   crawled 25 Dec 2026 05:57 UTC) — NO new chart; identical to the
-//   chart already in this file. Next update expected ~28 Dec 2026.
-//   Weekly views across all paid platforms. Top 10: 9 of 10 are in
-//   the live catalogue (verified against the DB 23 Dec 2026).
-//   Excluded, with reason: #7 "Claimed by My Enemy's Twin!" —
-//   not in the catalogue at all (no published row, no draft), so it
-//   must not be shown.
+//   21–27 Dec 2026, updated 28 Dec 2026 (via verticaldrama.tv/top/,
+//   crawled 30 Dec 2026 05:57 UTC) — NEW chart. Weekly views across
+//   all paid platforms. Top 10: 10 of 10 are in the live catalogue
+//   (verified against the DB 30 Dec 2026). New #1 "Sister, You Can
+//   Have It All" (was #2); new entries #9 "The Dragon King Bound by
+//   Love" and #10 "I Hired My Inmate to Play Christmas Daddy";
+//   "Claimed by My Enemy's Twin!" is now published (it was not in
+//   the catalogue on 25 Dec) and enters at #5. Dropped out of the
+//   top 10: "Waking Up After 100 Years: My Pets Rule the World"
+//   (was #8) and "WED TO THE ICE GIANT" (was #9).
+// - Vertical Dramas Official (verticaldramaofficial.com, Hot Right
+//   Now source, crawled 30 Dec 2026 05:58 UTC) — NO re-rank; still
+//   "Live ranking · updated Dec 27", identical to the Dec 27 list
+//   already live. Next re-rank due ~30 Dec 2026 (3-day cycle);
+//   check again tomorrow.
 
 export interface ExternalTrendEntry {
   /** Exact catalogue title name (Title.name) where known. */
@@ -54,7 +51,7 @@ export interface ExternalTrendEntry {
   platform: string;
 }
 
-export const EXTERNAL_TRENDS_CHECKED_AT = "2026-12-25";
+export const EXTERNAL_TRENDS_CHECKED_AT = "2026-12-30";
 
 export const TRENDING_NOW_SOURCE =
   "Vertical 52 chart, 24 Dec 2026 — trending on ReelShort & DramaBox this week";
@@ -74,24 +71,20 @@ export const TRENDING_NOW: ExternalTrendEntry[] = [
 ];
 
 export const MOST_VIEWED_SOURCE =
-  "Owl & Co Vertical Index via The Hollywood Reporter, week 14–20 Dec 2026 — most viewed on ReelShort & DramaBox this week";
+  "Owl & Co Vertical Index via The Hollywood Reporter, week 21–27 Dec 2026 — most viewed on ReelShort & DramaBox this week";
 export const MOST_VIEWED_URL = "https://www.verticaldrama.tv/top/";
 
 export const MOST_VIEWED_THIS_WEEK: ExternalTrendEntry[] = [
-  { name: "Rogue Hero: Drunk by Day, Savior by Night", rank: 1, platform: "ReelShort" },
-  { name: "Sister, You Can Have It All", rank: 2, platform: "DramaBox" },
+  { name: "Sister, You Can Have It All", rank: 1, platform: "DramaBox" },
+  { name: "Rogue Hero: Drunk by Day, Savior by Night", rank: 2, platform: "ReelShort" },
   { name: "The Dragon King's Secret Mute Twins", rank: 3, platform: "ReelShort" },
   { name: "The Mafia Boss's Unexpected Bride", rank: 4, platform: "DramaBox" },
-  { name: "The Ugly Girl's Glow-Up Revenge", rank: 5, platform: "DramaBox" },
-  { name: "Defying the Heavens: The Slum Kid's Apotheosis", rank: 6, platform: "ReelShort" },
-  // Chart #7 (Claimed by My Enemy's Twin!) is not in Veereel's
-  // catalogue at all — deliberately excluded, see header. So the
-  // rail shows 9 real matches.
-  { name: "Waking Up After 100 Years: My Pets Rule the World", rank: 8, platform: "ReelShort" },
-  // Catalogue name is all-caps; matching is case-insensitive, so
-  // this entry still matches the catalogue row.
-  { name: "WED TO THE ICE GIANT", rank: 9, platform: "ReelShort" },
-  { name: "The Island King", rank: 10, platform: "DramaBox" },
+  { name: "Claimed by My Enemy's Twin!", rank: 5, platform: "DramaBox" },
+  { name: "The Island King", rank: 6, platform: "DramaBox" },
+  { name: "Defying the Heavens: The Slum Kid's Apotheosis", rank: 7, platform: "ReelShort" },
+  { name: "The Ugly Girl's Glow-Up Revenge", rank: 8, platform: "DramaBox" },
+  { name: "The Dragon King Bound by Love", rank: 9, platform: "DramaBox" },
+  { name: "I Hired My Inmate to Play Christmas Daddy", rank: 10, platform: "ReelShort" },
 ];
 
 /** Normalise a title name for chart↔catalogue matching. */
